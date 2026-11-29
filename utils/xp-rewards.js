@@ -4,11 +4,10 @@ async function load() {
   // 没登录时服务端会回 401，直接跳过，别在启动日志里刷红字
   if (!require('./util').getToken()) return [];
   try {
-    const [all, avail] = await Promise.all([api.get('/api/coupons'), api.get('/api/coupons/available').catch(() => null)]);
+    const all = await api.get('/api/coupons');
     const rows = (all && all.list) || [];
-    const usable = avail ? new Set(((avail.list || avail.coupons) || []).map(c => c.id)) : null;
     const coupons = rows.map(c => {
-      const isUsable = usable ? usable.has(c.id) : (c.status === 'available' || c.status === 'unused');
+      const isUsable = c.status === 'available' || c.status === 'unused' || (!c.status && !c.used_at);
       const isPct = c.discount_type === 'percentage';
       const pct = isPct ? Math.round(100 - (Number(c.pay_rate_bps) || 10000) / 100) : 0;
       const max = isPct
