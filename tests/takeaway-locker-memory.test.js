@@ -13,7 +13,7 @@ p.applyRoute({...recipient,dorm:'A01'});assert.equal(p.data.pickupPoint,'文星�
 p.applyRoute({...recipient,dorm:'C01'});assert.equal(p.data.pickupPoint,'','an unrelated area does not inherit an invalid choice');p.pickLocker(change(0));
 p.applyRoute(recipient);assert.equal(p.data.pickupPoint,'文星水果店门口外卖点');p.applyRoute({...recipient,dorm:'C01'});assert.equal(p.data.pickupPoint,'文萃北门外卖柜','each area retains its own last choice');
 p.applyRoute({...recipient,dorm:'B01'});p.customLocker(change(' 文荟南侧外卖点 '));let next=page();next.applyRoute({...recipient,dorm:'B01'});assert.equal(next.data.pickupPoint,'文荟南侧外卖点');
-p.applyRoute(recipient);p.pickLocker(change(4));p.customLocker(change('文星自填取件点'));assert.equal(page().data.pickupPoint,'文星自填取件点');assert.equal(page().data.lockerChoice,'other');
+p.applyRoute(recipient);p.pickLocker(change(p.data.lockerOptions.length-1));p.customLocker(change('文星自填取件点'));assert.equal(page().data.pickupPoint,'文星自填取件点');assert.equal(page().data.lockerChoice,'other');
 p.customLocker(change('x'.repeat(201)));assert.equal(p.data.lockerReady,false);assert.equal(page().data.pickupPoint,'文星自填取件点','invalid input does not replace the last valid location');
 store.update(s=>s.language='en');next=page();assert.equal(next.data.pickupPoint,'文星自填取件点');assert.equal(next.data.lockerOptions.at(-1).label,'Other (type it yourself)');
 const night=page({night:'1'});night.customLocker(change('夜市不会覆盖外卖柜'));assert.equal(page().data.pickupPoint,'文星自填取件点');

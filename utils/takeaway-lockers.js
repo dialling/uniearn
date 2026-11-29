@@ -11,19 +11,32 @@ const wencui=[
  {id:'wencui-west',value:'文萃西门两个外卖柜',en:'The two takeaway lockers at Wencui west gate'}
 ];
 
+const campusLockers=[
+ {id:'south-hs',value:'西交利物浦南校区人文社科HS栋门口美团外卖柜',en:'South Campus HS Building Meituan locker'},
+ {id:'south-db',value:'西交利物浦南校区DB栋设计楼门口美团外卖柜',en:'South Campus DB Design Building Meituan locker'},
+ {id:'south-bs',value:'西交利物浦南校区BS栋商学院东1号门美团外卖柜',en:'South Campus BS Business School East Gate 1 Meituan locker'},
+ {id:'south-ir',value:'西交利物浦南校区IR楼国际科研中心门口美团外卖柜',en:'South Campus IR International Research Centre Meituan locker'},
+ {id:'south-as',value:'西交利物浦南校区AS楼影视艺术学院门口美团外卖柜',en:'South Campus AS Film & TV Arts Building Meituan locker'},
+ {id:'north-math',value:'西交利物浦北校区数学楼西门绿化带处美团外卖柜',en:'North Campus Math Building West Gate Meituan locker'},
+ {id:'north-eb',value:'西交利物浦北校区工科楼EB栋门口美团外卖柜',en:'North Campus EB Engineering Building Meituan locker'},
+ {id:'north-fb',value:'西交利物浦大学基础楼门口美团外卖柜',en:'North Campus Foundation Building Meituan locker'},
+ {id:'north-cb-east',value:'西交利物浦北校区中心楼东侧花坛台阶处美团外卖柜',en:'North Campus Central Building East Steps Meituan locker'},
+ {id:'north-cb-south',value:'西交利物浦北校区中心楼南门入口处美团外卖柜',en:'North Campus Central Building South Gate Meituan locker'}
+];
+
 function options(address,language='zh'){
  const building=campus.areaOfBuilding(address.dorm);
  const area=address.destinationType==='place'?'':building?building.id:address.area;
  const common=area==='wenyuan'||area==='wenxing';
  const group=common?'wenyuan-wenxing':area==='wencui'?'wencui':area==='wenhui'?'wenhui':'manual';
- const presets=common?shared:area==='wencui'?wencui:[];
+ const presets=common?shared.concat(campusLockers):area==='wencui'?wencui.concat(campusLockers):[];
  const items=presets.map(x=>({...x,label:language==='en'?x.en:x.value}));
- if(common)items.push({id:'other',value:'',label:language==='en'?'Other (type it yourself)':'其他（自行填写）'});
+ if(common||area==='wencui')items.push({id:'other',value:'',label:language==='en'?'Other (type it yourself)':'其他（自行填写）'});
  return {group,manual:!presets.length,items};
 }
 
 function label(value,language='zh'){
- const preset=shared.concat(wencui).find(x=>x.value===value);
+ const preset=shared.concat(wencui,campusLockers).find(x=>x.value===value);
  return preset&&language==='en'?preset.en:String(value||'');
 }
 

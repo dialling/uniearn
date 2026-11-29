@@ -22,8 +22,12 @@ const change=value=>({detail:{value}});
  store.reset();store.update(s=>{s.profile={...s.profile,accountId:'customer',name:'Student',phone:recipient.phone,onboarded:true};});
  routes.save(recipient);
  const p=page();
+ const campusLockers=[
+  '西交利物浦南校区人文社科HS栋门口美团外卖柜','西交利物浦南校区DB栋设计楼门口美团外卖柜','西交利物浦南校区BS栋商学院东1号门美团外卖柜','西交利物浦南校区IR楼国际科研中心门口美团外卖柜','西交利物浦南校区AS楼影视艺术学院门口美团外卖柜',
+  '西交利物浦北校区数学楼西门绿化带处美团外卖柜','西交利物浦北校区工科楼EB栋门口美团外卖柜','西交利物浦大学基础楼门口美团外卖柜','西交利物浦北校区中心楼东侧花坛台阶处美团外卖柜','西交利物浦北校区中心楼南门入口处美团外卖柜'
+ ];
  assert.deepEqual(p.data.lockerOptions.map(x=>x.value),[
-  '丰食汇KFC外卖柜','文缘夜市门口外卖柜','文星东南门口外卖点（翰林妈妈驿站对面）','文星水果店门口外卖点',''
+  '丰食汇KFC外卖柜','文缘夜市门口外卖柜','文星东南门口外卖点（翰林妈妈驿站对面）','文星水果店门口外卖点',...campusLockers,''
  ]);
  assert.equal(p.data.lockerReady,false,'no locker is silently selected');
  assert.equal(p.data.lobbyPickupAllowed,false);p.toggleLobbyPickup();assert.equal(p.data.lobbyPickupAllowed,true,'lobby delivery option toggles like the soup option');
@@ -34,11 +38,11 @@ const change=value=>({detail:{value}});
  p.pickLocker(change(0));assert.equal(p.data.pickupPoint,'丰食汇KFC外卖柜');
  p.applyRoute({...recipient,dorm:'A01'});
  assert.equal(p.data.pickupPoint,'丰食汇KFC外卖柜','Wenxing and Wenyuan share the same choices');
- p.pickLocker(change(4));assert.equal(p.data.lockerCustom,true);assert.equal(p.data.lockerReady,false);
+ p.pickLocker(change(p.data.lockerOptions.length-1));assert.equal(p.data.lockerCustom,true);assert.equal(p.data.lockerReady,false);
  p.customLocker(change('   '));assert.equal(p.data.lockerReady,false);
  p.customLocker(change('  文星另一处外卖柜  '));assert.equal(p.data.pickupPoint,'文星另一处外卖柜');
  p.applyRoute({...recipient,dorm:'C01'});
- assert.deepEqual(p.data.lockerOptions.map(x=>x.value),['文萃北门外卖柜','文萃西门两个外卖柜']);
+ assert.deepEqual(p.data.lockerOptions.map(x=>x.value),['文萃北门外卖柜','文萃西门两个外卖柜',...campusLockers,'']);
  assert.equal(p.data.pickupPoint,'','switching to a different area clears the previous pickup');
  assert.equal(p.data.lockerCustomText,'');
  p.pickLocker(change(1));assert.equal(p.data.pickupPoint,'文萃西门两个外卖柜');
