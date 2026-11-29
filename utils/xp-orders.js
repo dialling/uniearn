@@ -692,6 +692,11 @@ async function runAct(action, payload = {}) {
     return res;
   }
   if (action === 'deliver' || action === 'taskDone') {
+    const row = (store.get().requests || []).find(r => r.id === reqId);
+    // 后端状态机要求 accepted → picked_up → completed；其他任务没有单独的「已取件」步骤，先推到 picked_up
+    if (action === 'taskDone' || (row && row.status === 'taken')) {
+      await api.post('/api/orders/' + id + '/status', { status: 'picked_up' }).catch(() => null);
+    }
     const res = await api.post('/api/orders/' + id + '/status', { status: 'completed', photo: payload.photo || '', note: payload.note || '' });
     updateRequestLocally(reqId, { status: 'delivered', deliveredAt: Date.now(), ...(payload.photo ? { photo: payload.photo } : {}), ...(payload.note ? { completionNote: payload.note } : {}) });
     return res;
