@@ -91,7 +91,8 @@ function bodyOf(data) {
     pickup_code: (data.codes || [])[0] || '',
     // 2026-11-26: photos travel with the order (the pickup screenshot first) so the runner can see them;
     // they were never sent before. The app reads them back from order.images.
-    images: [data.noticePhoto].concat(Array.isArray(data.orderPictures) ? data.orderPictures : [])
+    // 2026-11-29: the takeaway placement photo (riderPhoto) was dropped here, so the runner never got it.
+    images: [data.noticePhoto].concat(Array.isArray(data.riderPhotos) ? data.riderPhotos : [data.riderPhoto], Array.isArray(data.orderPictures) ? data.orderPictures : [])
       .map((x) => (x && typeof x === 'object' ? (x.url || x.fileID || '') : String(x || ''))).filter(Boolean).slice(0, 6)
   };
   // 加入顺路行程：服务端只认数字 trip_id，客户端是 'xp-trip-12' 这种
@@ -392,11 +393,24 @@ async function mine() {
   // 之前 accepted 会整行覆盖 published，isMine 变 false，导致「我发布的」里看不到。
   const merged = new Map();
   published.forEach((o) => { const r = toRequest(o, { defaultMine: true }); merged.set(r.id, r); });
+  // 2026-11-27: an order in `accepted` is only mine to run when the server says I took it (is_runner, or the
+  // runner id is my id). The poster saw their own order, taken by someone else, as "I accepted it" because
+  // being in both lists was treated as proof. Only fall back to the list when the order names no runner.
+  const me = myAccountId();
+  const tookIt = (o, r) => {
+    if (o.is_runner !== undefined) return !!o.is_runner;
+    if (r.runnerUserId && me) return r.runnerUserId === me;
+    return !(r.ownerId && me && r.ownerId === me);
+  };
   accepted.forEach((o) => {
     const r = toRequest(o, { defaultMine: false });
     const existing = merged.get(r.id);
-    if (existing) { existing.isRunner = true; existing.runnerId = r.runnerId || existing.runnerId; }
-    else { r.isRunner = true; r.mine = false; merged.set(r.id, r); }
+    const mineToRun = tookIt(o, r);
+    if (existing) {
+      if (mineToRun) { existing.isRunner = true; existing.runnerId = r.runnerId || existing.runnerId; }
+      else { existing.isRunner = false; existing.runnerId = r.runnerId || existing.runnerId; existing.runnerUserId = r.runnerUserId || existing.runnerUserId; }
+    } else if (mineToRun) { r.isRunner = true; r.mine = false; merged.set(r.id, r); }
+    else { r.isRunner = false; r.isMine = r.mine = true; merged.set(r.id, r); }
   });
   const rows = [...merged.values()];
   store.update(s => {
@@ -406,10 +420,62 @@ async function mine() {
       for (const rid of (t.requestIds || [])) byReq.set(rid, t.id);
     }
     rows.forEach(r => { if (byReq.has(r.id)) r.runnerId = byReq.get(r.id); });
+    // placement photos added after posting live on this phone until the server keeps them itself
+    const kept = s.riderPhotoCache || {};
+    rows.forEach(r => { if (r.isMine && !(r.riderPhotos || []).length && (kept[r.id] || []).length) { r.riderPhotos = kept[r.id].slice(); r.riderPhoto = r.riderPhotos[0]; } });
+    const placed = s.placementPhotos || {};
+    rows.forEach(r => { if (r.isRunner && !(r.riderPhotos || []).length && (placed[r.id] || []).length) { r.riderPhotos = placed[r.id].slice(); r.riderPhoto = r.riderPhotos[0]; } });
     s.requests = rows;
     syncTripsFromRequests(s, rows);
   });
+  flushRiderPhotos().catch(() => {});
+  fetchPlacementPhotos().catch(() => {});
   return rows;
+}
+// 2026-11-29: the server has no "update order photos" route. Photos a poster adds after posting are kept on the
+// phone (riderPhotoCache) and sent through the order chat once someone has accepted the order, tagged with
+// PLACEMENT_TAG. Both phones hide tagged messages from the chat; the runner's phone shows them on the job card.
+const RUNNING = ['taken', 'collected'];
+const PLACEMENT_TAG = '[uniearn:placement-photo]';
+const isPlacement = (m) => String((m && m.content) || '').trim() === PLACEMENT_TAG && !!(m && m.image);
+function keepPlacementPhotos(reqId, messages) {
+  const photos = [...new Set((messages || []).filter(isPlacement).map((m) => fullAvatar(m.image)).filter(Boolean))];
+  if (!photos.length) return;
+  store.update((s) => {
+    s.placementPhotos = { ...(s.placementPhotos || {}), [reqId]: photos.slice(-3) };
+    (s.requests || []).forEach((r) => { if (r.id === reqId && r.isRunner) { r.riderPhotos = photos.slice(-3); r.riderPhoto = r.riderPhotos[0]; } });
+  });
+}
+// The runner's phone looks in the chat only for active takeaway jobs with unread messages (a new photo is unread).
+async function fetchPlacementPhotos() {
+  const s = store.get() || {};
+  const due = (s.requests || []).filter((r) => r.isRunner && r.category === 'takeout' && RUNNING.includes(r.status) && Number(r.unread) > 0);
+  for (const r of due) {
+    const res = await api.get('/api/messages/order/' + numIdOf(r.id)).catch(() => null);
+    const list = (res && (res.messages || res.list)) || [];
+    const before = ((store.get() || {}).placementPhotos || {})[r.id] || [];
+    const fresh = list.filter((m) => isPlacement(m) && !before.includes(fullAvatar(m.image))).length;
+    keepPlacementPhotos(r.id, list);
+    // the photo messages don't count as unread chat; keep the badge for real messages
+    store.update((st) => { (st.requests || []).forEach((x) => { if (x.id === r.id) x.unread = Math.max(0, (Number(x.unread) || 0) - fresh); }); });
+  }
+}
+async function flushRiderPhotos(onlyId) {
+  const s = store.get() || {};
+  const pending = s.pendingRiderPhotos || {};
+  for (const reqId of Object.keys(pending)) {
+    if (onlyId && reqId !== onlyId) continue;
+    const row = (s.requests || []).find(r => r.id === reqId);
+    if (!row || !RUNNING.includes(row.status)) {
+      if (row && !['waiting', 'taken', 'collected'].includes(row.status)) store.update(st => { delete (st.pendingRiderPhotos || {})[reqId]; });
+      continue;
+    }
+    const photos = (pending[reqId] || []).slice();
+    for (const photo of photos) {
+      await api.post('/api/messages/order/' + numIdOf(reqId), { content: PLACEMENT_TAG, image: photo });
+      store.update(st => { const p = st.pendingRiderPhotos || {}; p[reqId] = (p[reqId] || []).filter(x => x !== photo); if (!p[reqId].length) delete p[reqId]; st.pendingRiderPhotos = p; });
+    }
+  }
 }
 // 聊天对象＝订单里的另一方。runnerId 可能是 'xp-trip-12' 这类本地 id，
 // 传给 /api/messages/peer 前必须还原成数字用户 ID。
@@ -455,7 +521,9 @@ async function loadMessages(reqId, peerId, keepLocal) {
     res = await api.get('/api/messages/peer/' + encodeURIComponent(String(peerId))).catch(() => ({}));
   }
   const rows = (res && (res.messages || res.list)) || [];
-  const out = rows.map((m) => ({
+  // placement photos travel as tagged chat messages: they show on the order card, not as chat bubbles
+  keepPlacementPhotos(reqId, rows);
+  const out = rows.filter((m) => !isPlacement(m)).map((m) => ({
     id: m.id, text: m.content || '', photo: fullAvatar(m.image || ''),
     at: parseTs(m.created_at),
     mine: m.is_mine !== undefined ? !!m.is_mine : m.mine !== undefined ? !!m.mine : (!!myId && Number(m.sender_id) === myId),
@@ -810,6 +878,21 @@ async function runAct(action, payload = {}) {
     const row = (store.get().requests || []).find(r => numIdOf(r.id) === numIdOf(reqId)) || {};
     return loadMessages(reqId, await resolvePeer(reqId, row));
   }
+  if (action === 'riderPhoto') {
+    const photos = [...new Set([].concat(payload.photos || payload.photo || []).filter(x => typeof x === 'string' && x))].slice(0, 3);
+    store.update(s => {
+      const before = (s.riderPhotoCache || {})[reqId] || [];
+      s.riderPhotoCache = { ...(s.riderPhotoCache || {}), [reqId]: photos };
+      const fresh = photos.filter(p => !before.includes(p));
+      const p = { ...(s.pendingRiderPhotos || {}) };
+      p[reqId] = [...new Set((p[reqId] || []).filter(x => photos.includes(x)).concat(fresh))];
+      if (!p[reqId].length) delete p[reqId];
+      s.pendingRiderPhotos = p;
+      (s.requests || []).forEach(r => { if (r.id === reqId) { r.riderPhotos = photos.slice(); r.riderPhoto = photos[0] || ''; } });
+    });
+    await flushRiderPhotos(reqId).catch(() => {});
+    return { ok: true };
+  }
   if (action === 'message') {
     const isPhoto = !!payload.photo;
     const content = isPhoto ? '' : (payload.text || '');
@@ -922,7 +1005,7 @@ async function messageThreads(){
   const res = await api.get('/api/messages/orders').catch(() => ({ list: [] }));
   return (res.list || []).map((t) => ({
     orderId: String(t.order_id), id: 'xp-' + t.order_id, title: t.title || '',
-    status: t.status || '', lastText: t.last_text || '', lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
+    status: t.status || '', lastText: String(t.last_text || '').trim() === PLACEMENT_TAG ? say('[照片]', '[Photo]') : (t.last_text || ''), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
   }));
 }
 module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, upload, messageThreads, toRequest, bodyOf };

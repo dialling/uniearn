@@ -55,6 +55,7 @@ Page({data:{...require('../../utils/motion').data(),request:null,photoBusy:false
  },
  async checkRiderPhotoSupport(){
   if(store.get().orderCapabilities?.riderPhotos)return;
+  if(require('../../utils/merge-mode').enabled)return;/* 2026-11-29: the team server handles these photos in xp-orders (riderPhoto) */
   let ok=false,timer=null;
   const timeout=new Promise(resolve=>{timer=setTimeout(resolve,5000);});
   try{await Promise.race([orders.sync().then(()=>{ok=true;},()=>{}),timeout]);}finally{if(timer)clearTimeout(timer);}
