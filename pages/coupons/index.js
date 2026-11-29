@@ -13,7 +13,7 @@ Page({
   const language=store.get().language==='en'?'en':'zh',zh=language==='zh',rewards=store.get().rewards||{},history=Array.isArray(rewards.couponHistory)?rewards.couponHistory:null,now=Date.now();
   const rows=(history||rewards.coupons||[]).map(c=>{
    const status=c.status||(c.usedBy?'used':c.expiresAt&&c.expiresAt<=now?'expired':'available');
-   const rawName=c.titleZh||c.title||c.short||'Coupon',name=zh?copy.coupon(rawName,language):rawName;
+   const rawName=(zh?(c.titleZh||c.title||c.short):(c.title||c.short||c.titleZh))||'Coupon',name=copy.coupon(rawName,language);
    const value=c.stored?Number(c.balance||0):Number(c.max||0);
    const kind=zh?(c.kind==='deliveryPercent'?'配送费 · 最高抵 ¥3.9':c.kind==='delivery'?'配送费':'订单金额'):(c.kind==='deliveryPercent'?'Delivery fee · up to ¥3.9':c.kind==='delivery'?'Delivery fee':'Order total');
    const description=c.descriptionZh||(zh?copy.coupon(c.description||'',language):c.description)||'';
