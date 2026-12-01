@@ -32,17 +32,44 @@ const examplesZh = [
   {id: 'example-two', face: '¥2', sub: '立减', title: '任意订单立减 ¥2', description: '下一笔订单可用，不限大小', endLabel: '注册后'}
 ];
 
+const NEWS_BANNER_CACHE = 'ue_news_hero_banner_v1';
+function readCachedBanner(zh) {
+  try {
+    const raw = wx.getStorageSync && wx.getStorageSync(NEWS_BANNER_CACHE);
+    return raw ? require('../../utils/news').displayBanner(raw, zh) : null;
+  } catch (_) { return null; }
+}
+function writeCachedBanner(banner) {
+  try {
+    if (banner && banner.imageURL) {
+      if (wx.setStorageSync) wx.setStorageSync(NEWS_BANNER_CACHE, banner);
+    } else if (wx.removeStorageSync) {
+      wx.removeStorageSync(NEWS_BANNER_CACHE);
+    } else if (wx.setStorageSync) {
+      wx.setStorageSync(NEWS_BANNER_CACHE, null);
+    }
+  } catch (_) {}
+}
+
 Page({
-  data: {...require('../../utils/motion').data(),screen:'home',activeOffers:[],latestOffer:null,selectedNews:null,roadshow:null,showCampusNotices:false,coupons: [], campaigns: [], weekly: {segments: []}, news: [], ready: 0, toCollect: 0, examples, registered: false, zh: false},
+  data: {...require('../../utils/motion').data(),screen:'home',activeOffers:[],latestOffer:null,selectedNews:null,heroBanner:null,bannerConfigured:false,roadshow:null,showCampusNotices:false,coupons: [], campaigns: [], weekly: {segments: []}, news: [], ready: 0, toCollect: 0, examples, registered: false, zh: false},
   onShow() {
     const zh = store.get().language !== 'en';
-    this.setData({zh, examples: zh ? examplesZh : examples, roadshow:require('../../utils/wenyuan-roadshow')(zh)});
+    const cachedBanner = readCachedBanner(zh);
+    this.setData({zh, examples: zh ? examplesZh : examples, heroBanner: cachedBanner, roadshow: null});
     require('../../utils/appearance').apply(this);
     if(wx.setNavigationBarTitle)wx.setNavigationBarTitle({title:zh?'动态':'News'});
     orders.bind(this);
     if(this.stopNews)this.stopNews();
     this.setData({newsLoading:true,newsError:''});
-    this.stopNews=require('../../utils/news').subscribe(news=>this.setData({news,newsLoading:false,newsError:''},()=>measure(this)),e=>this.setData({newsLoading:false,newsError:e.message}),zh);
+    this.stopNews=require('../../utils/news').subscribe((news,meta={})=>{
+      const banner=(meta&&meta.banner&&meta.banner.imageURL)?meta.banner:null;
+      const bannerConfigured=!!(meta&&meta.bannerConfigured);
+      if(banner)writeCachedBanner(banner);
+      else if(bannerConfigured)writeCachedBanner(null);
+      const roadshow=(banner||bannerConfigured)?null:require('../../utils/wenyuan-roadshow')(zh);
+      this.setData({news,heroBanner:banner,bannerConfigured,roadshow,newsLoading:false,newsError:''},()=>measure(this));
+    },e=>this.setData({newsLoading:false,newsError:e.message}),zh);
     if (store.get().profile.onboarded) orders.act('rewardsInit').catch(ui.toast);
   },
   onHide() { orders.unbind(this);if(this.stopNews)this.stopNews(); },
@@ -55,9 +82,10 @@ Page({
     const zh=this.data.zh,coupons=(r.coupons||[]).map(c=>({...c,title:zh&&c.titleZh||c.title,description:zh&&c.descriptionZh||c.description,sub:zh&&c.subZh||c.sub,displayEnd:couponDate(c.endLabel,zh)||c.endLabel||'',validity:validity(c,zh),cash:c.kind==='total'})).sort((a,b)=>Number(!!b.event)-Number(!!a.event));
     const {news:legacyNews,...rewardData}=r;
     const activeOffers=require('../../utils/news-offers').display(campaigns,zh,now);
+    const roadshow=(this.data.heroBanner||this.data.bannerConfigured||this.data.newsLoading)?null:require('../../utils/wenyuan-roadshow')(zh);
     this.setData({...rewardData, coupons, campaigns, event,
       activeOffers: activeOffers.length ? activeOffers : [{ id: 'invite-bonus', title: zh ? '邀请新同学，领五折券' : 'Invite a classmate, get 50% off' }],
-      latestOffer: activeOffers[0] || { id: 'invite-bonus', title: zh ? '邀请新同学，领五折券' : 'Invite a classmate, get 50% off' },roadshow:require('../../utils/wenyuan-roadshow')(zh),
+      latestOffer: activeOffers[0] || { id: 'invite-bonus', title: zh ? '邀请新同学，领五折券' : 'Invite a classmate, get 50% off' },roadshow,
       returning: campaigns.find(c => c.returning), campaignCards:campaigns.filter(c=>(!event||c.id!==event.id)&&(c.eligible||c.collected)).map(c=>({...c,title:zh&&c.titleZh||c.title,description:zh&&c.descriptionZh||c.description})),  registered: !!state.profile.onboarded&&!state.profile.loggedOut,
       showExamples: !state.profile.onboarded && !(r.coupons || []).length,
       ready: (r.coupons || []).length,
@@ -75,8 +103,10 @@ Page({
   onLoad(o={}) {if(o.section==='coupons'){this.couponFocus=true;this.setData({screen:'offers'});}if(o.openInvite==='1'||o.invite)this.invite({code:o.invite||''}); },
   openSection(e){const screen=e.currentTarget.dataset.screen;if(!['home','offers','university','uniearn'].includes(screen))return;this.setData({screen,selectedNews:null});wx.pageScrollTo({scrollTop:0,duration:0});measure(this);},
   backToNews(){this.setData({screen:'home',selectedNews:null});wx.pageScrollTo({scrollTop:0,duration:0});},
-  openArticle(e){const item=this.data.news.find(n=>n._id===e.currentTarget.dataset.id);if(item){this.setData({selectedNews:item,screen:'article'});wx.pageScrollTo({scrollTop:0,duration:0});}},
+  openArticle(e){const id=String((e&&e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.id)||'');const item=this.data.news.find(n=>String(n._id||n.id||'')===id);if(item){this.setData({selectedNews:item,screen:'article'});wx.pageScrollTo({scrollTop:0,duration:0});}},
   closeArticle(){this.setData({selectedNews:null,screen:'uniearn'});},
+  previewBanner(){const url=this.data.heroBanner&&this.data.heroBanner.imageURL;if(url&&typeof wx.previewImage==='function')wx.previewImage({urls:[url],current:url});},
+  previewArticleCover(){const url=this.data.selectedNews&&this.data.selectedNews.coverURL;if(url&&typeof wx.previewImage==='function')wx.previewImage({urls:[url],current:url});},
   // 微信没有直接打开公众号主页的正式 API：能调用就调用，否则复制名称并提示搜索
   followOa(){
     const zh=this.data.zh, name='Uniearn';
