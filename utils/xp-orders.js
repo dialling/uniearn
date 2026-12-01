@@ -144,6 +144,17 @@ function parseTs(v) {
   const t = Date.parse(norm);
   return Number.isFinite(t) ? t : (Date.parse(s) || 0);
 }
+function parseUtcTs(v) {
+  if (!v) return 0;
+  if (typeof v === 'number' && Number.isFinite(v)) return v > 1e11 ? v : v * 1000;
+  const s = String(v).trim();
+  if (!s) return 0;
+  if (/^\d+$/.test(s)) { const n = Number(s); return n > 1e11 ? n : n * 1000; }
+  const iso = s.includes('T') ? s : s.replace(' ', 'T');
+  const norm = /Z|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : iso + 'Z';
+  const t = Date.parse(norm);
+  return Number.isFinite(t) ? t : 0;
+}
 function myAccountId() {
   const u = require('./util').getUser() || {};
   const p = (store.get() || {}).profile || {};
@@ -154,6 +165,19 @@ function fullAvatar(raw) {
   if (!s) return '';
   if (/^(https?:|wxfile:|data:|cloud:|\/assets\/)/.test(s)) return s;
   return require('./config').baseUrl + (s.startsWith('/') ? s : '/' + s);
+}
+function fullMediaList(raw) {
+  let list = raw;
+  if (typeof list === 'string') {
+    const trimmed = list.trim();
+    if (trimmed.startsWith('[')) { try { list = JSON.parse(trimmed); } catch (_) { list = [trimmed]; } }
+    else list = trimmed ? [trimmed] : [];
+  }
+  if (!Array.isArray(list)) list = list ? [list] : [];
+  return [...new Set(list
+    .map((x) => (x && typeof x === 'object' ? (x.url || x.fileID || '') : x))
+    .map(fullAvatar)
+    .filter(Boolean))];
 }
 function toRequest(order, opts = {}) {
   const cent = n => Math.round(Number(n || 0));
@@ -167,7 +191,9 @@ function toRequest(order, opts = {}) {
   // completed 有两种含义：等发布人确认（await_confirm / offline_unconfirmed），
   // 以及早已确认过的历史单。前者留在「待确认」，后者算已完成。
   const awaiting = order.status === 'completed' && (order.await_confirm || order.offline_unconfirmed);
-  const status = order.status === 'completed' ? (awaiting ? 'delivered' : 'confirmed') : (statusMap[order.status] || 'waiting');
+  const status = order.status === 'completed'
+    ? (awaiting ? 'delivered' : 'confirmed')
+    : (order.status === 'cancelled' && order.payment_status === 'refunded' ? 'refunded' : (statusMap[order.status] || 'waiting'));
   const category = order.type === 'express' ? 'parcel' : (order.type === 'other' ? 'task' : 'takeout');
   const myId = myAccountId();
   const pubId = order.publisher_id != null ? String(order.publisher_id) : (order.user_id != null ? String(order.user_id) : '');
@@ -195,8 +221,11 @@ function toRequest(order, opts = {}) {
     : (category === 'takeout' ? Math.max(1, Number(order.bags || 1)) : 1);
   const collected = ['collected', 'delivered', 'confirmed'].includes(status) ? codes.slice() : [];
   const createdAt = parseTs(order.created_at) || Date.now();
-  const riderPhotos = Array.isArray(order.rider_photos) ? order.rider_photos : (order.rider_photo ? [order.rider_photo] : []);
-  const orderPictures = Array.isArray(order.images) ? order.images : (Array.isArray(order.order_pictures) ? order.order_pictures : []);
+  const riderPhotos = fullMediaList(Array.isArray(order.rider_photos) ? order.rider_photos : (order.rider_photo ? [order.rider_photo] : []));
+  const rawOrderImages = Array.isArray(order.images) && order.images.length
+    ? order.images
+    : (order.images != null && !Array.isArray(order.images) ? order.images : order.order_pictures);
+  const orderPictures = fullMediaList(rawOrderImages);
   // 2026-11-27: trip_id is only the trip the customer ASKED to join. While the order is still waiting it is a join
   // request, not part of that trip — using it here hid the request from the runner's "New requests" (Accept/Decline).
   const realTrip = order.runner_trip_id || (status !== 'waiting' ? order.trip_id : null);
@@ -252,13 +281,19 @@ function toRequest(order, opts = {}) {
     riderPhoto: riderPhotos[0] || '',
     riderPhotos,
     orderPictures,
-    closesAt: parseTs(order.closes_at) || (createdAt + 3600000),
+    paymentStatus: order.payment_status || '',
+    cancel_reason: order.cancel_reason || '',
+    cancelReason: order.cancel_reason || '',
+    closesAt: (Number(order.expires_at_ms) || parseUtcTs(order.expires_at) || parseTs(order.closes_at) || 0)
+      || (category === 'takeout' ? (createdAt + 3600000) : 0),
     arrivalAt: parseTs(order.food_arrival_at || order.arrival_at) || createdAt,
     createdAt,
     takenAt: parseTs(order.accepted_at || order.taken_at),
     collectedAt: parseTs(order.picked_up_at || order.collected_at),
     deliveredAt: parseTs(order.completed_at || order.delivered_at),
     confirmedAt: parseTs(order.confirmed_at),
+    cancelledAt: status === 'cancelled' ? (parseTs(order.cancelled_at || order.updated_at) || createdAt) : 0,
+    refundedAt: status === 'refunded' ? (parseTs(order.refunded_at || order.updated_at) || createdAt) : 0,
     ownerId: pubId || (isMine ? myId : ''),
     runnerUserId: runId,
     runnerId,
@@ -422,9 +457,9 @@ async function mine() {
     rows.forEach(r => { if (byReq.has(r.id)) r.runnerId = byReq.get(r.id); });
     // placement photos added after posting live on this phone until the server keeps them itself
     const kept = s.riderPhotoCache || {};
-    rows.forEach(r => { if (r.isMine && !(r.riderPhotos || []).length && (kept[r.id] || []).length) { r.riderPhotos = kept[r.id].slice(); r.riderPhoto = r.riderPhotos[0]; } });
+    rows.forEach(r => { if (r.isMine && !(r.riderPhotos || []).length && (kept[r.id] || []).length) { r.riderPhotos = fullMediaList(kept[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
     const placed = s.placementPhotos || {};
-    rows.forEach(r => { if (r.isRunner && !(r.riderPhotos || []).length && (placed[r.id] || []).length) { r.riderPhotos = placed[r.id].slice(); r.riderPhoto = r.riderPhotos[0]; } });
+    rows.forEach(r => { if (r.isRunner && !(r.riderPhotos || []).length && (placed[r.id] || []).length) { r.riderPhotos = fullMediaList(placed[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
     s.requests = rows;
     syncTripsFromRequests(s, rows);
   });
@@ -766,7 +801,7 @@ async function runAct(action, payload = {}) {
       await api.post('/api/orders/' + id + '/status', { status: 'picked_up' }).catch(() => null);
     }
     const res = await api.post('/api/orders/' + id + '/status', { status: 'completed', photo: payload.photo || '', note: payload.note || '' });
-    updateRequestLocally(reqId, { status: 'delivered', deliveredAt: Date.now(), ...(payload.photo ? { photo: payload.photo } : {}), ...(payload.note ? { completionNote: payload.note } : {}) });
+    updateRequestLocally(reqId, { status: 'delivered', deliveredAt: Date.now(), ...(payload.photo ? { photo: fullAvatar(payload.photo) } : {}), ...(payload.note ? { completionNote: payload.note } : {}) });
     return res;
   }
   if (action === 'confirm') {
@@ -879,16 +914,18 @@ async function runAct(action, payload = {}) {
     return loadMessages(reqId, await resolvePeer(reqId, row));
   }
   if (action === 'riderPhoto') {
-    const photos = [...new Set([].concat(payload.photos || payload.photo || []).filter(x => typeof x === 'string' && x))].slice(0, 3);
+    const rawPhotos = [...new Set([].concat(payload.photos || payload.photo || []).filter(x => typeof x === 'string' && x))].slice(0, 3);
+    const displayPhotos = fullMediaList(rawPhotos).slice(0, 3);
     store.update(s => {
-      const before = (s.riderPhotoCache || {})[reqId] || [];
-      s.riderPhotoCache = { ...(s.riderPhotoCache || {}), [reqId]: photos };
-      const fresh = photos.filter(p => !before.includes(p));
+      const before = fullMediaList((s.riderPhotoCache || {})[reqId]);
+      s.riderPhotoCache = { ...(s.riderPhotoCache || {}), [reqId]: displayPhotos };
+      const fresh = rawPhotos.filter(p => !before.includes(fullAvatar(p)));
       const p = { ...(s.pendingRiderPhotos || {}) };
-      p[reqId] = [...new Set((p[reqId] || []).filter(x => photos.includes(x)).concat(fresh))];
+      const displaySet = new Set(displayPhotos);
+      p[reqId] = [...new Set((p[reqId] || []).filter(x => displaySet.has(fullAvatar(x))).concat(fresh))];
       if (!p[reqId].length) delete p[reqId];
       s.pendingRiderPhotos = p;
-      (s.requests || []).forEach(r => { if (r.id === reqId) { r.riderPhotos = photos.slice(); r.riderPhoto = photos[0] || ''; } });
+      (s.requests || []).forEach(r => { if (r.id === reqId) { r.riderPhotos = displayPhotos.slice(); r.riderPhoto = displayPhotos[0] || ''; } });
     });
     await flushRiderPhotos(reqId).catch(() => {});
     return { ok: true };
@@ -907,7 +944,7 @@ async function runAct(action, payload = {}) {
         (st.requests || []).forEach((r) => {
           if (numIdOf(r.id) !== numIdOf(reqId)) return;
           const list = Array.isArray(r.messages) ? r.messages : [];
-          list.push({ id: 'local-' + Date.now(), text: isPhoto ? '' : content, photo: isPhoto ? payload.photo : '', at: Date.now(), mine: true });
+          list.push({ id: 'local-' + Date.now(), text: isPhoto ? '' : content, photo: isPhoto ? fullAvatar(payload.photo) : '', at: Date.now(), mine: true });
           r.messages = list;
           r.unread = 0; r.supportUnread = 0;
         });

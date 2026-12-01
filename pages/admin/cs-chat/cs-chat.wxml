@@ -1,0 +1,37 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="skel">
+    <view class="skel-card"><view class="skel-line lg w-40"></view><view class="skel-line w-80"></view></view>
+    <view class="skel-card"><view class="skel-line w-60"></view><view class="skel-line w-40"></view></view>
+  </view>
+
+  <!-- 非管理员：不给看别人的留言 -->
+  <block wx:elif="{{!isAdmin}}">
+    <view class="card gate-tip">当前账号不是管理员，无法查看用户留言。</view>
+  </block>
+
+  <block wx:else>
+    <view class="card msg-card">
+      <scroll-view class="msg-list" scroll-y scroll-into-view="{{lastId}}">
+        <view wx:if="{{loadError}}" class="msg-empty">留言加载失败，下拉刷新重试</view>
+        <view wx:elif="{{messages.length===0}}" class="msg-empty">该用户还没有留言</view>
+        <view wx:for="{{messages}}" wx:key="id" id="c{{item.id}}" class="msg-row {{item.mine?'mine':''}}">
+          <view wx:if="{{item.tag}}" class="msg-tag">{{item.tag}}</view>
+          <view wx:if="{{item.imageUrl}}" class="msg-bubble img-bubble" data-url="{{item.imageUrl}}" bindtap="previewImage">
+            <image class="msg-img" src="{{item.imageUrl}}" mode="widthFix" lazy-load />
+            <view wx:if="{{item.content}}">{{item.content}}</view>
+          </view>
+          <view wx:else class="msg-bubble">{{item.content}}</view>
+          <view class="msg-time">{{item.timeShort}}</view>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{reportOpen}}" class="msg-input-bar"><button size="mini" bindtap="resolve" disabled="{{sending}}">标记已处理</button></view>
+      <view class="msg-input-bar">
+        <view class="msg-plus" hover-class="btn-pressed" bindtap="pickImage"></view>
+        <input class="msg-input" placeholder="回复 {{nickname}}…" value="{{input}}" bindinput="onInput"
+               maxlength="1000" confirm-type="send" bindconfirm="send" />
+        <view class="msg-send {{input && !sending ? 'on' : ''}}" hover-class="btn-pressed" bindtap="send">{{sending ? '发送中' : '发送'}}</view>
+      </view>
+    </view>
+  </block>
+</view>

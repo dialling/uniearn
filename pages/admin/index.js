@@ -1,59 +1,342 @@
-const store=require('../../utils/store'),account=require('../../utils/account'),orders=require('../../utils/orders');
-const STATUS={zh:{waiting:'待接单',taken:'已接单',collected:'已取件',delivered:'待确认',confirmed:'已完成',cancelled:'已取消',refunded:'已退款',disputed:'有争议'},en:{waiting:'Waiting',taken:'Taken',collected:'Collected',delivered:'Awaiting confirm',confirmed:'Completed',cancelled:'Cancelled',refunded:'Refunded',disputed:'Disputed'}};
-const CATEGORY={zh:{takeout:'外卖',parcel:'快递',task:'任务'},en:{takeout:'Takeaway',parcel:'Parcel',task:'Task'}};
-const time=require('../../utils/china-time').short;
+const api = require('./lib/api');
+const util = require('./lib/util');
+
+const STAT_CARDS = [
+  { k: '总订单', key: 'total', url: '/pages/admin/orders/orders' },
+  { k: '待接单', key: 'pending', url: '/pages/admin/orders/orders?status=pending' },
+  { k: '未付款', key: 'unpaid', url: '/pages/admin/orders/orders?status=unpaid', warn: true },
+  { k: '已完成', key: 'completed', url: '/pages/admin/orders/orders?status=completed' },
+  { k: '平台用户', key: 'total_users', url: '/pages/admin/users/users' },
+  { k: '跑腿员', key: 'runners', url: '/pages/admin/users/users?role=runner' },
+];
+
 Page({
- data:{...require('../../utils/motion').data(),zh:true,checking:true,admin:false,busy:false,error:'',username:'',password:'',stats:null,cards:[],bucket:'all',bucketLabel:'',orders:[],ordersLoading:false,applications:[],reviewing:'',supportInbox:[],supportDraft:{},replying:'',openTicket:'',navTop:20,navHeight:32},
- onLoad(){let navTop=20,navHeight=32;try{const m=wx.getMenuButtonBoundingClientRect();if(m&&m.top){navTop=m.top;navHeight=m.height;}}catch(_){}this.setData({zh:store.get().language!=='en',navTop,navHeight});wx.setNavigationBarTitle({title:this.data.zh?'管理后台':'Admin'});},
- home(){wx.reLaunch({url:'/pages/jobs/index'});},
- async toggleTicket(e){const id=e.currentTarget.dataset.id;
-  if(this.data.openTicket===id){this.setData({openTicket:''});return;}
-  this.setData({openTicket:id});
-  try{
-    const r=await account.call('adminCsMessages',{userId:Number(id)});
-    const messages=(r.messages||[]).map(m=>({text:m.text||'',photo:m.photo||'',fromUser:!!m.fromUser,at:time(m.at||''),recalled:!!m.recalled}));
-    this.setData({supportInbox:this.data.supportInbox.map(x=>x.id===id?{...x,messages}:x)});
-  }catch(err){this.setData({error:err.message});}
- },
- async onShow(){this.setData({checking:true,error:''});try{const r=await account.call('adminStatus');this.setData({admin:!!r.admin});if(r.admin)await this.load();}catch(e){this.setData({error:e.message});}finally{this.setData({checking:false});}},
- async onPullDownRefresh(){try{if(this.data.admin)await this.load();}catch(e){this.setData({error:e.message});}finally{wx.stopPullDownRefresh();}},
- field(e){this.setData({[e.currentTarget.dataset.field]:e.detail.value});},
- async login(){if(this.data.busy)return;const zh=this.data.zh;if(!this.data.username.trim()||!this.data.password){this.setData({error:zh?'请输入管理员账号和密码。':'Enter the admin username and password.'});return;}this.setData({busy:true,error:''});try{await account.call('adminLogin',{username:this.data.username.trim(),password:this.data.password});this.setData({admin:true,password:''});await this.load();}catch(e){this.setData({error:e.message});}finally{this.setData({busy:false});}},
- async logout(){try{await account.call('adminLogout');}catch(_){}this.setData({admin:false,stats:null,cards:[],orders:[],applications:[],supportInbox:[],openTicket:'',username:'',password:''});},
- async load(){
-  const zh=this.data.zh,r=await account.call('adminDashboard'),s=r.stats;
-  const cards=[{key:'all',label:zh?'总订单':'Total orders',value:s.total,tap:true},{key:'waiting',label:zh?'待接单':'Waiting',value:s.waiting,tap:true},{key:'unpaid',label:zh?'未付款':'Unpaid',value:s.unpaid,tap:true},{key:'completed',label:zh?'已完成':'Completed',value:s.completed,tap:true},{key:'users',label:zh?'平台用户':'Users',value:s.users},{key:'runners',label:zh?'跑手':'Runners',value:s.runners}];
-  await orders.sync();
-  const topics={order:zh?'订单问题':'Order issue',payment:zh?'付款或退款':'Payment / refund',other:zh?'其他问题':'Other',deletion:zh?'删除账户与数据':'Account deletion'};
-  // 客服会话来自后台真实接口（此前读本地云遗留 store，永远为空）
-  const cs = await account.call('adminCsList').catch(() => ({ list: [] }));
-  const supportInbox = (cs.list || []).map((c) => ({
-    id: String(c.user_id), userId: c.user_id, accountId: String(c.user_id),
-    topicLabel: c.nickname || ('用户#' + c.user_id), accountLabel: String(c.user_id),
-    lastText: c.last_text || '', time: time(c.last_at || ''), unread: Number(c.unread) || 0,
-    messages: []
-  }));
-  this.setData({stats:s,cards,supportInbox,applications:(r.applications||[]).map(a=>({...a,time:time(a.submittedAt)}))});
-  await this.loadOrders(this.data.bucket);
- },
- async loadOrders(bucket){const zh=this.data.zh,card=this.data.cards.find(c=>c.key===bucket);this.setData({bucket,bucketLabel:card?card.label:'',ordersLoading:true});try{const r=await account.call('adminOrders',{bucket});const lang=zh?'zh':'en';this.setData({orders:(r.orders||[]).map(o=>({...o,statusText:STATUS[lang][o.status]||o.status,categoryText:CATEGORY[lang][o.category]||o.category,place:[o.station,o.dorm].filter(Boolean).join(' → '),reward:o.reward.toFixed(2),time:time(o.createdAt)}))});}catch(e){this.setData({error:e.message});}finally{this.setData({ordersLoading:false});}},
- pick(e){const key=e.currentTarget.dataset.key,card=this.data.cards.find(c=>c.key===key);if(!card||!card.tap||this.data.ordersLoading)return;this.loadOrders(key);},
- approve(e){this.review(e.currentTarget.dataset.id,'approve','');},
- reject(e){const id=e.currentTarget.dataset.id,zh=this.data.zh;wx.showModal({title:zh?'拒绝申请':'Reject application',editable:true,placeholderText:zh?'未通过原因（申请人可见）':'Reason for rejection (visible to the applicant)',confirmText:zh?'拒绝':'Reject',cancelText:zh?'取消':'Cancel',success:r=>{if(r.confirm)this.review(id,'reject',r.content||'');}});},
- async review(accountId,decision,note){if(this.data.reviewing)return;const zh=this.data.zh;this.setData({reviewing:accountId,error:''});try{await account.call('review',{accountId,decision,note});wx.showToast({title:decision==='approve'?(zh?'已通过':'Approved'):(zh?'已拒绝':'Rejected'),icon:'success'});await this.load();}catch(e){this.setData({error:e.message});}finally{this.setData({reviewing:''});}},
- async sendSupportImage(e){
-   const id=e.currentTarget.dataset.id, zh=this.data.zh;
-   if(this.data.replying)return;
-   let path; try{ path=(await require('../../utils/image-input').chooseImage(['album','camera']))[0]; }catch(_){ return; }
-   this.setData({replying:id,error:''});
-   try{
-     const up=await account.call('adminCsUploadImage',{path});
-     await account.call('adminCsReply',{userId:Number(id),content:'',image:up.image});
-     await this.load();
-   }catch(err){this.setData({error:err.message});}
-   finally{this.setData({replying:''});}
- },
- supportInput(e){this.setData({['supportDraft.'+e.currentTarget.dataset.id]:e.detail.value});},
- async supportReply(e){const {account,ticket}=e.currentTarget.dataset,text=String(this.data.supportDraft[ticket]||'').trim();if(this.data.replying||!text)return;this.setData({replying:ticket,error:''});try{await account.call('adminCsReply',{userId:Number(account),content:text});this.setData({['supportDraft.'+ticket]:''});await this.load();}catch(error){this.setData({error:error.message});}finally{this.setData({replying:''});}},
- copy(e){wx.setClipboardData({data:String(e.currentTarget.dataset.value||'')});}
+  data: {
+    user: null,
+    isAdmin: false,
+    loginUsername: '',
+    loginPassword: '',
+    loginBusy: false,
+    loginError: '',
+    cards: [],
+    runners: [],
+    loadingRunners: true,
+    addresses: [],
+    loadingAddresses: true,
+    statusBarHeight: 20,
+    // 订单投诉
+    reports: [],
+    reportLoadError: false,
+    loadingReports: true,
+    // 客服留言（用户的留言列表 + 未读数）
+    csList: [],
+    csUnread: 0,
+    loadingCs: true,
+    // 客服群发
+    userTotal: 0,
+    bcContent: '',
+    bcImage: '',        // 已上传的 /uploads/cs/... 相对地址（'' = 只发文字）
+    bcImageUrl: '',     // 同上的完整地址，仅用于预览
+    bcSending: false,
+    bcResult: '',
+  },
+
+  onLoad() {
+    let info = {};
+    try { info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync(); } catch (_) {}
+    this.setData({ statusBarHeight: info.statusBarHeight || 20 });
+  },
+
+  onShow() {
+    const user = util.getUser();
+    const isAdmin = util.isAdmin();
+    this.setData({ user, isAdmin, loginError: '' });
+    if (isAdmin) this.loadAll();
+  },
+
+  loadAll() {
+    this.loadStats();
+    this.loadRunners();
+    this.loadAddresses();
+    this.loadCsConversations();
+    this.loadReports();
+  },
+
+  handleAuthError(err) {
+    if (err && err.code === 'UNAUTHORIZED') {
+      util.clearAuth();
+      this.setData({ isAdmin: false, user: null, loginError: err.message || '登录已失效，请重新登录管理员账号' });
+      return true;
+    }
+    return false;
+  },
+
+  // 管理员登录（独立保存于 xp_admin_v1，不影响学生微信登录态）
+  onLoginField(e) {
+    const field = e.currentTarget.dataset.field;
+    if (field === 'loginUsername' || field === 'loginPassword') {
+      this.setData({ [field]: e.detail.value });
+    }
+  },
+
+  async doLogin() {
+    if (this.data.loginBusy) return;
+    const username = String(this.data.loginUsername || '').trim();
+    const password = String(this.data.loginPassword || '');
+    if (!username || !password) {
+      this.setData({ loginError: '请输入管理员账号和密码' });
+      return;
+    }
+    this.setData({ loginBusy: true, loginError: '' });
+    try {
+      const res = await api.login(username, password);
+      if (!res || !res.token || !res.user || res.user.role !== 'admin') {
+        throw { message: '需要管理员权限' };
+      }
+      util.setAuth(res.token, res.user);
+      this.setData({ loginBusy: false, loginPassword: '', user: res.user, isAdmin: true });
+      this.loadAll();
+    } catch (err) {
+      this.setData({ loginBusy: false, loginPassword: '', loginError: (err && err.message) || '登录失败' });
+    }
+  },
+
+  // 返回首页
+  goHome() { wx.reLaunch({ url: '/pages/jobs/index' }); },
+
+  // 退出管理员登录（只清管理员会话，不破坏普通学生登录态）
+  logout() {
+    wx.showModal({
+      title: '退出管理后台',
+      content: '将退出当前管理员账号，确定吗？',
+      confirmText: '退出',
+      cancelText: '取消',
+      success: (r) => {
+        if (!r.confirm) return;
+        util.clearAuth();
+        this.setData({ isAdmin: false, user: null, loginPassword: '', loginError: '' });
+      },
+    });
+  },
+
+  onPullDownRefresh() {
+    if (this.data.isAdmin) this.loadAll();
+    wx.stopPullDownRefresh();
+  },
+
+  loadStats() {
+    api.get('/api/admin/stats').then((res) => {
+      const st = res.stats || {};
+      const totalUsers = st.total_users_display != null ? st.total_users_display : (st.total_users || 0);
+      this.setData({
+        userTotal: st.total_users || totalUsers || 0,
+        cards: STAT_CARDS.map((c) => {
+          const rawVal = c.key === 'total_users' ? totalUsers : st[c.key];
+          const value = rawVal != null ? rawVal : '—';
+          return { ...c, value, alert: !!(c.warn && Number(value) > 0) };
+        }),
+      });
+    }).catch((err) => { this.handleAuthError(err); });
+  },
+
+  // 只拉「待审核」的跑腿员认证申请
+  loadRunners() {
+    this.setData({ loadingRunners: true });
+    api.get('/api/admin/runners').then((res) => {
+      const pending = (res.list || []).filter((u) => u.runner_status === 'pending');
+      this.setData({
+        runners: pending.map((u) => ({
+          id: u.id,
+          nickname: u.nickname || ('用户#' + u.id),
+          campus: u.campus || '',
+          phone: u.phone || '',
+          statusText: '待审核',
+          photo: util.fullUrl(u.photo || u.student_id_photo || ''),
+          realName: u.real_name || '',
+          student_no: u.student_no || '',
+          verifyLabel: u.verify_mode === 'photo' ? '学生证照片（旧）'
+            : (u.verify_mode === 'info' ? '学号 + 手机号' : '未提交'),
+          reason: u.reject_reason || '',
+        })),
+        loadingRunners: false,
+      });
+    }).catch((err) => {
+      this.setData({ loadingRunners: false });
+      this.handleAuthError(err);
+    });
+  },
+
+  previewRunnerPhoto(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.previewImage({ current: url, urls: [url] });
+  },
+
+  // 聚合所有用户的常用地址（姓名/电话/宿舍区/房间号/外卖柜位置）
+  loadAddresses() {
+    this.setData({ loadingAddresses: true });
+    api.get('/api/admin/addresses').then((res) => {
+      const list = (res.list || []).map((a) => ({
+        id: a.id,
+        owner: a.owner_nick || '?',
+        name: a.name || '',
+        realName: a.real_name || '',
+        phone: a.phone || '',
+        area: a.area || '',
+        room: a.address || '',
+        locker: a.locker || '',
+        created: (a.created_at || '').slice(5, 16),
+      }));
+      this.setData({ addresses: list, loadingAddresses: false });
+    }).catch((err) => {
+      this.setData({ loadingAddresses: false });
+      this.handleAuthError(err);
+    });
+  },
+
+  approve(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: '通过认证',
+      content: '确定通过该跑腿员认证，并将其设为跑腿员吗？',
+      success: (r) => {
+        if (!r.confirm) return;
+        api.post('/api/admin/runners/' + id + '/approve').then(() => {
+          wx.showToast({ title: '已通过', icon: 'success' });
+          this.loadRunners();
+          this.loadStats();
+        }).catch((err) => {
+          if (!this.handleAuthError(err)) wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+        });
+      },
+    });
+  },
+
+  reject(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: '驳回认证',
+      editable: true,
+      placeholderText: '请输入驳回原因',
+      success: (r) => {
+        if (!r.confirm) return;
+        const reason = (r.content || '').trim() || '学生证信息不符，无法通过审核';
+        api.post('/api/admin/runners/' + id + '/reject', { reason }).then(() => {
+          wx.showToast({ title: '已驳回', icon: 'success' });
+          this.loadRunners();
+        }).catch((err) => {
+          if (!this.handleAuthError(err)) wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+        });
+      },
+    });
+  },
+
+  async loadReports() {
+    this.setData({ loadingReports: true, reportLoadError: false });
+    try {
+      const result = await api.get('/api/admin/reports?status=open');
+      this.setData({ reports: result.list || [] });
+    } catch (err) {
+      if (!this.handleAuthError(err)) this.setData({ reportLoadError: true });
+    } finally {
+      this.setData({ loadingReports: false });
+    }
+  },
+
+  openReport(e) {
+    const { id, nick } = e.currentTarget.dataset;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/admin/cs-chat/cs-chat?report_id=' + id + '&nick=' + encodeURIComponent(nick || '') });
+  },
+
+  /* ---------- 客服留言 ---------- */
+  loadCsConversations() {
+    this.setData({ loadingCs: true });
+    api.get('/api/admin/cs/conversations', { limit: 100 }).then((res) => {
+      this.setData({
+        csList: (res.list || []).map((c) => ({
+          user_id: c.user_id,
+          nickname: c.nickname || ('用户#' + c.user_id),
+          unread: Number(c.unread) || 0,
+          last_text: c.last_text || (c.last_type === 'image' ? '[图片]' : ''),
+          last_at: (c.last_at || '').slice(5, 16),
+        })),
+        csUnread: Number(res.unread_total) || 0,
+        loadingCs: false,
+      });
+    }).catch((err) => {
+      this.setData({ loadingCs: false });
+      this.handleAuthError(err);
+    });
+  },
+
+  openCsChat(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/admin/cs-chat/cs-chat?user_id=' + id + '&nick=' + encodeURIComponent(e.currentTarget.dataset.nick || '') });
+  },
+
+  /* ---------- 客服群发 ---------- */
+  bcInput(e) { this.setData({ bcContent: e.detail.value }); },
+
+  bcPickImage() {
+    if (this.data.bcSending) return;
+    util.pickImage({ count: 1 }, (files) => {
+      const file = files && files[0];
+      if (!file || !file.tempFilePath) return;
+      wx.showLoading({ title: '上传中…' });
+      api.upload('/api/cs/upload', 'file', file.tempFilePath).then((r) => {
+        wx.hideLoading();
+        const rawUrl = r && (r.url || r.image);
+        if (!rawUrl) { wx.showToast({ title: '图片上传失败', icon: 'none' }); return; }
+        this.setData({ bcImage: rawUrl, bcImageUrl: util.fullUrl(rawUrl) });
+      }).catch((err) => {
+        wx.hideLoading();
+        if (!this.handleAuthError(err)) wx.showToast({ title: (err && err.message) || '图片上传失败', icon: 'none' });
+      });
+    });
+  },
+
+  bcClearImage() { this.setData({ bcImage: '', bcImageUrl: '' }); },
+  bcPreviewImage() {
+    const url = this.data.bcImageUrl;
+    if (url) wx.previewImage({ current: url, urls: [url] });
+  },
+
+  bcSend() {
+    if (this.data.bcSending) return;
+    const content = String(this.data.bcContent || '').trim();
+    if (!content && !this.data.bcImage) {
+      wx.showToast({ title: '请输入群发内容或附一张图', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '确认群发',
+      content: '将发给全部 ' + this.data.userTotal + ' 位用户，写进他们的客服会话，发出去无法撤回。',
+      confirmText: '群发',
+      cancelText: '取消',
+      success: (r) => { if (r.confirm) this.bcDoSend(content); },
+    });
+  },
+
+  bcDoSend(content) {
+    this.setData({ bcSending: true, bcResult: '' });
+    api.post('/api/admin/cs/broadcast', { content, image: this.data.bcImage }).then((res) => {
+      this.setData({
+        bcSending: false, bcContent: '', bcImage: '', bcImageUrl: '',
+        bcResult: '已发送给 ' + ((res && res.users) || 0) + ' 位用户',
+      });
+      wx.showToast({ title: '已群发', icon: 'success' });
+    }).catch((err) => {
+      this.setData({ bcSending: false, bcResult: (err && err.message) || '群发失败' });
+      if (!this.handleAuthError(err)) wx.showToast({ title: (err && err.message) || '群发失败', icon: 'none' });
+    });
+  },
+
+  openStat(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.navigateTo({ url });
+  },
+
+  goOrders() { wx.navigateTo({ url: '/pages/admin/orders/orders' }); },
+  goUsers() { wx.navigateTo({ url: '/pages/admin/users/users' }); },
 });

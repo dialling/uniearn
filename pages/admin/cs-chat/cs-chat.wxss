@@ -1,0 +1,62 @@
+@import "../lib/xp-base.wxss";
+/* 管理员回复用户留言：整页一个对话，列表内部滚动，输入栏常驻底部。
+   气泡样式与用户侧 pages/cs/cs.wxss 同源（小程序页面样式不共享，只能各页一份）。 */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 8rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
+}
+
+.gate-tip { text-align: center; color: var(--ink-3); font-size: 26rpx; padding: 72rpx 32rpx; line-height: 1.8; }
+
+.msg-card {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  padding: 28rpx 24rpx 20rpx; margin-bottom: 0;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--brand-50) 100%);
+}
+.msg-list { flex: 1; min-height: 0; }
+.msg-empty { text-align: center; color: var(--ink-4); font-size: 24rpx; padding: 80rpx 0; }
+.msg-row { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 22rpx; animation: var(--ue-animation, dshFadeUp var(--t-base) var(--ease-out) backwards); }
+.msg-row.mine { align-items: flex-end; }
+.msg-bubble {
+  max-width: 78%; padding: 18rpx 24rpx; border-radius: 30rpx; border-bottom-left-radius: 10rpx;
+  background: var(--surface); color: var(--ink); font-size: 27rpx; line-height: 1.55;
+  box-shadow: var(--sh-1); word-break: break-all;
+}
+.msg-row.mine .msg-bubble {
+  background: var(--grad-brand); color: #fff;
+  border-radius: 30rpx; border-bottom-right-radius: 10rpx;
+  box-shadow: 0 10rpx 22rpx -10rpx rgba(10, 108, 255, .6);
+}
+.msg-tag { font-size: 20rpx; color: var(--ink-4); margin: 0 8rpx 6rpx; }
+.msg-time { font-size: 20rpx; color: var(--ink-4); margin: 8rpx 8rpx 0; font-variant-numeric: tabular-nums; }
+.img-bubble, .msg-row.mine .img-bubble { padding: 6rpx; background: transparent; box-shadow: none; }
+.msg-img { width: 320rpx; max-width: 58vw; border-radius: 22rpx; display: block; box-shadow: var(--sh-1); }
+
+.msg-input-bar {
+  display: flex; align-items: center; gap: 14rpx;
+  margin-top: 16rpx; padding: 10rpx; border-radius: var(--r-pill);
+  background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1rpx var(--line-2);
+}
+.msg-plus {
+  position: relative; flex: 0 0 auto;
+  width: 68rpx; height: 68rpx; border-radius: 50%;
+  background: var(--brand-50);
+  transition: var(--ue-transition, transform var(--t-base) var(--ease-spring));
+}
+.msg-plus::before, .msg-plus::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 28rpx; height: 4rpx; margin: -2rpx 0 0 -14rpx; border-radius: 2rpx;
+  background: var(--brand);
+}
+.msg-plus::after { transform: rotate(90deg); }
+.msg-plus.btn-pressed { transform: scale(.9) rotate(90deg); }
+.msg-input { flex: 1; min-width: 0; height: 68rpx; padding: 0 8rpx; font-size: 27rpx; color: var(--ink); }
+.msg-send {
+  flex-shrink: 0; height: 68rpx; line-height: 68rpx; padding: 0 30rpx; border-radius: var(--r-pill);
+  background: var(--line-2); color: var(--ink-4); font-size: 26rpx; font-weight: 600;
+  transition: var(--ue-transition, background var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) var(--ease-out));
+}
+.msg-send.on { background: var(--grad-brand); color: #fff; box-shadow: var(--sh-brand); }

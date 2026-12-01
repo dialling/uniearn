@@ -248,7 +248,15 @@ function unbind(page) { if(page._orderRender)subscribers.delete(page._orderRende
 function start() { quietResume=true;yuniEvents.resume();foreground=true;stopTimer();sync({debounced:true}).catch(()=>{});timer=setInterval(()=>{if(uploadRunning||mutating||activeActions.size)return;sync({debounced:true}).catch(()=>{});},10000); }
 function stopTimer() { if(timer)clearInterval(timer);timer=null; }
 function stop() { foreground=false;quietResume=true;yuniEvents.suspend();stopTimer(); }
-function photoURL(path) { return store.get().photoURLs[path] || path; }
+function photoURL(path) {
+  const resolved = (store.get().photoURLs || {})[path] || path;
+  if (typeof resolved !== 'string') return '';
+  const s = resolved.trim();
+  if (!s) return '';
+  if (/^(https?:|wxfile:|data:|cloud:|\/assets\/)/i.test(s)) return s;
+  if (s.startsWith('/') && require('./merge-mode').enabled) return require('./config').baseUrl + s;
+  return s;
+}
 function invalidate(){yuniEvents.reset();generation++;previous=null;quietResume=true;uploads.clear();}
 module.exports={invalidate,sync,support,act,readMessages,upload,bind,unbind,subscribe,start,stop,photoURL};
 module.exports.messageThreads=function(){return require('./xp-orders').messageThreads();};

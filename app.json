@@ -132,7 +132,10 @@
       "root": "pages/admin",
       "name": "admin",
       "pages": [
-        "index"
+        "index",
+        "cs-chat/cs-chat",
+        "orders/orders",
+        "users/users"
       ]
     },
     {

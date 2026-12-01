@@ -96,7 +96,7 @@
 <view wx:if="{{request.orderPictures.length}}" class="flow-card">
 <view class="strong">{{zh?'订单图片':'Order photos'}}</view>
 <view class="order-picture-list">
-<image wx:for="{{request.orderPictures}}" wx:for-item="picture" wx:key="*this" class="order-picture" src="{{picture}}" mode="aspectFill" data-index="{{index}}" bindtap="previewPictures"/>
+<image wx:for="{{request.orderPictures}}" wx:for-item="picture" wx:key="*this" class="order-picture" src="{{picture}}" mode="aspectFill" data-index="{{index}}" data-photo="{{picture}}" binderror="orderPictureError" bindtap="previewPictures"/>
 </view>
 </view>
 <view wx:if="{{request.photo}}" class="flow-card">

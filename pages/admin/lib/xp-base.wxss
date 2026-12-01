@@ -1,0 +1,370 @@
+/* 全局设计系统 · 晴空蓝白
+   一个主色（#0a6cff）+ 一组带蓝调的中性色；阴影统一偏海军蓝、光源在正上方；
+   动效统一走 --ease-out / --ease-spring 两条曲线。页面里优先用这里的 token，不要再写裸色值。 */
+page {
+  --brand: #0a6cff;
+  --brand-hi: #3a8bff;
+  --brand-lo: #075be6;
+  --brand-deep: #0a42c2;
+  --brand-navy: #0b2a5b;
+  --brand-50: #f3f8ff;
+  --brand-100: #e7f0ff;
+  --brand-200: #d0e2ff;
+  --brand-300: #a9caff;
+
+  --ink: #0e1a2e;
+  --ink-2: #3d4b63;
+  --ink-3: #7b889c;
+  --ink-4: #aab4c3;
+  --line: #e7ecf3;
+  --line-2: #f0f3f8;
+  --hairline: rgba(14, 32, 72, .07);
+
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+
+  --warn-bg: #fff8ec;
+  --warn-line: #ffe3b3;
+  --warn-ink: #8f5a07;
+  --danger: #e5484d;
+  --danger-bg: #fff2f2;
+
+  --r-xs: 10rpx;
+  --r-sm: 16rpx;
+  --r-md: 22rpx;
+  --r-lg: 30rpx;
+  --r-xl: 40rpx;
+  --r-pill: 999rpx;
+
+  --sh-1: 0 1rpx 2rpx rgba(14, 32, 72, .04), 0 8rpx 24rpx rgba(14, 32, 72, .05);
+  --sh-2: 0 2rpx 6rpx rgba(14, 32, 72, .05), 0 16rpx 40rpx rgba(14, 32, 72, .09);
+  --sh-3: 0 28rpx 72rpx rgba(9, 24, 56, .22);
+  --sh-brand: 0 12rpx 26rpx -8rpx rgba(10, 108, 255, .55);
+  --grad-brand: linear-gradient(180deg, #2b82ff 0%, #0a6cff 58%, #0862ec 100%);
+  --grad-hero: linear-gradient(150deg, #2f86ff 0%, #0a6cff 46%, #0a46c9 100%);
+  /* 图标专用渐变：所有「蓝底白字/白符号」的小图标（.ic 这一类）统一用它，
+     一眼看过去必须是同一块色。上浅蓝 → 下靛蓝，只带一点蓝紫，整体是蓝的。
+     想再调只改这一行：浅端往上提 = 更浅，深端往上提 = 整体更浅，
+     中/深端的红分量加大 = 更紫，减小 = 更蓝。 */
+  --grad-icon: linear-gradient(180deg, #85bcff 0%, #5b83f2 52%, #4a63c4 100%);
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: .16s;
+  --t-base: .26s;
+  --t-slow: .44s;
+
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { padding: 28rpx; }
+
+/* ---------------- 动效 ----------------
+   填充模式用 backwards 而不是 both：动画结束后元素回到自身样式，
+   否则残留的 transform 会压住按压态（hover-class）的 scale。 */
+@keyframes dshFadeUp { from { opacity: 0; transform: translateY(28rpx); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dshFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dshPop { from { opacity: 0; transform: scale(.9) translateY(12rpx); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes dshFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12rpx); } }
+@keyframes dshPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.85); } }
+@keyframes dshShine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes dshRing { 0% { box-shadow: 0 0 0 0 rgba(10, 108, 255, .45); } 100% { box-shadow: 0 0 0 10rpx rgba(10, 108, 255, 0); } }
+@keyframes dshSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.anim-fade-up { animation: var(--ue-animation, dshFadeUp var(--t-slow) var(--ease-out) backwards); }
+.anim-fade { animation: var(--ue-animation, dshFade .4s ease backwards); }
+.anim-pop { animation: var(--ue-animation, dshPop .46s var(--ease-spring) backwards); }
+.anim-float { animation: var(--ue-animation, dshFloat 3.6s ease-in-out infinite); }
+.anim-pulse { animation: var(--ue-animation, dshPulse 1.6s ease-in-out infinite); }
+.delay-1 { animation-delay: .06s; }
+.delay-2 { animation-delay: .12s; }
+.delay-3 { animation-delay: .18s; }
+
+/* 按压反馈：配合 hover-class="is-pressed" 使用 */
+.is-pressed { transform: scale(.982); opacity: .92; }
+.is-pressed-bg { background-color: var(--surface-2) !important; }
+.btn-pressed { transform: scale(.94); opacity: .9; }
+
+/* ---------------- 卡片 ---------------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 32rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--sh-1);
+  transition: var(--ue-transition, transform var(--t-fast) var(--ease-out), opacity var(--t-fast) ease, box-shadow var(--t-base) var(--ease-out));
+}
+
+/* ---------------- 按钮 ---------------- */
+button { border-radius: var(--r-pill); font-size: 30rpx; font-weight: 600; letter-spacing: .5rpx; }
+button::after { border: none; }
+button[disabled] { opacity: .6; }
+
+.btn-primary {
+  background: var(--grad-brand);
+  color: #fff;
+  box-shadow: var(--sh-brand), inset 0 1rpx 0 rgba(255, 255, 255, .22);
+  transition: var(--ue-transition, transform var(--t-fast) var(--ease-out), box-shadow var(--t-base) var(--ease-out), opacity var(--t-fast) ease);
+}
+.btn-primary:active { transform: scale(.97); box-shadow: 0 6rpx 14rpx -6rpx rgba(10, 108, 255, .5); }
+.btn-primary[disabled], .btn-primary[disabled]:not([type]) { background: var(--brand-300); color: #fff; box-shadow: none; opacity: 1; }
+/* 基础库 style v2 给非 mini 按钮写死了 width: 184px（button:not([size=mini])），
+   这里用更高的优先级还原成块级撑满；放在 flex 行里的按钮由各页面自己的 flex 规则决定宽度 */
+.btn-primary:not([size=mini]), .btn-ghost:not([size=mini]) { width: auto; }
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1rpx var(--line);
+  transition: var(--ue-transition, transform var(--t-fast) var(--ease-out), background var(--t-fast) ease);
+}
+.btn-ghost:active { transform: scale(.97); background: var(--surface-2); }
+
+/* ---------------- 单字图标（蓝渐变圆角方形 + 白字） ----------------
+   与个人中心「我的订单」那个「单」字图标同一套：浅→深的品牌蓝渐变。 */
+.ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34rpx; height: 34rpx; border-radius: 10rpx;
+  background: var(--grad-icon); color: #fff;
+  font-size: 20rpx; font-weight: 700; line-height: 1; flex-shrink: 0;
+}
+.ic.lg { width: 44rpx; height: 44rpx; border-radius: 12rpx; font-size: 24rpx; }
+
+/* ---------------- 订单状态标签：前面带一个状态点 ---------------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 8rpx;
+  padding: 6rpx 16rpx 6rpx 14rpx;
+  border-radius: var(--r-pill);
+  font-size: 22rpx; font-weight: 600; line-height: 1.3;
+  white-space: nowrap;
+}
+.tag::before { content: ''; width: 10rpx; height: 10rpx; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.tag.pending { background: var(--brand-50); color: var(--brand); box-shadow: inset 0 0 0 1rpx var(--brand-200); }
+.tag.pending::before { animation: var(--ue-animation, dshRing 1.8s var(--ease-out) infinite); }
+.tag.accepted { background: var(--brand-100); color: var(--brand-deep); }
+.tag.picked_up { background: var(--brand); color: #fff; }
+.tag.completed { background: var(--line-2); color: var(--ink-2); }
+.tag.completed::before { background: var(--brand); }
+.tag.cancelled { background: var(--line-2); color: var(--ink-4); }
+.tag.unpaid { background: var(--danger-bg); color: var(--danger); box-shadow: inset 0 0 0 1rpx #ffd4d5; }
+
+/* ---------------- 男女寝标签：男寝浅蓝 / 女寝浅粉 ----------------
+   订单（大厅/详情）、个人资料、后台认证记录都用这一套，颜色口径只在这里定义一次。 */
+.dorm-tag {
+  display: inline-flex; align-items: center;
+  padding: 2rpx 14rpx; border-radius: var(--r-pill);
+  font-size: 20rpx; font-weight: 600; line-height: 1.7;
+  white-space: nowrap; flex-shrink: 0;
+}
+.dorm-tag.male { color: #0a5bec; background: #e3efff; box-shadow: inset 0 0 0 1rpx #c9e0ff; }
+.dorm-tag.female { color: #d6408a; background: #ffe8f1; box-shadow: inset 0 0 0 1rpx #ffd3e4; }
+
+/* ---------------- 性别 / 寝室选择器（个人中心与跑腿员认证页共用一套） ---------------- */
+.dorm-card { padding: 26rpx 28rpx 22rpx; margin-bottom: 20rpx; }
+.dc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6rpx; }
+.dc-title { font-size: 29rpx; font-weight: 600; color: var(--ink); }
+.dc-saving { font-size: 21rpx; color: var(--brand); }
+.dc-row { display: flex; align-items: center; justify-content: space-between; padding: 14rpx 0; }
+.dc-row + .dc-row { border-top: 1rpx solid var(--line-2); }
+.dc-label { font-size: 26rpx; color: var(--ink-2); }
+/* 分段选择：浅灰轨道 + 选中项浮起成白色胶囊；男生蓝点、女生粉点，与大厅男寝浅蓝 / 女寝浅粉对应 */
+.dc-opts {
+  display: flex; gap: 4rpx; padding: 6rpx; border-radius: var(--r-pill);
+  background: rgba(14, 32, 72, .05); box-shadow: inset 0 1rpx 2rpx rgba(14, 32, 72, .05);
+}
+.dc-opt {
+  display: flex; align-items: center; justify-content: center; gap: 10rpx;
+  min-width: 132rpx; height: 60rpx; padding: 0 24rpx; box-sizing: border-box; border-radius: var(--r-pill);
+  font-size: 26rpx; font-weight: 600; color: var(--ink-3);
+  transition: var(--ue-transition, background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out));
+}
+.dc-opt:active { transform: scale(.96); }
+.dc-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--ink-4); transition: var(--ue-transition, background var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out)); }
+.dc-opt.on { background: #fff; color: var(--ink); box-shadow: 0 2rpx 4rpx rgba(14, 32, 72, .06), 0 6rpx 16rpx rgba(14, 32, 72, .08); }
+.dc-opt.m.on { color: var(--brand); }
+.dc-opt.f.on { color: #e0568c; }
+.dc-opt.m.on .dc-dot { background: var(--brand); box-shadow: 0 0 0 6rpx rgba(10, 108, 255, .14); }
+.dc-opt.f.on .dc-dot { background: #ff6fa5; box-shadow: 0 0 0 6rpx rgba(255, 111, 165, .16); }
+.dc-hint { font-size: 21rpx; color: var(--ink-4); line-height: 1.6; margin-top: 6rpx; }
+
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.price { color: var(--brand); font-weight: 700; font-size: 34rpx; font-variant-numeric: tabular-nums; }
+.price::before { content: '¥'; font-size: 24rpx; }
+
+/* ---------------- 空状态 / 加载骨架 ---------------- */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; color: var(--ink-4); font-size: 25rpx;
+  padding: 96rpx 0 104rpx;
+}
+.empty::before {
+  content: ''; width: 88rpx; height: 88rpx; margin-bottom: 20rpx; border-radius: 28rpx;
+  background:
+    radial-gradient(circle at 50% 50%, var(--surface) 0 14rpx, transparent 15rpx),
+    radial-gradient(circle at 50% 50%, var(--brand-200) 0 26rpx, transparent 27rpx),
+    var(--brand-50);
+}
+.empty .big { display: none; }
+
+.skel { padding: 4rpx 0; }
+.skel-card { background: var(--surface); border-radius: var(--r-lg); padding: 32rpx; margin-bottom: 20rpx; box-shadow: var(--sh-1); }
+.skel-line {
+  height: 26rpx; border-radius: 8rpx; margin-bottom: 18rpx;
+  background: linear-gradient(90deg, var(--line-2) 0%, #f8fafd 40%, var(--line-2) 80%);
+  background-size: 300% 100%;
+  animation: var(--ue-animation, dshShine 1.4s linear infinite);
+}
+.skel-line:last-child { margin-bottom: 0; }
+.skel-line.w-40 { width: 40%; }
+.skel-line.w-60 { width: 60%; }
+.skel-line.w-80 { width: 80%; }
+.skel-line.lg { height: 34rpx; }
+
+/* ---------------- 表单 ---------------- */
+.input {
+  box-sizing: border-box;
+  border: 1rpx solid transparent;
+  border-radius: var(--r-md);
+  padding: 24rpx 26rpx;
+  min-height: 92rpx;
+  background: var(--surface-2);
+  font-size: 28rpx;
+  color: var(--ink);
+  transition: var(--ue-transition, border-color var(--t-fast) ease, box-shadow var(--t-base) var(--ease-out), background var(--t-fast) ease);
+}
+.input:focus { background: var(--surface); border-color: var(--brand-300); box-shadow: 0 0 0 6rpx rgba(10, 108, 255, .1); }
+.input-placeholder { color: var(--ink-4); }
+.input-label { font-size: 25rpx; color: var(--ink-3); margin-bottom: 12rpx; display: block; }
+.form-group { margin-bottom: 28rpx; }
+.textarea { display: block; width: 100%; min-height: 168rpx; line-height: 1.6; }
+
+/* 页面头部可复用的柔光背景 */
+.hero {
+  padding: 34rpx 32rpx 38rpx;
+  background: linear-gradient(160deg, var(--brand-100) 0%, var(--surface) 70%);
+  border-radius: 0 0 36rpx 36rpx;
+}
+
+/* ---------------- 等级徽章 ---------------- */
+.lv-badge { display: inline-block; padding: 2rpx 12rpx; border-radius: var(--r-pill); font-size: 20rpx; line-height: 1.5; font-weight: 600; margin-left: 8rpx; vertical-align: middle; }
+.lv-bronze { color: var(--brand); background: var(--brand-50); box-shadow: inset 0 0 0 1rpx var(--brand-200); }
+.lv-silver { color: #3a5a8f; background: #edf2fb; }
+.lv-gold { color: var(--brand-deep); background: var(--brand-100); }
+.lv-platinum { color: #fff; background: linear-gradient(135deg, #5a9bff, #0a6cff); }
+.lv-diamond { color: #fff; background: linear-gradient(135deg, #0a6cff, var(--brand-navy)); }
+
+/* ---------------- 访客登录引导 ---------------- */
+.login-tip { text-align: center; padding: 56rpx 32rpx 52rpx; }
+.login-tip::before {
+  content: ''; display: block; width: 96rpx; height: 96rpx; margin: 0 auto 6rpx; border-radius: 32rpx;
+  background:
+    radial-gradient(circle at 50% 38%, #fff 0 13rpx, transparent 14rpx),
+    radial-gradient(ellipse 30rpx 22rpx at 50% 88%, #fff 0 99%, transparent 100%),
+    var(--grad-hero);
+  box-shadow: var(--sh-brand);
+}
+.login-tip-big { display: none; }
+.login-tip-t { font-size: 32rpx; font-weight: 700; color: var(--ink); margin-top: 18rpx; }
+.login-tip-s { font-size: 24rpx; color: var(--ink-3); margin-top: 10rpx; }
+.guest-actions { padding: 8rpx 8rpx 20rpx; }
+
+/* ---------------- 取 / 送 路线：徽标之间画一条虚线连起来 ---------------- */
+.o-route { position: relative; margin: 20rpx 0 4rpx; display: flex; flex-direction: column; gap: 14rpx; }
+.o-route::before {
+  content: ''; position: absolute; left: 17rpx; top: 30rpx; bottom: 30rpx; width: 0;
+  border-left: 2rpx dashed var(--brand-200);
+}
+.rt { position: relative; display: flex; align-items: center; gap: 16rpx; }
+.bdg {
+  flex-shrink: 0; width: 36rpx; height: 36rpx; border-radius: 12rpx;
+  color: #fff; font-size: 21rpx; font-weight: 700; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.bdg.qu { background: var(--brand-100); color: var(--brand-deep); }
+.bdg.song { background: var(--brand); box-shadow: 0 4rpx 10rpx -2rpx rgba(10, 108, 255, .5); }
+.bdg.box { background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1rpx var(--line); }
+.bdg.shop { background: var(--warn-bg); color: var(--warn-ink); box-shadow: inset 0 0 0 1rpx var(--warn-line); }
+.rt-txt { font-size: 26rpx; color: var(--ink-2); flex: 1; min-width: 0; }
+.type-tag { font-size: 21rpx; color: var(--ink-3); background: var(--line-2); padding: 4rpx 14rpx; border-radius: 8rpx; }
+
+/* 提示条：安全提醒 / 时效说明，统一一种暖色 */
+.hint-warn {
+  padding: 16rpx 20rpx; border-radius: var(--r-sm);
+  background: var(--warn-bg); box-shadow: inset 0 0 0 1rpx var(--warn-line);
+  font-size: 22rpx; color: var(--warn-ink); line-height: 1.6;
+}
+
+/* ---------------- 订单卡片（首页 / 我的订单共用） ---------------- */
+.order-card { padding: 30rpx 30rpx 26rpx; }
+.o-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16rpx; }
+.o-title { font-size: 30rpx; font-weight: 600; color: var(--ink); flex: 1; min-width: 0; line-height: 1.45; }
+.o-price { color: var(--brand); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.o-price .num { font-size: 40rpx; font-weight: 700; letter-spacing: -1rpx; }
+.o-price .u { font-size: 21rpx; font-weight: 600; margin-left: 2rpx; }
+.o-foot {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12rpx;
+  margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid var(--line-2);
+}
+.o-time { font-size: 22rpx; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.o-count { font-size: 22rpx; color: var(--brand); font-weight: 600; }
+.o-person { display: flex; align-items: center; gap: 10rpx; font-size: 23rpx; color: var(--ink-3); min-width: 0; }
+.o-person .avt { width: 40rpx; height: 40rpx; border-radius: 50%; background: #0a84ff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 700; flex-shrink: 0; }
+.o-person .avt.g { background: #0a6cff; }
+.o-foot-right { display: flex; align-items: center; gap: 16rpx; margin-left: auto; }
+.card-avt { width: 40rpx; height: 40rpx; border-radius: 50%; flex-shrink: 0; }
+
+.mask-hint { font-size: 20rpx; color: var(--ink-4); margin-left: 8rpx; flex-shrink: 0; }
+
+/* 外卖单 1 小时无人接自动取消：倒计时用暖色、前面一个时钟点 */
+.expire-line {
+  display: flex; align-items: center; gap: 10rpx;
+  font-size: 22rpx; color: var(--warn-ink); margin-top: 14rpx;
+}
+.expire-line::before { content: ''; width: 12rpx; height: 12rpx; border-radius: 50%; background: #f5a524; animation: var(--ue-animation, dshPulse 1.6s ease-in-out infinite); }
+
+/* 未付款：跑腿员看不到这单 —— 红色提示条 + 去支付（首页「我的下单」和「我的订单」共用） */
+.unpaid-bar {
+  display: flex; align-items: center; gap: 20rpx;
+  margin-top: 18rpx; padding: 20rpx 20rpx 20rpx 24rpx; border-radius: var(--r-md);
+  background: var(--danger-bg); border: 2rpx solid #ffd4d5;
+}
+.ub-txt { flex: 1; min-width: 0; }
+.ub-title { font-size: 28rpx; font-weight: 800; color: var(--danger); line-height: 1.4; }
+.ub-sub { margin-top: 4rpx; font-size: 23rpx; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ub-btn {
+  flex-shrink: 0; height: 64rpx; line-height: 64rpx; padding: 0 32rpx; border-radius: var(--r-pill);
+  background: var(--danger); color: #fff; font-size: 26rpx; font-weight: 700;
+  transition: var(--ue-transition, transform .12s var(--ease-out));
+}
+.ub-btn-on { transform: scale(.96); opacity: .9; }
+
+/* 多件快递明细 */
+.items-line {
+  margin-top: 14rpx; padding: 12rpx 18rpx; border-radius: var(--r-sm);
+  background: var(--brand-50); color: var(--brand-deep);
+  font-size: 23rpx; font-weight: 600; line-height: 1.5;
+}
+
+/* 标题后面的小标签 */
+.size-tag, .tip-tag, .photo-badge {
+  display: inline-block; vertical-align: 4rpx; margin-left: 10rpx;
+  font-size: 20rpx; font-weight: 600; line-height: 1.5; padding: 2rpx 12rpx; border-radius: 8rpx;
+}
+.size-tag { color: var(--brand-deep); background: var(--brand-100); }
+.tip-tag { color: #fff; background: var(--brand); }
+.photo-badge { color: var(--ink-3); background: var(--line-2); }
+
+/* 「开启通知图文教程」入口条：消息页通知卡片、首页通知提示卡共用 */
+.guide-link { display: flex; align-items: center; gap: 16rpx; margin-top: 20rpx; padding: 22rpx 24rpx; border-radius: var(--r-md); background: var(--brand-50); border: 1rpx solid var(--brand-200); }
+.gl-main { flex: 1; min-width: 0; }
+.gl-title { font-size: 27rpx; font-weight: 600; color: var(--brand-deep); }
+.gl-sub { margin-top: 4rpx; font-size: 23rpx; color: var(--ink-3); }
+.gl-arrow { flex: none; font-size: 40rpx; line-height: 1; color: var(--brand); }
+.coupon-payment-line { margin-top: 14rpx; color: var(--brand); font-size: 23rpx; line-height: 1.6; }

@@ -1,0 +1,30 @@
+@import "../lib/xp-base.wxss";
+
+.page { padding: 24rpx 28rpx 48rpx; }
+
+/* ---------- 筛选 + 搜索 ---------- */
+.filters { display: flex; gap: 16rpx; margin-bottom: 16rpx; }
+.filters picker { flex: 1; min-width: 0; }
+.filter {
+  display: flex; align-items: center; gap: 12rpx;
+  background: var(--surface); box-shadow: var(--sh-1);
+}
+.f-k { font-size: 22rpx; color: var(--ink-4); flex-shrink: 0; }
+.f-v { flex: 1; min-width: 0; font-size: 27rpx; font-weight: 600; color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.f-chev { color: var(--ink-4); font-size: 32rpx; line-height: 1; transform: rotate(90deg); }
+
+.search-row { display: flex; gap: 14rpx; margin-bottom: 26rpx; }
+.search { flex: 1; background: var(--surface); box-shadow: var(--sh-1); }
+.sbtn {
+  flex-shrink: 0; margin: 0; padding: 0 36rpx;
+  height: 92rpx; line-height: 92rpx; box-sizing: border-box;
+  font-size: 27rpx; border-radius: var(--r-md);
+}
+
+/* ---------- 订单卡片 ---------- */
+.o-no { font-size: 21rpx; color: var(--ink-4); margin-top: 6rpx; font-family: Menlo, monospace; letter-spacing: .5rpx; }
+.o-person .s { color: var(--ink-4); }
+.o-person .s.unpaid-s { color: var(--danger); font-weight: 600; }
+.o-unpaid-left { font-family: inherit; color: var(--danger); letter-spacing: 0; }
+
+.tip { text-align: center; color: var(--ink-4); font-size: 22rpx; padding: 16rpx 0 30rpx; }

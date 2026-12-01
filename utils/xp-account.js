@@ -211,11 +211,21 @@ async function call(action, extra = {}) {
       const res = await api2.get('/api/admin/cs/messages?user_id=' + Number(extra.userId || 0));
       // 服务端返回字段是 list（客服消息 + 订单反馈合并的时间线）
       const list = (res && (res.list || res.messages)) || [];
-      return { ok: true, messages: list.map((m) => ({
-        text: m.content || m.text || '', image: m.image || '', photo: m.image || '',
-        mine: (m.direction || '') !== 'user', fromUser: (m.direction || '') === 'user', recalled: !!m.recalled_at,
-        at: m.created_at || m.at || '', kind: m.kind || ''
-      })) };
+      const fullMedia = (raw) => {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^(https?:|wxfile:|data:|cloud:|\/assets\/)/i.test(s)) return s;
+        return require('./config').baseUrl + (s.startsWith('/') ? s : '/' + s);
+      };
+      return { ok: true, messages: list.map((m) => {
+        const img = fullMedia(m.image || m.photo || '');
+        return {
+          id: m.id,
+          text: m.content || m.text || '', image: img, photo: img,
+          mine: (m.direction || '') !== 'user', fromUser: (m.direction || '') === 'user', recalled: !!m.recalled_at,
+          at: m.created_at || m.at || '', kind: m.kind || ''
+        };
+      }) };
     }
     case 'adminCsUploadImage': {
       const path = String(extra.path || '');

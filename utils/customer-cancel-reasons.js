@@ -21,7 +21,10 @@ function options(order, zh) {
 }
 
 function label(stored, zh) {
-  const value = String(stored || '');
+  const value = String(stored || '').trim();
+  if (!value) return '';
+  if (value === '超时无人接单') return zh ? '超时无人接单，已自动取消' : 'No runner in time · auto-cancelled';
+  if (value === '超时未付款') return zh ? '超时未付款，已自动取消' : 'Unpaid · auto-cancelled';
   if (value.startsWith('其他：')) {
     const extra = value.slice('其他：'.length);
     return zh ? value : 'Other: ' + extra;
