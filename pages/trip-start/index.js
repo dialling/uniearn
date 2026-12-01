@@ -17,24 +17,31 @@ const selectionMessages={
 Page({
  data:{destinationType:'dorm',stations:[],deliveryAddress:'',pickupAddress:'',waypoint:'',otherStation:'',...require('../../utils/motion').data(),"category":"takeout","when":"now","time":"18:30","duration":30,"durations":[10,20,30],"station":"","stations":[],"stationHints":[],"profileDorm":"","dorm":"D01","capacity":5,"waiting":0,"requestIds":[],"selectionEdited":false,"recommendedOrders":[],"selectedCount":0,"selectedBoxes":0,"reward":"0.00","departLabel":"","joinLabel":"","remindLabel":"","error":"","starting":false,"customDurationOpen":false,"customDurationInput":"15","stationOptions":[],"stationManual":false,"areaIndex":0,"areaLabels":[],"buildingIndex":0,"buildingCodes":[],"buildingLabels":[],"dorms":[],"buildingChips":[]},
  onLoad(o={}){const p=store.get().profile;this.setData({dorm:p.dorm||'D01',profileDorm:p.dorm||'',time:f.clock(Math.min(Date.now()+60*60000,f.todayAt('23:59')))});if(['parcel','other'].includes(o.category))this.changeCategory({currentTarget:{dataset:{value:o.category}}});if(o.selfRequestId){const r=store.get().requests.find(x=>x.id===o.selfRequestId&&x.isMine);if(r)this.setData({selfRequestId:r.id,station:r.category==='takeout'?(r.pickupPoint||''):r.station,stationManual:!!r.pickupPoint,dorm:r.dorm,dorms:[r.dorm],stations:[r.station]});}this.refresh();},
- onShow(){if(wx.setNavigationBarTitle)wx.setNavigationBarTitle({title:zh()?'发起行程':'Start a trip'});orders.bind(this);
+ onShow(){this._inactive=false;if(wx.setNavigationBarTitle)wx.setNavigationBarTitle({title:zh()?'发起行程':'Start a trip'});orders.bind(this);
   // 只有通过认证的跑手才能发起/分享行程；延后一帧再判断，避免在首次渲染期间跳转导致白屏
-  setTimeout(() => this.gate(), 0);
+  clearTimeout(this._gateTimer);
+  this._gateTimer=setTimeout(() => this.gate(), 0);
  },
  async gate(){
+  if(this._inactive)return;
   const account=require('../../utils/account');
   const next='/pages/trip-start/index?category='+this.data.category+(this.data.selfRequestId?'&selfRequestId='+this.data.selfRequestId:'');
   try{
    const r=await account.call('status'), a=r&&r.account;
-   if(!a||a.loggedOut){require('../../utils/nav').navigateTo({url:'/pages/welcome/index'});return;}
+   if(this._inactive)return;
+   if(!a||a.loggedOut){
+    store.update(s=>{s.afterSignIn=next;if(s.profile)s.profile={...s.profile,loggedOut:true};});
+    wx.redirectTo({url:'/pages/welcome/index',fail:()=>require('../../utils/nav').navigateTo({url:'/pages/welcome/index'})});
+    return;
+   }
    if(!a.verification||a.verification.status!=='verified'){
     // 2026-11-26: not a runner yet -> straight to the runner application; it brings them back here once approved
     wx.redirectTo({url:'/pages/student-check/index?next='+encodeURIComponent(next)});
    }
   }catch(_){/* 网络失败时保持当前页，用户可重试 */}
  },
- onHide(){orders.unbind(this);},
- onUnload(){orders.unbind(this);},
+ onHide(){this._inactive=true;clearTimeout(this._gateTimer);this._gateTimer=null;orders.unbind(this);},
+ onUnload(){this._inactive=true;clearTimeout(this._gateTimer);this._gateTimer=null;orders.unbind(this);},
  selectionState(){const s=store.get();return {...s,requests:s.requests.filter(r=>!r.isMine)};},
  selectionMessage(error){const message=error.message||String(error);if(message==='Invalid trip.'&&!zh())return 'The cloud trip service needs an update. Deploy the latest orderService and retry.';return zh()?(selectionMessages[message]||rc.name(message,store.get().language)):message;},
  refresh(){

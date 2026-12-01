@@ -48,7 +48,10 @@ async function login(extra = {}) {
 }
 
 async function status() {
-  if (!util.getToken()) { const account = shape({}); account.loggedOut = true; return { account }; }
+  if (!util.getToken()) {
+    store.update(s => { if (s.profile && !s.profile.loggedOut) s.profile = { ...s.profile, loggedOut: true }; });
+    const account = shape({}); account.loggedOut = true; return { account };
+  }
   try {
     const res = await api.get('/api/auth/me');
     const account = shape((res && res.user) || {});
@@ -72,7 +75,10 @@ async function status() {
     });
     return { account };
   } catch (e) {
-    if (e && e.code === 'UNAUTHORIZED') { const account = shape({}); account.loggedOut = true; return { account }; }
+    if (e && e.code === 'UNAUTHORIZED') {
+      store.update(s => { if (s.profile && !s.profile.loggedOut) s.profile = { ...s.profile, loggedOut: true }; });
+      const account = shape({}); account.loggedOut = true; return { account };
+    }
     throw e;
   }
 }
