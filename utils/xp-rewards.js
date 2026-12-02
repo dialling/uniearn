@@ -11,11 +11,11 @@ async function load() {
       const isPct = c.discount_type === 'percentage';
       const pct = isPct ? Math.round(100 - (Number(c.pay_rate_bps) || 10000) / 100) : 0;
       const max = isPct
-        ? (Number(c.max_discount_cents) > 0 ? Number(c.max_discount_cents) / 100 : 999)
+        ? (Number(c.max_discount_cents) > 0 ? Number(c.max_discount_cents) / 100 : 20)
         : (Number(c.discount_cents || c.max_discount_cents || 0) || 0) / 100;
       const rawTitle = c.title || c.name || 'Coupon';
       return {
-      id: c.id,
+      id: String(c.id),
       title: rawTitle,
       titleZh: c.title_zh || c.name || c.title || '优惠券',
       kind: isPct ? 'deliveryPercent' : (c.scope === 'order' ? 'amount' : 'delivery'),

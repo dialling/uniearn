@@ -49,6 +49,16 @@ const ERROR_EN = {
   COMPLAINT_OPEN: 'A report on this order is being handled. Resolve it first.',
   UNAUTHORIZED: 'Your sign-in has expired. Please sign in again.',
   NETWORK: 'Network error. Check your connection and try again.',
+  BAD_COUPON_ID: 'Choose a valid coupon.',
+  COUPON_NOT_FOUND: 'This coupon could not be found.',
+  COUPON_EXPIRED: 'This coupon has expired.',
+  COUPON_USED: 'This coupon has already been used.',
+  COUPON_RESERVED: 'This coupon is already reserved by another order.',
+  COUPON_TYPE_MISMATCH: 'This coupon does not apply to this order type.',
+  COUPON_MIN_SPEND: 'This order does not meet the coupon minimum.',
+  COUPON_NO_TIP: 'Coupons cannot be combined with an extra tip.',
+  COUPON_NO_DISCOUNT: 'This coupon cannot be applied to the current amount.',
+  COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
 };
 function localizeError(e) {
   if (!e || !isEn()) return e;
@@ -100,6 +110,12 @@ function bodyOf(data) {
   if (typeof data.tripId === 'string' || typeof data.tripId === 'number') {
     const n = tripNum(data.tripId);
     if (n) body.trip_id = n;
+  }
+  // 优惠券：把页面选中的 user_coupon_id 传给服务端，由服务端核销并按折后实付发起微信支付
+  const rawCoupon = data.user_coupon_id != null ? data.user_coupon_id : data.couponId;
+  const couponNum = Number(String(rawCoupon == null ? '' : rawCoupon).trim());
+  if (Number.isSafeInteger(couponNum) && couponNum > 0) {
+    body.user_coupon_id = couponNum;
   }
   if (data.category === 'parcel') {
     if (data.parcelSize) body.size = String(data.parcelSize);
@@ -267,6 +283,11 @@ function toRequest(order, opts = {}) {
       : order.price_cents !== undefined ? order.price_cents
       : order.reward !== undefined ? order.reward
       : (order.reward_cents || 0)) / 100,
+    discount: (() => {
+      const dc = cent(order.coupon_discount_cents || (order.price && order.price.coupon_discount_cents) || 0);
+      return dc > 0 ? (dc / 100).toFixed(2) : '';
+    })(),
+    couponTitle: order.coupon_name || '',
     status,
     disputed: status === 'disputed' || !!order.disputed,
     campusId: 'sip',
@@ -340,6 +361,7 @@ async function create(data) {
       await api.post('/api/orders/' + numIdOf(request.id) + '/cancel',
         { cancel_reason: '其他：未完成支付' }).catch(() => {});
       store.update((s) => { s.requests = (s.requests || []).filter((r) => numIdOf(r.id) !== numIdOf(request.id)); });
+      if (payload.user_coupon_id) require('./xp-rewards').load().catch(() => []);
       const unpaid = say('支付未完成，订单未发布', 'Payment was not completed, so the order was not posted');
       const err = Error(/cancel|取消/i.test(String(e && e.message || '')) ? unpaid : (localizeError(e) && localizeError(e).message) || unpaid);
       err.code = 'PAY_CANCELLED';
@@ -347,6 +369,7 @@ async function create(data) {
     }
   }
   await mine().catch(() => []);
+  if (payload.user_coupon_id) await require('./xp-rewards').load().catch(() => []);
   return { id: request.id, order, request };
 }
 function pay(orderId) {
@@ -739,6 +762,7 @@ async function runAct(action, payload = {}) {
     // 外层 tripId 是页面最终决定（外卖晚到时可能改成发到大厅），优先于 data 里的。
     const data = { ...(payload.data || payload) };
     if (payload.data && Object.prototype.hasOwnProperty.call(payload, 'tripId')) data.tripId = payload.tripId || '';
+    if (payload.data && Object.prototype.hasOwnProperty.call(payload, 'couponId')) data.couponId = payload.couponId || '';
     // 2026-11-26: a runner can see their own trip in the hall but must not put their own order into it
     const st0 = store.get();
     if (data.tripId && [].concat(st0.trips || [], st0.openTrips || [], st0.publicTrips || []).some((t) => t.id === String(data.tripId) && t.isRunner)) {
