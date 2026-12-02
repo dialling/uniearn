@@ -1020,9 +1020,9 @@ function upload(filePath, kind) {
   const token = require('./util').getToken();
   return new Promise((resolve, reject) => {
     wx.uploadFile({
-      // 送达凭证必须走 /api/orders/proof（存到 /uploads/proofs/），
-      // 混用 /upload 会被服务端判为 BAD_PROOF「凭证照片地址不合法」。
-      url: require('./config').baseUrl + (kind === 'proof' ? '/api/orders/proof' : kind === 'avatar' ? '/api/auth/avatar' : '/api/orders/upload'),
+      // 送达凭证走 /api/orders/proof（/uploads/proofs/），客服聊天图走 /api/cs/upload（/uploads/cs/），
+      // 头像走 /api/auth/avatar，其余订单/反馈图走 /api/orders/upload（/uploads/orders/）。
+      url: require('./config').baseUrl + (kind === 'proof' ? '/api/orders/proof' : kind === 'avatar' ? '/api/auth/avatar' : kind === 'cs' ? '/api/cs/upload' : '/api/orders/upload'),
       filePath,
       name: 'file',
       header: token ? { Authorization: 'Bearer ' + token } : {},

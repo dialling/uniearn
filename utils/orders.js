@@ -215,9 +215,10 @@ async function upload(path, kind) {
   if (!path || path.startsWith('cloud://') || /^https?:\/\//i.test(path)) return path || '';
   const demo=require('./group-test-session');if(demo.current())return demo.upload(path);
   if (require('./merge-mode').enabled) {
-    if (uploads.has(path)) return uploads.get(path);
+    const cacheKey = (kind || '') + ':' + path;
+    if (uploads.has(cacheKey)) return uploads.get(cacheKey);
     const job = uploadJob(() => require('./xp-orders').upload(path, kind));
-    uploads.set(path, job);
+    uploads.set(cacheKey, job);
     const started = Date.now();
     try {
       const res = await job;
@@ -226,7 +227,7 @@ async function upload(path, kind) {
       return value;
     } catch (e) {
       track('upload_result', { result: 'network', duration: Date.now() - started });
-      uploads.delete(path);
+      uploads.delete(cacheKey);
       throw e;
     }
   }
