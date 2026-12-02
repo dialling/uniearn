@@ -48,8 +48,8 @@ noteChip(e){const t=String(e.currentTarget.dataset.text||''),cur=String(this.dat
  sizeCount(e){if(this.data.scanBusy)return;const {size,delta}=e.currentTarget.dataset;const options=this.data.sizeOptions.map(x=>x.id===size?{...x,count:Math.max(0,Math.min(9,x.count+Number(delta)))}:x);if(options.reduce((n,x)=>n+x.count,0)>12){wx.showToast({title:this.t('Up to 12 parcels per request'),icon:'none'});return;}this.setData({sizeOptions:options});this.totals();},
  openCoupons(){const a=this.data;require('../../utils/nav').navigateTo({url:'/pages/coupon-pick/index?amount='+(a.baseOffer||a.offer)+'&fee='+a.fee+'&selected='+encodeURIComponent(a.couponId||''),events:{couponPicked:id=>{this.couponManual=true;this.setData({couponId:id});this.totals();}}});},
  coupon(e){const id=e.currentTarget.dataset.id,c=this.data.coupons.find(x=>x.id===id);if(c&&!c.usable){wx.showToast({title:copy.coupon(c.unavailableLabel,this.lang()),icon:'none'});return;}this.couponManual=true;this.setData({couponId:id});this.totals();},
- // 直接上传截图即可：不跳识别页，也不解析取件码（取件码自行填写）
- openParcelScreenshot(){if(this.data.scanBusy)return;require('../../utils/image-input').chooseImage(['album','camera']).then(path=>{
+ // 直接上传截图即可：不跳识别页，也不解析取件码（取件码自行填写）；先压成 JPEG 避免 1MB 原图 PNG 下载十几秒
+ openParcelScreenshot(){if(this.data.scanBusy)return;images.chooseImage(['album','camera']).then(path=>images.compress(path)).then(path=>{
    this.setData({scanImages:this.data.scanImages.concat(path).slice(-5),scanError:''});
  }).catch(()=>{});},
  openNoticeReview(mode){
@@ -80,7 +80,7 @@ noteChip(e){const t=String(e.currentTarget.dataset.text||''),cur=String(this.dat
  count(e){this.setData({small:Math.max(1,Math.min(5,this.data.small+Number(e.currentTarget.dataset.delta)))});this.totals();},setPrice(e){this.setData({price:Number(e.detail.value)});this.totals();},agree(){this.setData({agreed:!this.data.agreed});},
  async scan(){
   if(this.data.scanBusy)return;
-  let path;try{path=await images.chooseImage(['album','camera']);}catch(e){return;}
+  let path;try{path=await images.compress(await images.chooseImage(['album','camera']));}catch(e){return;}
   // 只保存截图，不再识别取件码：取件码由用户自己填写
   this.setData({scanImages:this.data.scanImages.concat(path).slice(-5),scanError:''});
 },

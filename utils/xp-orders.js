@@ -1039,15 +1039,38 @@ async function runAct(action, payload = {}) {
   if (action === 'collectCoupon' || action === 'invite') throw Error('优惠券/邀请需要服务端接口（当前未提供）');
   throw Error('该操作尚未接入西浦跑后端：' + action);
 }
-function upload(filePath, kind) {
-  if (!filePath) return Promise.resolve('');   // 没有照片就不要发起上传（空路径必然失败）
+function uploadFileSize(filePath) {
+  try {
+    const fs = wx.getFileSystemManager && wx.getFileSystemManager();
+    if (!fs || typeof fs.statSync !== 'function') return 0;
+    const st = fs.statSync(filePath);
+    return Number((st && (st.size || (st.stats && st.stats.size))) || 0) || 0;
+  } catch (_) { return 0; }
+}
+async function prepareUploadImage(filePath) {
+  if (!filePath || typeof wx.compressImage !== 'function') return filePath;
+  const size = uploadFileSize(filePath);
+  const isPng = /\.png(\?|$)/i.test(String(filePath));
+  // 已经压好的 ≤250KB JPEG 不重复压缩；PNG 截图（常 800KB~1MB）或 >250KB 大图统一压成 ≤1280px JPEG，
+  // 否则在 1Mbps 出口带宽下查看订单图会卡十几秒。
+  if (!isPng && size > 0 && size <= 250 * 1024) return filePath;
+  try {
+    const compressed = await require('./image-input').compress(filePath);
+    return compressed || filePath;
+  } catch (_) {
+    return filePath;
+  }
+}
+async function upload(filePath, kind) {
+  if (!filePath) return '';   // 没有照片就不要发起上传（空路径必然失败）
+  const readyPath = await prepareUploadImage(filePath);
   const token = require('./util').getToken();
   return new Promise((resolve, reject) => {
     wx.uploadFile({
       // 送达凭证走 /api/orders/proof（/uploads/proofs/），客服聊天图走 /api/cs/upload（/uploads/cs/），
       // 头像走 /api/auth/avatar，其余订单/反馈图走 /api/orders/upload（/uploads/orders/）。
       url: require('./config').baseUrl + (kind === 'proof' ? '/api/orders/proof' : kind === 'avatar' ? '/api/auth/avatar' : kind === 'cs' ? '/api/cs/upload' : '/api/orders/upload'),
-      filePath,
+      filePath: readyPath,
       name: 'file',
       header: token ? { Authorization: 'Bearer ' + token } : {},
       success(res) {
