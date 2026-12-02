@@ -2,7 +2,6 @@
 // 价格由 XP 服务端统一计算（3 元/单，文星 3 楼及以上 +1），客户端只传地址与类型。
 const api = require('./api'), store = require('./store'), campus = require('./campus'), tc = require('./taicang-campus');
 const TYPE = { takeout: 'food', parcel: 'express', task: 'other' };
-const TASK_ONLINE = '线上'; // pickup_location marker of an online-help task
 const AREAS = { wenyuan: '文缘', wenxing: '文星', wencui: '文萃', wenhui: '文荟', bafei: '芭菲' };
 const AREA_ID = Object.fromEntries(Object.entries(AREAS).map(([id, zh]) => [zh, id]));
 const STATION_FROM_ZH = Object.fromEntries(campus.STATIONS.map(x => [x.zh, x.value]));
@@ -151,9 +150,6 @@ function bodyOf(data) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
-    // help type; server drops unknown fields, so online tasks are also marked in pickup_location
-    body.task_mode = data.taskMode === 'online' ? 'online' : 'offline';
-    if (body.task_mode === 'online' && !body.pickup_location) body.pickup_location = TASK_ONLINE;
   }
   return body;
 }
@@ -276,8 +272,7 @@ function toRequest(order, opts = {}) {
   const where = splitDorm(order.delivery_location);
   const publicLocation = splitDorm(order.public_delivery_location);
   const explicitRoom = String(order.room || order.dorm_room || '').trim();
-  const onlineTask = category === 'task' && (order.task_mode === 'online' || order.pickup_location === TASK_ONLINE);
-  const station = onlineTask && order.pickup_location === TASK_ONLINE ? '' : (STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '');
+  const station = STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '';
   const hasDormFields = !where.place || !publicLocation.place || !!order.dorm || !!explicitRoom || /^Dorm\b/i.test(String(order.delivery_location || ''));
   const destinationType = order.destination_type || (hasDormFields || /^接单后可见$/.test(String(order.delivery_location || '').trim()) ? 'dorm' : 'place');
   const dorm = (where.place ? '' : where.dorm) || (!publicLocation.place ? publicLocation.dorm : '') || order.dorm || (destinationType === 'place' ? '' : where.address || '');
@@ -290,7 +285,6 @@ function toRequest(order, opts = {}) {
     unread: Number((order && (order.unread_chat || order.unread)) || 0),
     id, xpId: order.id,
     category,
-    taskMode: category === 'task' ? (onlineTask ? 'online' : 'offline') : undefined,
     night: order.type === 'night',
     title: order.title || '',
     note: order.description || order.note || '',
