@@ -25,7 +25,7 @@ const event=value=>({currentTarget:{dataset:{value}}});
  const originalAct=orders.act,originalUpload=orders.upload;orders.upload=async()=>'';
  orders.act=async(action,args)=>{const result=await h.call('customer',action,args);assert.equal(result.ok,true,result.error);return result.value;};
  parcel.setData({pickupPoint:'Parcel station',codes:['1-2-3456'],sizeOptions:parcel.data.sizeOptions.map((size,index)=>({...size,count:index===0?1:0}))});await parcel.post();
- food.customLocker({detail:{value:'图书馆外卖柜'}});await food.post();orders.act=originalAct;orders.upload=originalUpload;
+ food.customLocker({detail:{value:'图书馆外卖柜'}});food.setData({note:'到了打电话'});await food.post();orders.act=originalAct;orders.upload=originalUpload;
  assert.equal(h.state.requests.length,2);
  for(const order of h.state.requests){assert.equal(order.recipientGender,'female');assert.equal(order.dormGender,'');assert.equal(order.deliveryAddress,'图书馆东门');assert.equal(order.room,'');}
  const other=await h.call('other','sync');for(const order of other.snapshot.publicJobs)assert.equal(order.recipientGender,undefined,'personal gender is not dorm classification');

@@ -61,6 +61,7 @@ const ERROR_EN = {
   COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
   CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
   PICKUP_CODE_REQUIRED: 'Enter a valid pickup code or upload a pickup screenshot.',
+  RUNNER_INFO_REQUIRED: 'Add at least a photo or a note in For your runner.',
 };
 function localizeError(e) {
   if (!e || !isEn()) return e;

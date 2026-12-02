@@ -73,7 +73,7 @@ const select=value=>({currentTarget:{dataset:{value}}});
  assert.equal(h.state.requests[0].night,true);assert.equal(h.state.requests[0].purchaseStatus,'needs_purchase');
  const ordinary=load('takeaway');ordinary.couponManual=true;ordinary.setData({couponId:''});ordinary.pickLocker({detail:{value:0}});
  ordinary.choosePurchaseStatus(select('needs_purchase'));assert.equal(ordinary.data.purchaseStatus,'ordered','ordinary takeaway has no purchase status choice');
- ordinary.setData({purchaseStatus:'needs_purchase'});await ordinary.post();
+ ordinary.setData({purchaseStatus:'needs_purchase',note:'尾号8000'});await ordinary.post();
  assert.equal(submissions.at(-1).purchaseStatus,'ordered','stale night-market selections do not mark ordinary takeaway as needing upfront payment');
  const mixed=(await h.call('stranger','sync')).snapshot;
  store.update(s=>{s.requests=mixed.requests;s.publicJobs=mixed.publicJobs;});

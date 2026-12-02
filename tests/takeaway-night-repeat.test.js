@@ -18,7 +18,7 @@ const store=require('../utils/store'),routes=require('../utils/saved-routes'),or
  delete require.cache[require.resolve('../pages/takeaway/index')];
  require('../pages/takeaway/index');
  const p={...definition,data:structuredClone(definition.data),setData(x){Object.assign(this.data,x);}};
- p.onLoad({repeat:night});p.couponManual=true;p.setData({couponId:''});p.totals();
+ p.onLoad({repeat:night});p.couponManual=true;p.setData({couponId:'',note:'微辣不要香菜'});p.totals();
  assert.equal(p.data.night,true,'re-ordering a night order keeps night mode');
  assert.equal(p.data.shop,'文缘夜市 3 号摊');
  await p.post();

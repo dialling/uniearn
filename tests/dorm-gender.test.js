@@ -23,7 +23,7 @@ function page(name){delete require.cache[require.resolve('../pages/'+name+'/inde
  orders.upload=async()=>'';
  orders.act=async(action,args)=>{const result=await h.call('customer',action,args);assert.equal(result.ok,true,result.error);return result.value;};
  parcel.setData({pickupPoint:'Parcel station',codes:['1-2-3456'],sizeOptions:parcel.data.sizeOptions.map((size,index)=>({...size,count:index===0?1:0}))});await parcel.post();
- food.pickLocker({detail:{value:0}});await food.post();
+ food.pickLocker({detail:{value:0}});food.setData({note:'到了放门口'});await food.post();
  orders.act=originalAct;orders.upload=originalUpload;
  assert.equal(h.state.requests.length,2,'both posting forms complete');
  for(const request of h.state.requests)assert.equal(request.dormGender,'male','posting preserves the selected address dorm gender');

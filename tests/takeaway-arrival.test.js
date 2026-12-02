@@ -15,7 +15,7 @@ const input=(p,part,value)=>p.inputArrival({currentTarget:{dataset:{part}},detai
 const status=value=>({currentTarget:{dataset:{value}}});
 (async()=>{
  const accountId=h.engine.idFor('customer');store.reset();store.update(s=>{s.language='en';s.profile={...s.profile,...h.accounts[accountId].profile,onboarded:true,accountId};});await orders.sync();
- const p=page('takeaway');p.setData({firstRoute:false});p.customLocker({detail:{value:'Dorm 7 takeaway locker'}});
+ const p=page('takeaway');p.setData({firstRoute:false,note:'Leave at door'});p.customLocker({detail:{value:'Dorm 7 takeaway locker'}});
  assert.equal(p.data.arrived,true);p.arrival(status('later'));assert.equal(p.data.arrivalTime,'');assert.equal(p.data.closeTime,'');
  await p.post();assert.equal(h.state.requests.length,0);assert.match(notices.at(-1),/latest arrival time/);
  const xml=fs.readFileSync('pages/takeaway/index.wxml','utf8');assert.doesNotMatch(xml,/arrival-editor-mask|点击后连续输入|Tap and enter 4 digits/);assert.match(xml,/class="arrival-sequence-input"[^>]*bindfocus="startArrivalDigits"/);p.startArrivalDigits();assert.equal(p.data.arrivalInputFocus,true);p.inputArrivalDigits({detail:{value:'2460'}});assert.equal(p.data.arrivalInputInvalid,true);p.startArrivalDigits();p.inputArrivalDigits({detail:{value:'1845'}});assert.equal(p.data.arrivalInputFocus,false,'four valid digits finish in the original field');assert.deepEqual([p.data.arrivalDigit1,p.data.arrivalDigit2,p.data.arrivalDigit3,p.data.arrivalDigit4],['1','8','4','5']);assert.equal(p.data.arrivalTime,'18:45');assert.equal(p.data.closeTime,'19:15');
