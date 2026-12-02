@@ -27,8 +27,7 @@
     "pages/notify-guide/index",
     "pages/route-edit/index",
     "pages/student-check/index",
-    "pages/sms-scan/index",
-    "pages/terms/index"
+    "pages/sms-scan/index"
   ],
   "window": {
     "navigationBarTitleText": "Uniearn",
@@ -162,6 +161,13 @@
     {
       "root": "pages/help",
       "name": "help",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/terms",
+      "name": "terms",
       "pages": [
         "index"
       ]

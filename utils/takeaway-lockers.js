@@ -1,4 +1,5 @@
 const campus=require('./campus');
+const tc=require('./taicang-campus');
 
 const shared=[
  {id:'fengshihui-kfc',value:'丰食汇KFC外卖柜',en:'Fengshihui KFC takeaway locker'},
@@ -25,6 +26,12 @@ const campusLockers=[
 ];
 
 function options(address,language='zh'){
+ if(tc.isTaicang(address&&address.campusId)){
+  const presets=(tc.TAKEAWAY_LOCKERS||[]).slice();
+  const items=presets.map(x=>({...x,label:language==='en'?(x.en||x.value):x.value}));
+  if(presets.length)items.push({id:'other',value:'',label:language==='en'?'Other (type it yourself)':'其他（自行填写）'});
+  return {group:presets.length?'taicang':'taicang-manual',manual:!presets.length,items};
+ }
  const building=campus.areaOfBuilding(address.dorm);
  const area=address.destinationType==='place'?'':building?building.id:address.area;
  const common=area==='wenyuan'||area==='wenxing';
@@ -36,8 +43,8 @@ function options(address,language='zh'){
 }
 
 function label(value,language='zh'){
- const preset=shared.concat(wencui,campusLockers).find(x=>x.value===value);
- return preset&&language==='en'?preset.en:String(value||'');
+ const preset=shared.concat(wencui,campusLockers,tc.TAKEAWAY_LOCKERS||[]).find(x=>x.value===value);
+ return preset&&language==='en'?(preset.en||preset.value):String(value||'');
 }
 
 // Keep the most recent valid selection per account, campus and locker area.

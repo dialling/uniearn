@@ -10,6 +10,11 @@ const STATUS_OPTIONS = [
   { key: 'completed', label: '已完成' },
   { key: 'cancelled', label: '已取消' },
 ];
+const CAMPUS_OPTIONS = [
+  { key: '', label: '全部校区' },
+  { key: 'sip', label: '园区校区' },
+  { key: 'taicang', label: '太仓校区' },
+];
 const TYPE_OPTIONS = [
   { key: '', label: '全部类型' },
   { key: 'food', label: '外卖' },
@@ -22,9 +27,11 @@ const TYPE_OPTIONS = [
 Page({
   data: {
     orders: [],
+    campusIndex: 0,
     statusIndex: 0,
     typeIndex: 0,
     q: '',
+    campusOptions: CAMPUS_OPTIONS,
     statusOptions: STATUS_OPTIONS,
     typeOptions: TYPE_OPTIONS,
     loading: true,
@@ -33,11 +40,14 @@ Page({
   onLoad(options) {
     const statusIndex = STATUS_OPTIONS.findIndex((s) => s.key && s.key === (options && options.status));
     if (statusIndex > 0) this.setData({ statusIndex });
+    const campusIndex = CAMPUS_OPTIONS.findIndex((c) => c.key && c.key === (options && options.campus));
+    if (campusIndex > 0) this.setData({ campusIndex });
   },
 
   onShow() { this.loadOrders(); },
   onPullDownRefresh() { this.loadOrders(() => wx.stopPullDownRefresh()); },
 
+  onCampus(e) { this.setData({ campusIndex: Number(e.detail.value) }); this.loadOrders(); },
   onStatus(e) { this.setData({ statusIndex: Number(e.detail.value) }); this.loadOrders(); },
   onType(e) { this.setData({ typeIndex: Number(e.detail.value) }); this.loadOrders(); },
   onQ(e) { this.setData({ q: e.detail.value }); },
@@ -46,6 +56,7 @@ Page({
   loadOrders(done) {
     this.setData({ loading: true });
     const p = {};
+    const campus = CAMPUS_OPTIONS[this.data.campusIndex].key; if (campus) p.campus = campus;
     const status = STATUS_OPTIONS[this.data.statusIndex].key; if (status) p.status = status;
     const type = TYPE_OPTIONS[this.data.typeIndex].key; if (type) p.type = type;
     if (this.data.q.trim()) p.q = this.data.q.trim();
@@ -62,6 +73,8 @@ Page({
   },
 
   decorate(o) {
+    o.campusKey = String(o.campus || '').toLowerCase() === 'taicang' ? 'taicang' : 'sip';
+    o.campusText = o.campusKey === 'taicang' ? '太仓' : '园区';
     o.rewardText = util.money(o.reward);
     o.unpaid = o.status === 'pending' && o.payment_status === 'unpaid';
     o.statusText = o.unpaid ? '未付款' : (o.status === 'pending' ? '待接单' : util.statusLabel(o.status));
@@ -97,6 +110,7 @@ Page({
         if (picked === '查看订单详情') {
           const lines = [
             '单号：' + (o.order_no || ('#' + o.id)),
+            '校区：' + (o.campusKey === 'taicang' ? '太仓校区' : '园区校区'),
             '状态：' + o.statusText + '（支付：' + (o.payment_status || '—') + '）',
             '金额：¥' + o.rewardText,
             '取件：' + (o.pickup_location || '—'),

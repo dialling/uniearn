@@ -44,12 +44,20 @@ function matches(order,value){
 }
 
 function tabs(value={},language='zh'){
+ const tc=require('./taicang-campus');
  const selected=normalize(value),en=language==='en',all={key:'',label:en?'All':'全部'};
+ const inTc=tc.isTaicang();
+ const areaTabs=inTc
+  ? [all,...(tc.AREAS||[]).map(a=>({key:a.zh||a.id,label:en?(a.en||a.zh):a.zh}))]
+  : [all,...config.areas.map(area=>({key:area,label:en?areaNames[area]:area}))];
+ const buildingTabs=inTc
+  ? (()=>{const hit=(tc.AREAS||[]).find(a=>(a.zh||a.id)===selected.areaFilter);return hit?[all,...(hit.buildings||[]).map(b=>({key:b,label:b}))]:[];})()
+  : (selected.areaFilter?[all,...config.buildings[selected.areaFilter].map(building=>({key:building,label:campus.buildingLabel(building,language)}))]:[]);
  return {
   genderTabs:[all,{key:'male',label:en?'Menʼs dorms':'男寝'},{key:'female',label:en?'Womenʼs dorms':'女寝'}],
-  areaTabs:[all,...config.areas.map(area=>({key:area,label:en?areaNames[area]:area}))],
+  areaTabs,
   typeTabs:[all,...config.types.map(type=>({key:type.key,label:en?typeNames[type.key]:type.label}))],
-  buildingTabs:selected.areaFilter?[all,...config.buildings[selected.areaFilter].map(building=>({key:building,label:campus.buildingLabel(building,language)}))]:[]
+  buildingTabs
  };
 }
 

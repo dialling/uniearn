@@ -16,8 +16,11 @@
    </view>
    <view class="ad-card">
     <view class="ad-card-head"><text class="ad-card-title">{{zh?'送到哪里':'Where to'}}</text></view>
-    <picker range="{{areaLabels}}" value="{{form.area}}" bindchange="area"><view class="ad-row {{form.area<0?'empty':''}}"><text class="ad-row-label">{{zh?'宿舍区':'Dorm area'}}</text><text class="ad-row-value">{{form.area>=0?areaLabels[form.area]:(zh?'请选择':'Choose')}}</text><view class="ad-chev"/></view></picker>
-    <picker range="{{buildingLabels}}" value="{{form.building}}" bindchange="building"><view class="ad-row {{form.building<0?'empty':''}}"><text class="ad-row-label">{{zh?'楼栋':'Building'}}</text><text class="ad-row-value">{{form.building>=0?buildingLabels[form.building]:(zh?'请选择':'Choose')}}</text><view class="ad-chev"/></view></picker>
+    <block wx:if="{{areaLabels.length}}">
+     <picker range="{{areaLabels}}" value="{{form.area}}" bindchange="area"><view class="ad-row {{form.area<0?'empty':''}}"><text class="ad-row-label">{{zh?'宿舍区':'Dorm area'}}</text><text class="ad-row-value">{{form.area>=0?areaLabels[form.area]:(zh?'请选择':'Choose')}}</text><view class="ad-chev"/></view></picker>
+     <picker range="{{buildingLabels}}" value="{{form.building}}" bindchange="building"><view class="ad-row {{form.building<0?'empty':''}}"><text class="ad-row-label">{{zh?'楼栋':'Building'}}</text><text class="ad-row-value">{{form.building>=0?buildingLabels[form.building]:(zh?'请选择':'Choose')}}</text><view class="ad-chev"/></view></picker>
+    </block>
+    <view wx:else class="ad-row ad-row-input"><text class="ad-row-label">{{zh?'宿舍楼':'Building'}}</text><input always-embed placeholder-class="ue-ph" class="ad-row-field" value="{{form.customDorm}}" data-field="customDorm" bindinput="field" maxlength="40" placeholder="{{zh?'太仓宿舍楼待补充，请手动填写':'Enter Taicang dorm building'}}"/></view>
     <view class="ad-row ad-row-input"><text class="ad-row-label">{{zh?'房间号':'Room'}}</text><input always-embed placeholder-class="ue-ph" class="ad-row-field" value="{{form.room}}" data-field="room" bindinput="field" maxlength="20" placeholder="{{zh?'如：1218':'e.g. 1218'}}"/></view>
    </view>
   </view>

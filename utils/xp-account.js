@@ -1,10 +1,12 @@
 // Uniearn 的页面通过 account.call('sessionLogin'|'status') 拿账号，
 // 合并版把这两步接到西浦跑（XP）的 HTTP 服务：/api/auth/login + token。
-const api = require('./api'), util = require('./util'), store = require('./store');
+const api = require('./api'), util = require('./util'), store = require('./store'), tc = require('./taicang-campus');
 
 function shape(user) {
   const u = user || {};
   const status = u.runner_status === 'approved' ? 'verified' : u.runner_status === 'pending' ? 'pending' : u.runner_status === 'rejected' ? 'rejected' : 'unverified';
+  const storedCampus = (store.get() && store.get().profile && store.get().profile.campusId) || 'sip';
+  const campusId = tc.normalizeCampusId(u.campus || storedCampus, 'sip');
   return {
     id: String(u.id || ''), accountId: String(u.id || ''),
     profile: {
@@ -15,7 +17,7 @@ function shape(user) {
       dorm: u.dorm || '',
       room: u.dorm_room || '',
       pickup: u.pickup || '',
-      campusId: 'sip',
+      campusId,
       universityId: 'xjtlu'
     },
     verification: { status, studentId: u.student_no || '', phoneVerified: !!u.phone },
@@ -38,6 +40,7 @@ async function login(extra = {}) {
       phone: account.profile.phone,
       dorm: account.profile.dorm || s.profile.dorm || '',
       room: account.profile.room || s.profile.room || '',
+      campusId: (res.user && res.user.campus) ? tc.normalizeCampusId(res.user.campus, 'sip') : (s.profile.campusId || 'sip'),
       accountId: account.accountId,
       onboarded: true,
       loggedOut: false,
@@ -68,6 +71,7 @@ async function status() {
         avatarUrl: account.profile.avatarUrl || s.profile.avatarUrl || '',
         dorm: account.profile.dorm || s.profile.dorm || '',
         room: account.profile.room || s.profile.room || '',
+        campusId: (res && res.user && res.user.campus) ? tc.normalizeCampusId(res.user.campus, 'sip') : (s.profile.campusId || 'sip'),
         studentVerified: account.verification.status === 'verified',
         // isRunner 需要两个标记：只写 studentVerified 会让主页一直显示「成为跑手」
         runnerRulesAccepted: !!account.runnerRulesAccepted
@@ -133,16 +137,32 @@ async function call(action, extra = {}) {
       return patchLocal(null, { avatarUrl: url });
     }
     case 'selectCampus': case 'campusInterest': case 'requestSchool': {
+      const nextCampus = tc.normalizeCampusId(extra.campusId || extra.campus || (store.get().profile && store.get().profile.campusId), 'sip');
+      const prevCampus = tc.currentCampus();
+      let serverUser = null;
+      if (action === 'selectCampus' && require('./util').getToken()) {
+        const res = await api2.post('/api/auth/campus', { campus: nextCampus }).catch(() => null);
+        if (res && res.user) {
+          serverUser = res.user;
+          require('./util').setAuth(require('./util').getToken(), res.user);
+        }
+      }
       store.update(s => {
         s.profile = {
           ...s.profile,
           universityId: extra.universityId || s.profile.universityId || 'xjtlu',
-          campusId: extra.campusId || s.profile.campusId || 'sip',
+          campusId: action === 'selectCampus' ? nextCampus : (s.profile.campusId || 'sip'),
           onboarded: true
         };
+        if (action === 'selectCampus' && nextCampus !== prevCampus) {
+          // 切换校区立即清空上一个校区的公开大厅/行程缓存，确保园区与太仓完全隔离
+          s.publicJobs = [];
+          s.openTrips = [];
+          s.publicTrips = [];
+        }
         if (action === 'campusInterest') s.campusInterest = extra;
       });
-      return { account: shape(require('./util').getUser() || {}) };
+      return { account: shape(serverUser || require('./util').getUser() || {}) };
     }
     case 'agreeRules': {
       // 认证中的用户 runner_status 还是 pending，shape() 不会给 runnerRulesAccepted，

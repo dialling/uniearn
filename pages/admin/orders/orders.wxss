@@ -22,6 +22,12 @@
 }
 
 /* ---------- 订单卡片 ---------- */
+.campus-badge {
+  display: inline-block; vertical-align: middle; margin-right: 10rpx;
+  padding: 2rpx 12rpx; border-radius: 999rpx; font-size: 20rpx; font-weight: 600;
+}
+.campus-badge.sip { background: #eef2f7; color: #475569; }
+.campus-badge.taicang { background: #e8f5ee; color: #1f6f4a; }
 .o-no { font-size: 21rpx; color: var(--ink-4); margin-top: 6rpx; font-family: Menlo, monospace; letter-spacing: .5rpx; }
 .o-person .s { color: var(--ink-4); }
 .o-person .s.unpaid-s { color: var(--danger); font-weight: 600; }

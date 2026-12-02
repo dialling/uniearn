@@ -1,0 +1,84 @@
+// 太仓校区位置配置空位（与园区校区 utils/campus.js、utils/takeaway-lockers.js 完全独立）
+// 后续拿到太仓校区的宿舍楼、外卖柜、快递驿站表格后，只需填这里即可自动生效，无需改动页面逻辑。
+//
+// 数据格式示例（填入后自动启用下拉选择，留空时自动降级为手动输入）：
+// AREAS: [
+//   { id: 'tc-dorm-a', zh: '示例宿舍区A', en: 'Dorm Area A', floors: 12, buildings: ['T01', 'T02'] }
+// ]
+// FLOORS: { T01: 12, T02: 12 }
+// TAKEAWAY_LOCKERS: [
+//   { id: 'tc-locker-1', value: '太仓示例外卖柜1号', en: 'Taicang Takeaway Locker 1' }
+// ]
+// PARCEL_STATIONS: [
+//   ['太仓菜鸟驿站', 'Taicang Cainiao Station']
+// ]
+
+const store = require('./store');
+
+const AREAS = [
+  // TODO: 填入太仓校区宿舍区与楼栋列表
+];
+
+const FLOORS = {
+  // TODO: 填入太仓校区各楼栋最大楼层数
+};
+
+const TAKEAWAY_LOCKERS = [
+  // TODO: 填入太仓校区外卖柜 / 外卖取餐点列表
+];
+
+const PARCEL_STATIONS = [
+  // TODO: 填入太仓校区快递驿站列表，每项为 ['中文名', 'English name']
+];
+
+function normalizeCampusId(raw, fallback = 'sip') {
+  const v = String(raw || '').trim().toLowerCase();
+  if (v === 'taicang' || v === 'tc' || v === '太仓' || v === '太仓校区') return 'taicang';
+  if (v === 'sip' || v === '园区' || v === '园区校区') return 'sip';
+  return fallback;
+}
+
+function currentCampus() {
+  const p = (store.get() && store.get().profile) || {};
+  return normalizeCampusId(p.campusId, 'sip');
+}
+
+function isTaicang(campusId) {
+  return normalizeCampusId(campusId || currentCampus(), 'sip') === 'taicang';
+}
+
+function campusLabel(campusId, lang = 'zh') {
+  const tc = normalizeCampusId(campusId, 'sip') === 'taicang';
+  if (lang === 'en') return tc ? 'Taicang campus' : 'SIP campus';
+  return tc ? '太仓校区' : '园区校区';
+}
+
+function campusShortLabel(campusId, lang = 'zh') {
+  const tc = normalizeCampusId(campusId, 'sip') === 'taicang';
+  if (lang === 'en') return tc ? 'Taicang' : 'SIP';
+  return tc ? '太仓' : '园区';
+}
+
+function buildings() {
+  return AREAS.reduce((a, x) => a.concat(x.buildings || []), []);
+}
+
+function areaOfBuilding(code) {
+  const b = String(code || '').trim().toUpperCase();
+  if (!b) return null;
+  return AREAS.find(a => (a.buildings || []).some(x => String(x).toUpperCase() === b)) || null;
+}
+
+module.exports = {
+  AREAS,
+  FLOORS,
+  TAKEAWAY_LOCKERS,
+  PARCEL_STATIONS,
+  normalizeCampusId,
+  currentCampus,
+  isTaicang,
+  campusLabel,
+  campusShortLabel,
+  buildings,
+  areaOfBuilding,
+};

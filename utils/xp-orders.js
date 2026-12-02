@@ -1,6 +1,6 @@
 // 合并版订单通道：把 Uniearn 的 orders.act 映射到西浦跑（XP）的 HTTP 接口。
 // 价格由 XP 服务端统一计算（3 元/单，文星 3 楼及以上 +1），客户端只传地址与类型。
-const api = require('./api'), store = require('./store'), campus = require('./campus');
+const api = require('./api'), store = require('./store'), campus = require('./campus'), tc = require('./taicang-campus');
 const TYPE = { takeout: 'food', parcel: 'express', task: 'other' };
 const AREAS = { wenyuan: '文缘', wenxing: '文星', wencui: '文萃', wenhui: '文荟', bafei: '芭菲' };
 const AREA_ID = Object.fromEntries(Object.entries(AREAS).map(([id, zh]) => [zh, id]));
@@ -59,6 +59,7 @@ const ERROR_EN = {
   COUPON_NO_TIP: 'Coupons cannot be combined with an extra tip.',
   COUPON_NO_DISCOUNT: 'This coupon cannot be applied to the current amount.',
   COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
+  CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
 };
 function localizeError(e) {
   if (!e || !isEn()) return e;
@@ -83,7 +84,9 @@ function titleOf(data) {
   return '外卖代取';
 }
 function bodyOf(data) {
+  const orderCampus = tc.normalizeCampusId(data.campusId || data.campus || tc.currentCampus(), 'sip');
   const body = {
+    campus: orderCampus,
     type: data.night ? 'night' : (TYPE[data.category] || 'other'),
     title: titleOf(data),
     description: String(data.note || '').slice(0, 200),
@@ -306,7 +309,7 @@ function toRequest(order, opts = {}) {
     couponTitle: order.coupon_name || '',
     status,
     disputed: status === 'disputed' || !!order.disputed,
-    campusId: 'sip',
+    campusId: tc.normalizeCampusId(order.campus || order.campusId, 'sip'),
     dormGender: order.dorm_type || '',
     ids: Array.isArray(order.ids) && order.ids.length ? order.ids : [id],
     codes,
@@ -400,13 +403,14 @@ function pay(orderId) {
   });
 }
 async function hall() {
-  // 大厅是公开接口（optionalAuth），游客也能看单；只是不会带「我的」标记
+  // 大厅是公开接口（optionalAuth），游客也能看单；按当前所选校区严格隔离（sip / taicang）
+  const cid = encodeURIComponent(tc.currentCampus());
   // 已完成单分页拉全（接口单页上限 200，用 before 游标翻页）
   async function allCompleted() {
     const out = [];
     let before = 0;
     for (let i = 0; i < 10; i++) {
-      const q = '/api/orders?status=completed&limit=200' + (before ? '&before=' + before : '');
+      const q = '/api/orders?status=completed&limit=200&campus=' + cid + (before ? '&before=' + before : '');
       const r = await api.get(q).catch(() => ({}));
       const list = (r && (r.list || r.orders)) || [];
       out.push(...list);
@@ -416,10 +420,10 @@ async function hall() {
     return { list: out };
   }
   const [openRes, doneRes, accRes, pickRes] = await Promise.all([
-    api.get('/api/orders?status=pending').catch(() => ({})),
+    api.get('/api/orders?status=pending&campus=' + cid).catch(() => ({})),
     allCompleted(),
-    api.get('/api/orders?status=accepted&limit=50').catch(() => ({})),
-    api.get('/api/orders?status=picked_up&limit=50').catch(() => ({})),
+    api.get('/api/orders?status=accepted&limit=50&campus=' + cid).catch(() => ({})),
+    api.get('/api/orders?status=picked_up&limit=50&campus=' + cid).catch(() => ({})),
   ]);
   const pick = (r) => (r && (r.list || r.orders)) || [];
   const rows = pick(openRes).map(o => toRequest(o))
@@ -459,7 +463,7 @@ function syncTripsFromRequests(s, rows) {
 }
 async function mine() {
   if (!require('./util').getToken()) return [];
-  const res = await api.get('/api/orders/mine');
+  const res = await api.get(tc.isTaicang() ? '/api/orders/mine?campus=taicang' : '/api/orders/mine');
   // 服务端返回的是 { published, accepted }，不是 list；之前只读 list 导致
   // 「我发布的 / 我接的单」都空掉，只剩本地残留的一单。
   const published = (res && res.published) || [];
@@ -650,7 +654,7 @@ function tripRow(t, now) {
   const expiredEmpty = t.is_runner && t.phase === 'collect' && !requestIds.length && !(joinUntil > now);
   return {
     id: 'xp-trip-' + t.id, xpId: Number(t.id), serverTrip: true,
-    campusId: 'sip', universityId: 'xjtlu',
+    campusId: tc.normalizeCampusId(t.campus || t.campusId, 'sip'), universityId: 'xjtlu',
     category: t.category, routeType: t.route_type || t.category,
     station: t.station || '', pickupAddress: t.pickup_address || '', waypoint: t.waypoint || '',
     destinationType: t.destination_type || 'dorm', dorm: t.dorm || '', dorms: t.dorms || [],
@@ -665,8 +669,11 @@ function tripRow(t, now) {
 // GET /api/trips：我的行程（含订单列表）、发给我的加入请求、可加入的公开行程
 async function loadTrips(strict) {
   const want = tripNum((store.get() || {}).viewTripId);
+  const url = tc.isTaicang()
+    ? ('/api/trips?campus=taicang' + (want ? '&include=' + want : ''))
+    : ('/api/trips' + (want ? '?include=' + want : ''));
   let data;
-  try { data = await api.get('/api/trips' + (want ? '?include=' + want : '')); }
+  try { data = await api.get(url); }
   catch (e) { if (strict) throw e; return null; }
   if (!data) return null;
   const now = Date.now();
@@ -794,7 +801,7 @@ async function runAct(action, payload = {}) {
     const results = [];
     for (const one of reqIds) {
       try {
-        results.push(await api.post('/api/orders/' + numIdOf(one) + '/accept', {}));
+        results.push(await api.post('/api/orders/' + numIdOf(one) + '/accept', { campus: tc.currentCampus() }));
       } catch (e) {
         // 连点/重复接单：服务端回 ALREADY_ACCEPTED 或 409。已经接过的直接当成功，
         // 顺手把大厅和我的订单刷一遍，避免卡片停在「待接单」再点又报状态已变化。
@@ -875,6 +882,7 @@ async function runAct(action, payload = {}) {
     if (data.selfRequestId) throw Error(say('请先处理自己的待接单，再发起行程。', 'Handle your own waiting order before starting a trip.'));
     const ids = (data.requestIds || []).map(numIdOf).filter(Boolean);
     const body = {
+      campus: tc.currentCampus(),
       request_key: payload.operationId || ('trip-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
       order_ids: ids,
       category: data.category,

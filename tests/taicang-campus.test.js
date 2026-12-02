@@ -1,0 +1,230 @@
+const assert = require('node:assert/strict');
+
+function setupEnv() {
+  const storage = {};
+  const nav = { reLaunch: [], navigateTo: [], redirectTo: [], navigateBack: [] };
+  const toasts = [];
+  global.wx = {
+    getStorageSync: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : ''),
+    setStorageSync: (k, v) => { storage[k] = v; },
+    removeStorageSync: (k) => { delete storage[k]; },
+    showToast: (o) => toasts.push(o),
+    showModal: () => {},
+    showActionSheet: () => {},
+    setNavigationBarTitle: () => {},
+    stopPullDownRefresh: () => {},
+    reLaunch: (o) => nav.reLaunch.push(o),
+    navigateTo: (o) => nav.navigateTo.push(o),
+    redirectTo: (o) => nav.redirectTo.push(o),
+    navigateBack: (o) => nav.navigateBack.push(o),
+    getSystemInfoSync: () => ({ platform: 'ios', windowHeight: 800 }),
+  };
+  let lastDef = null;
+  global.Page = (def) => { lastDef = def; };
+  function loadPage(relPath) {
+    const resolved = require.resolve('../' + relPath);
+    delete require.cache[resolved];
+    lastDef = null;
+    require(resolved);
+    const p = {
+      ...lastDef,
+      data: structuredClone(lastDef.data),
+      setData(patch) {
+        for (const [k, v] of Object.entries(patch || {})) {
+          if (k.includes('.')) {
+            const parts = k.split('.');
+            let cur = this.data;
+            for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]] = cur[parts[i]] || {};
+            cur[parts[parts.length - 1]] = v;
+          } else {
+            this.data[k] = v;
+          }
+        }
+      },
+    };
+    return p;
+  }
+  return { storage, nav, toasts, loadPage };
+}
+
+(async () => {
+  const { nav, loadPage } = setupEnv();
+  const store = require('../utils/store');
+  const onboarding = require('../utils/onboarding');
+  const account = require('../utils/account');
+  const orders = require('../utils/orders');
+  store.reset();
+
+  // 1. Campus selection page: Taicang is enabled and selectable
+  store.update((s) => {
+    s.profile.onboarded = true;
+    s.profile.loggedOut = false;
+    s.profile.universityId = 'xjtlu';
+    s.profile.campusId = 'sip';
+  });
+  const savedCalls = [];
+  const origAccountCall = account.call;
+  const origOrdersSync = orders.sync;
+  account.call = async (act, extra) => {
+    savedCalls.push({ act, extra });
+    if (act === 'selectCampus') {
+      store.update((s) => {
+        s.profile.universityId = extra.universityId;
+        s.profile.campusId = extra.campusId;
+      });
+    }
+    return { account: { profile: store.get().profile } };
+  };
+  orders.sync = async () => ({});
+  try {
+    const campusPage = loadPage('pages/campus/index');
+    await campusPage.onShow();
+    assert.equal(campusPage.data.selectedCampus, 'sip');
+    campusPage.selectTaicang();
+    assert.equal(campusPage.data.selectedCampus, 'taicang');
+    assert.equal(campusPage.data.uniSelect, 'xjtlu');
+    await campusPage.continueToJobs();
+    assert.equal(store.get().profile.campusId, 'taicang');
+    assert.equal(onboarding.selected(store.get().profile), true);
+    assert.equal(savedCalls.some((c) => c.act === 'selectCampus' && c.extra.campusId === 'taicang'), true);
+    assert.equal(nav.reLaunch.at(-1).url, '/pages/jobs/index');
+  } finally {
+    account.call = origAccountCall;
+    orders.sync = origOrdersSync;
+  }
+
+  // 2. Saved routes are strictly isolated between SIP and Taicang
+  const savedRoutes = require('../utils/saved-routes');
+  store.update((s) => {
+    s.profile = { ...s.profile, accountId: 'u1', campusId: 'sip' };
+    s.routes = [];
+  });
+  savedRoutes.save({ name: 'SIP dorm', destinationType: 'dorm', station: 'North gate', dorm: 'D01', room: '402', owner: 'Alice', phone: '13800138000' });
+  assert.equal(savedRoutes.list().length, 1);
+  assert.equal(savedRoutes.list()[0].campusId, 'sip');
+
+  store.update((s) => { s.profile.campusId = 'taicang'; });
+  assert.equal(savedRoutes.list().length, 0, 'SIP routes must not appear in Taicang');
+  savedRoutes.save({ name: 'TC dorm', destinationType: 'dorm', station: 'Taicang Gate', dorm: 'TC-1号楼', room: '305', owner: 'Alice', phone: '13800138000' });
+  assert.equal(savedRoutes.list().length, 1);
+  assert.equal(savedRoutes.list()[0].campusId, 'taicang');
+  assert.equal(savedRoutes.list()[0].dorm, 'TC-1号楼');
+
+  store.update((s) => { s.profile.campusId = 'sip'; });
+  assert.equal(savedRoutes.list().length, 1, 'Taicang routes must not appear in SIP');
+  assert.equal(savedRoutes.list()[0].dorm, 'D01');
+
+  // 3. Takeaway lockers: Taicang uses placeholder slot (manual input when empty), never SIP lockers
+  const lockers = require('../utils/takeaway-lockers');
+  store.update((s) => { s.profile.campusId = 'sip'; });
+  const sipLockers = lockers.options({ dorm: 'D01' }, 'zh');
+  assert.equal(sipLockers.manual, false);
+  assert.ok(sipLockers.items.length > 0);
+
+  store.update((s) => { s.profile.campusId = 'taicang'; });
+  const tcLockers = lockers.options({ dorm: 'TC-1号楼' }, 'zh');
+  assert.equal(tcLockers.group, 'taicang-manual');
+  assert.equal(tcLockers.manual, true);
+  assert.equal(tcLockers.items.length, 0);
+
+  // 4. Address form in Taicang hides SIP dorm areas while placeholder is empty & saves manual dorm
+  const addrAdd = loadPage('pages/address-add/index');
+  addrAdd.onLoad({});
+  addrAdd.onShow();
+  assert.equal(addrAdd.data.areaLabels.length, 0, 'SIP dorm areas must not show in Taicang');
+
+  // 5. Parcel create page in Taicang uses Taicang parcel station slot (manual input when empty), never SIP stations
+  const createPage = loadPage('pages/create/index');
+  createPage.onLoad({ mode: 'request', category: 'parcel' });
+  createPage.sizeCount({ currentTarget: { dataset: { size: 'small', delta: 1 } } });
+  assert.equal(createPage.data.stationList.length, 0, 'SIP parcel stations must not show in Taicang');
+  assert.equal(createPage.data.parcelStations[0].other, true);
+
+  // 6. xp-orders passes campus=taicang on create, hall, mine, loadTrips, accept, and preserves server campus
+  const api = require('../utils/api');
+  const util = require('../utils/util');
+  util.setAuth('tok-tc', { id: 9, nickname: 'TC Student', campus: 'taicang' });
+  store.update((s) => { s.profile = { ...s.profile, accountId: '9', campusId: 'taicang' }; });
+  const xpOrders = require('../utils/xp-orders');
+  const getUrls = [];
+  const postCalls = [];
+  const origGet = api.get;
+  const origPost = api.post;
+  api.get = async (url) => {
+    getUrls.push(url);
+    if (url.startsWith('/api/orders/mine')) {
+      return {
+        ok: true,
+        published: [{ id: 88, campus: 'taicang', type: 'food', title: '外卖代取', pickup_location: '太仓东门外卖柜', delivery_location: 'TC-1号楼 305', reward: 300, status: 'pending', payment_status: 'paid', publisher_id: 9 }],
+        accepted: [],
+      };
+    }
+    if (url.startsWith('/api/trips')) {
+      return {
+        ok: true,
+        mine: [],
+        offers: [],
+        public_trips: [{ id: 12, campus: 'taicang', category: 'takeout', station: '太仓东门外卖柜', destination_type: 'place', delivery_address: '太仓图书馆', capacity: 3, remaining: 3, phase: 'collect', join_until: Date.now() + 600000 }],
+      };
+    }
+    return { ok: true, list: [] };
+  };
+  api.post = async (url, body) => {
+    postCalls.push({ url, body });
+    if (url === '/api/orders') return { ok: true, order: { id: 89, campus: 'taicang', type: 'food', title: '外卖代取', pickup_location: '太仓东门', delivery_location: 'TC-1号楼 305', reward: 300, status: 'pending', payment_status: 'paid', publisher_id: 9 } };
+    if (url === '/api/trips') return { ok: true, id: 13 };
+    return { ok: true, order: { id: 88, campus: 'taicang' } };
+  };
+  try {
+    await xpOrders.hall();
+    assert.ok(getUrls.some((u) => u.includes('/api/orders?status=pending&campus=taicang')), 'hall() must query campus=taicang');
+    const myRows = await xpOrders.mine();
+    assert.ok(getUrls.some((u) => u === '/api/orders/mine?campus=taicang'), 'mine() must query campus=taicang');
+    assert.equal(myRows[0].campusId, 'taicang');
+    await xpOrders.loadTrips();
+    assert.ok(getUrls.some((u) => u.startsWith('/api/trips?campus=taicang')), 'loadTrips() must query campus=taicang');
+    assert.equal(store.get().openTrips[0].campusId, 'taicang');
+    await xpOrders.act('create', { data: { category: 'takeout', pickupPoint: '太仓东门', deliveryAddress: 'TC-1号楼 305', phone: '13800138000', price: 3, bags: 1 } });
+    const createPost = postCalls.find((c) => c.url === '/api/orders');
+    assert.equal(createPost.body.campus, 'taicang');
+    await xpOrders.act('accept', { id: 'xp-88' });
+    const acceptPost = postCalls.find((c) => c.url === '/api/orders/88/accept');
+    assert.equal(acceptPost.body.campus, 'taicang');
+  } finally {
+    api.get = origGet;
+    api.post = origPost;
+  }
+
+  // 7. Mobile Admin Orders page supports campus filter and labels SIP vs Taicang
+  const adminApi = require('../pages/admin/lib/api');
+  const origAdminGet = adminApi.get;
+  let capturedAdminParams = null;
+  adminApi.get = async (url, params) => {
+    capturedAdminParams = params;
+    return {
+      ok: true,
+      list: [
+        { id: 1, order_no: 'O1', campus: 'sip', title: '外卖代取', reward: 300, status: 'pending', payment_status: 'paid', type: 'food' },
+        { id: 2, order_no: 'O2', campus: 'taicang', title: '快递代取', reward: 400, status: 'pending', payment_status: 'paid', type: 'express' },
+      ],
+    };
+  };
+  try {
+    const adminOrders = loadPage('pages/admin/orders/orders');
+    adminOrders.onLoad({});
+    adminOrders.onShow();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(adminOrders.data.orders[0].campusText, '园区');
+    assert.equal(adminOrders.data.orders[1].campusText, '太仓');
+    adminOrders.onCampus({ detail: { value: 2 } });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(capturedAdminParams.campus, 'taicang');
+  } finally {
+    adminApi.get = origAdminGet;
+  }
+
+  console.log('taicang campus tests passed');
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

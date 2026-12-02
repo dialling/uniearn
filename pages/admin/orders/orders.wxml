@@ -1,5 +1,8 @@
 <view class="page">
   <view class="filters">
+    <picker mode="selector" range="{{campusOptions}}" range-key="label" value="{{campusIndex}}" bindchange="onCampus">
+      <view class="input filter"><text class="f-k">校区</text><text class="f-v">{{campusOptions[campusIndex].label}}</text><text class="f-chev">›</text></view>
+    </picker>
     <picker mode="selector" range="{{statusOptions}}" range-key="label" value="{{statusIndex}}" bindchange="onStatus">
       <view class="input filter"><text class="f-k">状态</text><text class="f-v">{{statusOptions[statusIndex].label}}</text><text class="f-chev">›</text></view>
     </picker>
@@ -19,7 +22,7 @@
 
   <view wx:for="{{orders}}" wx:key="id" class="card order-card anim-fade-up" style="animation-delay: {{index < 8 ? index * 0.04 : 0}}s" hover-class="is-pressed" data-id="{{item.id}}" bindtap="goDetail">
     <view class="o-head">
-      <view class="o-title">{{item.title}}</view>
+      <view class="o-title"><text class="campus-badge {{item.campusKey}}">{{item.campusText}}</text>{{item.title}}</view>
       <view class="o-price"><text class="num">{{item.rewardText}}</text><text class="u">元</text></view>
     </view>
     <view class="o-no">{{item.order_no}}<text wx:if="{{item.unpaidLeftText}}" class="o-unpaid-left"> · {{item.unpaidLeftText}}</text></view>
