@@ -232,6 +232,22 @@ function toRequest(order, opts = {}) {
   // 2026-11-27: count parcels from size_items when the server sends them. The hall hides pickup codes from other
   // runners, so counting codes showed "1 box" for a 6-parcel order.
   const sizedTotal = sizeItems ? Object.values(sizeItems).reduce((n, v) => n + (Number(v) || 0), 0) : 0;
+  const parcelItems = category === 'parcel' ? (() => {
+    const out = [];
+    const orderKeys = ['small', 'medium', 'large', 'oversized'];
+    if (sizeItems && sizedTotal > 0) {
+      let idx = 0;
+      for (const k of orderKeys) {
+        const cnt = Math.max(0, Math.floor(Number(sizeItems[k]) || 0));
+        for (let i = 0; i < cnt; i++) out.push({ size: k, code: codes[idx++] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
+      }
+    } else if (order.size) {
+      const sz = orderKeys.includes(order.size) ? order.size : 'small';
+      const cnt = Math.max(1, codes.length);
+      for (let i = 0; i < cnt; i++) out.push({ size: sz, code: codes[i] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
+    }
+    return out;
+  })() : undefined;
   const small = category === 'parcel'
     ? Math.max(0, Math.max(1, sizedTotal || codes.length) - big)
     : (category === 'takeout' ? Math.max(1, Number(order.bags || 1)) : 1);
@@ -296,6 +312,7 @@ function toRequest(order, opts = {}) {
     codes,
     small,
     big,
+    ...(parcelItems && parcelItems.length ? { parcelItems } : {}),
     collected,
     arrived: !!order.arrived,
     photo: fullAvatar(order.delivery_photo || order.photo || ''),
