@@ -60,6 +60,7 @@ const ERROR_EN = {
   COUPON_NO_DISCOUNT: 'This coupon cannot be applied to the current amount.',
   COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
   CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
+  PICKUP_CODE_REQUIRED: 'Enter a valid pickup code or upload a pickup screenshot.',
 };
 function localizeError(e) {
   if (!e || !isEn()) return e;
