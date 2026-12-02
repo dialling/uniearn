@@ -1,6 +1,13 @@
 const api = require('../lib/api');
 const util = require('../lib/util');
 
+const QUICK_REPLIES = [
+  { label: '正在核实', text: '收到，我们正在核实，稍后回复你～' },
+  { label: '退款已退回', text: '退款已原路退回微信，可在「微信支付 → 账单」里查看。' },
+  { label: '查看送达照', text: '跑手已上传送达照片，可以先按照片的位置找一下哦～' },
+  { label: '请稍等', text: '好的，请稍等一下，我这边马上帮你处理。' },
+];
+
 // Original XP admin conversation page: handles both general customer service (user_id)
 // and order complaints (report_id), with full image display, click-to-zoom preview, and image/text replies.
 Page({
@@ -16,6 +23,9 @@ Page({
     loading: true,
     loadError: false,
     lastId: '',          // scroll-into-view：列表滚到最新一条
+    scrollTop: 0,
+    showJumpBottom: false,
+    quickReplies: QUICK_REPLIES,
   },
 
   onLoad(options) {
@@ -24,14 +34,68 @@ Page({
     let nickname = '';
     try { nickname = decodeURIComponent((options && options.nick) || ''); } catch (_) { nickname = ''; }
     const isAdmin = util.isAdmin();
+    this._atBottom = true;
+    this._lastMsgKey = '';
+    this._scrollBump = 100000;
     this.setData({ userId, reportId, nickname, isAdmin, loading: isAdmin && !!(userId || reportId) });
     if (!isAdmin || (!userId && !reportId)) return;
     wx.setNavigationBarTitle({ title: reportId ? ('订单投诉 #' + reportId) : (nickname ? ('客服 · ' + nickname) : '客服会话') });
-    this.loadMessages();
+    this.loadMessages(null, true);
   },
 
-  onShow() { if (this._loaded) this.loadMessages(); },
-  onPullDownRefresh() { this.loadMessages(() => wx.stopPullDownRefresh()); },
+  onShow() {
+    if (this._loaded) this.loadMessages(null, false);
+    this.startPoll();
+  },
+  onHide() { this.stopPoll(); },
+  onUnload() { this.stopPoll(); },
+  startPoll() {
+    this.stopPoll();
+    if (!this.data.isAdmin || (!this.data.userId && !this.data.reportId)) return;
+    this._pollTimer = setInterval(() => {
+      if (!this.data.sending) this.loadMessages(null, false);
+    }, 5000);
+  },
+  stopPoll() {
+    if (this._pollTimer) { clearInterval(this._pollTimer); this._pollTimer = null; }
+    if (this._scrollTimer) { clearTimeout(this._scrollTimer); this._scrollTimer = null; }
+  },
+  onPullDownRefresh() { this.loadMessages(() => wx.stopPullDownRefresh(), true); },
+
+  scrollToBottom() {
+    const bump = () => {
+      this._scrollBump = (this._scrollBump || 100000) + 100;
+      this.setData({ lastId: 'cs-bottom', scrollTop: this._scrollBump, showJumpBottom: false });
+    };
+    this.setData({ lastId: '' });
+    if (typeof wx.nextTick === 'function') wx.nextTick(bump);
+    else bump();
+    clearTimeout(this._scrollTimer);
+    this._scrollTimer = setTimeout(bump, 180);
+  },
+
+  onListScroll(e) {
+    const d = (e && e.detail) || {};
+    if (!d.scrollHeight) return;
+    const dist = d.scrollHeight - d.scrollTop;
+    const nearBottom = dist <= 900;
+    this._atBottom = nearBottom;
+    if (this.data.showJumpBottom === nearBottom) this.setData({ showJumpBottom: !nearBottom });
+  },
+
+  onImageLoad() {
+    if (this._atBottom) this.scrollToBottom();
+  },
+
+  jumpBottom() {
+    this._atBottom = true;
+    this.scrollToBottom();
+  },
+
+  tapQuick(e) {
+    const text = String((e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.text) || '');
+    if (text) this.setData({ input: text });
+  },
 
   handleAuthError(err) {
     if (err && err.code === 'UNAUTHORIZED') {
@@ -42,13 +106,14 @@ Page({
     return false;
   },
 
-  loadMessages(done) {
+  loadMessages(done, forceScroll = false) {
     const { userId, reportId } = this.data;
     if (!userId && !reportId) { if (done) done(); return; }
     const request = reportId
       ? api.get('/api/admin/reports/' + reportId + '/messages')
       : api.get('/api/admin/cs/messages', { user_id: userId });
     request.then((res) => {
+      const firstLoad = !this._loaded;
       this._loaded = true;
       const rows = Array.isArray(res && res.list) ? res.list.slice() : [];
       if (reportId && res.report && !rows.some((m) => m.direction === 'user')) {
@@ -73,14 +138,22 @@ Page({
           imageUrl,
         };
       });
+      const msgKey = list.length + ':' + (list.length ? list[list.length - 1].id : '');
+      const changed = msgKey !== this._lastMsgKey;
+      this._lastMsgKey = msgKey;
       this.setData({
         messages: list,
         reportOpen: !!(res && res.report && res.report.status === 'open'),
         loading: false,
         loadError: false,
         nickname: (res && res.user && res.user.nickname) || this.data.nickname,
-        lastId: list.length ? ('c' + list[list.length - 1].id) : '',
       });
+      if (list.length && (forceScroll || firstLoad || (changed && this._atBottom))) {
+        this._atBottom = true;
+        this.scrollToBottom();
+      } else if (list.length && changed && !this._atBottom) {
+        this.setData({ showJumpBottom: true });
+      }
     }).catch((err) => {
       this.setData({ loading: false, loadError: true });
       this.handleAuthError(err);
@@ -132,7 +205,7 @@ Page({
     this.setData({ sending: true });
     this.reply({ content }).then(() => {
       this.setData({ input: '', sending: false });
-      this.loadMessages();
+      this.loadMessages(null, true);
     }).catch((err) => {
       this.setData({ sending: false });
       if (!this.handleAuthError(err)) wx.showToast({ title: (err && err.message) || '发送失败', icon: 'none' });
@@ -154,7 +227,7 @@ Page({
         return this.reply({ image: rawUrl });
       }).then(() => {
         this.setData({ sending: false });
-        this.loadMessages();
+        this.loadMessages(null, true);
       }).catch((err) => {
         wx.hideLoading();
         this.setData({ sending: false });
