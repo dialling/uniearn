@@ -38,9 +38,15 @@ function weekStats(transactions, zh, now = Date.now()) {
     kind: String(t.kind || ''),
   }));
   const isIncome = r => (r.kind ? r.kind === 'payout' : r.cents > 0);
-  const isPaid = r => (r.kind ? r.kind === 'withdraw' : r.cents < 0);
+  // 提现失败/取消退回（withdraw_refund）应抵扣对应的提现金额，保证已入账与净提现口径一致
+  const paidDelta = r => {
+    if (r.kind === 'withdraw') return Math.abs(r.cents);
+    if (r.kind === 'withdraw_refund') return -Math.abs(r.cents);
+    if (!r.kind && r.cents < 0) return Math.abs(r.cents);
+    return 0;
+  };
   const income = days.map(d => rows.filter(r => r.day === d && isIncome(r)).reduce((n, r) => n + r.cents, 0));
-  const paid = days.map(d => rows.filter(r => r.day === d && isPaid(r)).reduce((n, r) => n + r.cents, 0));
+  const paid = days.map(d => rows.filter(r => r.day === d).reduce((n, r) => n + paidDelta(r), 0));
   const max = Math.max.apply(null, income.concat([1]));
   const labels = ['日', '一', '二', '三', '四', '五', '六'];
   return {
@@ -48,7 +54,7 @@ function weekStats(transactions, zh, now = Date.now()) {
     labels: days.map((d, i) => (i === days.length - 1 ? (zh ? '今天' : 'Today') : (zh ? '周' : '') + labels[new Date(d + 'T00:00:00Z').getUTCDay()])),
     count: rows.filter(r => days.includes(r.day)).length,
     income: income.reduce((n, c) => n + c, 0),
-    paid: paid.reduce((n, c) => n + c, 0)
+    paid: Math.max(0, paid.reduce((n, c) => n + c, 0))
   };
 }
 Page({

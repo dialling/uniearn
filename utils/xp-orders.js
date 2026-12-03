@@ -62,6 +62,9 @@ const ERROR_EN = {
   CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
   PICKUP_CODE_REQUIRED: 'Enter a valid pickup code or upload a pickup screenshot.',
   RUNNER_INFO_REQUIRED: 'Add at least a photo or a note in For your runner.',
+  BAD_TITLE: 'Task details must be between 5 and 4000 characters.',
+  BAD_DEADLINE: 'Choose a future deadline.',
+  ORDER_NOT_EDITABLE: 'This order can no longer be edited.',
 };
 function localizeError(e) {
   if (!e || !isEn()) return e;
@@ -150,6 +153,9 @@ function bodyOf(data) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
+    body.task_mode = data.taskMode === 'online' ? 'online' : 'offline';
+    const due = Number(data.dueAt);
+    if (Number.isSafeInteger(due) && due > 0) body.task_due_at = due;
   }
   return body;
 }
@@ -312,6 +318,25 @@ function toRequest(order, opts = {}) {
     status,
     disputed: status === 'disputed' || !!order.disputed,
     campusId: tc.normalizeCampusId(order.campus || order.campusId, 'sip'),
+    ...(category === 'task' ? {
+      taskMode: (order.task_mode || order.taskMode) === 'online' ? 'online' : 'offline',
+      ...(parseTs(order.task_due_at || order.due_at || order.dueAt) ? { dueAt: parseTs(order.task_due_at || order.due_at || order.dueAt) } : {}),
+    } : {}),
+    ...((status === 'cancelled' || status === 'refunded') ? {
+      refundAmount: (() => {
+        if (order.payment_status === 'unpaid') return '0.00';
+        const baseCents = cent(
+          order.price && order.price.total_cents !== undefined ? order.price.total_cents
+          : order.price_cents !== undefined ? order.price_cents
+          : order.reward !== undefined ? order.reward
+          : (order.reward_cents || 0)
+        );
+        const svcCents = cent(order.service_fee_cents || 0);
+        const discCents = cent(order.coupon_discount_cents || (order.price && order.price.coupon_discount_cents) || 0);
+        const paidCents = order.pay_amount_cents !== undefined ? cent(order.pay_amount_cents) : Math.max(0, baseCents + svcCents - discCents);
+        return (paidCents / 100).toFixed(2);
+      })(),
+    } : {}),
     dormGender: order.dorm_type || '',
     ids: Array.isArray(order.ids) && order.ids.length ? order.ids : [id],
     codes,
@@ -863,7 +888,23 @@ async function runAct(action, payload = {}) {
   }
   if (action === 'cancel') {
     const res = await api.post('/api/orders/' + id + '/cancel', { cancel_reason: payload.reason || payload.cancelReason || '' });
-    updateRequestLocally(reqId, { status: 'cancelled', cancelledAt: Date.now() });
+    const row = (store.get().requests || []).find(r => r.id === reqId);
+    const refundAmount = row
+      ? (row.paymentStatus === 'unpaid' ? '0.00' : Math.max(0, Number(row.reward || 0) - Number(row.discount || 0)).toFixed(2))
+      : undefined;
+    updateRequestLocally(reqId, { status: 'cancelled', cancelledAt: Date.now(), ...(refundAmount !== undefined ? { refundAmount } : {}) });
+    return res;
+  }
+  if (action === 'editTask') {
+    const title = String(payload.title || '').trim();
+    const res = await api.post('/api/orders/' + id + '/task-title', { title });
+    updateRequestLocally(reqId, { title });
+    return res;
+  }
+  if (action === 'changeTaskDeadline') {
+    const dueAt = Number(payload.dueAt) || 0;
+    const res = await api.post('/api/orders/' + id + '/task-deadline', { due_at: dueAt });
+    updateRequestLocally(reqId, { dueAt });
     return res;
   }
   if (action === 'runnerCancel') {
