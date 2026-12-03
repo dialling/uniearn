@@ -114,18 +114,33 @@ function setupEnv() {
   assert.equal(savedRoutes.list().length, 1, 'Taicang routes must not appear in SIP');
   assert.equal(savedRoutes.list()[0].dorm, 'D01');
 
-  // 3. Takeaway lockers: Taicang uses placeholder slot (manual input when empty), never SIP lockers
+  // 3. Takeaway lockers: Taicang uses its own 9 configured lockers + "other", never SIP lockers
   const lockers = require('../utils/takeaway-lockers');
   store.update((s) => { s.profile.campusId = 'sip'; });
   const sipLockers = lockers.options({ dorm: 'D01' }, 'zh');
   assert.equal(sipLockers.manual, false);
   assert.ok(sipLockers.items.length > 0);
+  assert.equal(sipLockers.items.some((x) => String(x.value || '').includes('太仓')), false, 'Taicang lockers must not appear in SIP');
 
   store.update((s) => { s.profile.campusId = 'taicang'; });
   const tcLockers = lockers.options({ dorm: 'TC-1号楼' }, 'zh');
-  assert.equal(tcLockers.group, 'taicang-manual');
-  assert.equal(tcLockers.manual, true);
-  assert.equal(tcLockers.items.length, 0);
+  assert.equal(tcLockers.group, 'taicang');
+  assert.equal(tcLockers.manual, false);
+  assert.deepEqual(tcLockers.items.map((x) => x.value), [
+    '西交利物浦太仓校区A栋东门门口美团外卖柜',
+    '西交利物浦太仓校区D栋图书馆门口美团外卖柜',
+    '西交利物浦太仓校区E栋门口美团外卖柜',
+    '西交利物浦太仓校区G栋门口美团外卖柜',
+    '西交利物浦太仓校区行政楼H栋门口美团外卖柜',
+    '太仓青草巷广场1号楼',
+    '太仓青草巷广场2号楼',
+    '太仓青草巷广场3号楼',
+    '太仓青草巷广场4号楼',
+    '',
+  ]);
+  assert.equal(tcLockers.items.at(-1).id, 'other');
+  assert.equal(lockers.label('西交利物浦太仓校区D栋图书馆门口美团外卖柜', 'en'), 'Taicang Campus Building D Library Meituan locker');
+  assert.equal(lockers.label('太仓青草巷广场1号楼', 'en'), 'Taicang Qingcaoxiang Plaza Building 1');
 
   // 4. Address form in Taicang hides SIP dorm areas while placeholder is empty & saves manual dorm
   const addrAdd = loadPage('pages/address-add/index');

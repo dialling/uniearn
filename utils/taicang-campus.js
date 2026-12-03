@@ -24,7 +24,15 @@ const FLOORS = {
 };
 
 const TAKEAWAY_LOCKERS = [
-  // TODO: 填入太仓校区外卖柜 / 外卖取餐点列表
+  { id: 'tc-a-east', value: '西交利物浦太仓校区A栋东门门口美团外卖柜', en: 'Taicang Campus Building A East Gate Meituan locker' },
+  { id: 'tc-d-library', value: '西交利物浦太仓校区D栋图书馆门口美团外卖柜', en: 'Taicang Campus Building D Library Meituan locker' },
+  { id: 'tc-e', value: '西交利物浦太仓校区E栋门口美团外卖柜', en: 'Taicang Campus Building E Meituan locker' },
+  { id: 'tc-g', value: '西交利物浦太仓校区G栋门口美团外卖柜', en: 'Taicang Campus Building G Meituan locker' },
+  { id: 'tc-h-admin', value: '西交利物浦太仓校区行政楼H栋门口美团外卖柜', en: 'Taicang Campus Admin Building H Meituan locker' },
+  { id: 'tc-qc-1', value: '太仓青草巷广场1号楼', en: 'Taicang Qingcaoxiang Plaza Building 1' },
+  { id: 'tc-qc-2', value: '太仓青草巷广场2号楼', en: 'Taicang Qingcaoxiang Plaza Building 2' },
+  { id: 'tc-qc-3', value: '太仓青草巷广场3号楼', en: 'Taicang Qingcaoxiang Plaza Building 3' },
+  { id: 'tc-qc-4', value: '太仓青草巷广场4号楼', en: 'Taicang Qingcaoxiang Plaza Building 4' },
 ];
 
 const PARCEL_STATIONS = [
