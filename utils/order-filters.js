@@ -9,9 +9,11 @@ const types=[...new Set(config.types.map(x=>x.key).concat('other'))];
 const text=value=>String(value||'').trim();
 
 function normalize(value={}){
+ const tc=require('./taicang-campus'),inTc=tc.isTaicang();
  const gender=['male','female'].includes(value.genderFilter)?value.genderFilter:'';
  const area=config.areas.includes(value.areaFilter)?value.areaFilter:'';
- const type=types.includes(value.typeFilter)?value.typeFilter:'';
+ const rawType=types.includes(value.typeFilter)?value.typeFilter:'';
+ const type=inTc&&rawType==='night'?'':rawType;
  const building=text(value.buildingFilter).toUpperCase(),allowed=area?config.buildings[area]:buildings;
  return {genderFilter:gender,areaFilter:area,typeFilter:type,buildingFilter:allowed.includes(building)?building:''};
 }
@@ -53,10 +55,11 @@ function tabs(value={},language='zh'){
  const buildingTabs=inTc
   ? (()=>{const hit=(tc.AREAS||[]).find(a=>(a.zh||a.id)===selected.areaFilter);return hit?[all,...(hit.buildings||[]).map(b=>({key:b,label:b}))]:[];})()
   : (selected.areaFilter?[all,...config.buildings[selected.areaFilter].map(building=>({key:building,label:campus.buildingLabel(building,language)}))]:[]);
+ const visibleTypes=inTc?config.types.filter(type=>type.key!=='night'):config.types;
  return {
   genderTabs:[all,{key:'male',label:en?'Menʼs dorms':'男寝'},{key:'female',label:en?'Womenʼs dorms':'女寝'}],
   areaTabs,
-  typeTabs:[all,...config.types.map(type=>({key:type.key,label:en?typeNames[type.key]:type.label}))],
+  typeTabs:[all,...visibleTypes.map(type=>({key:type.key,label:en?typeNames[type.key]:type.label}))],
   buildingTabs
  };
 }

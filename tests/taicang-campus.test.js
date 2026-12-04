@@ -155,6 +155,31 @@ function setupEnv() {
   assert.equal(createPage.data.stationList.length, 0, 'SIP parcel stations must not show in Taicang');
   assert.equal(createPage.data.parcelStations[0].other, true);
 
+  // 5b. Night market section is hidden in Taicang (order-filters, takeaway, create, requests) and kept in SIP
+  const orderFilters = require('../utils/order-filters');
+  store.update((s) => { s.profile.campusId = 'sip'; });
+  assert.equal(orderFilters.tabs().typeTabs.some((t) => t.key === 'night'), true, 'SIP keeps night market filter');
+  const sipTakeaway = loadPage('pages/takeaway/index');
+  sipTakeaway.onLoad({ night: '1' });
+  assert.equal(sipTakeaway.data.nightEnabled, true);
+  assert.equal(sipTakeaway.data.night, true);
+
+  store.update((s) => { s.profile.campusId = 'taicang'; });
+  assert.equal(orderFilters.tabs().typeTabs.some((t) => t.key === 'night'), false, 'Taicang hides night market filter');
+  assert.equal(orderFilters.normalize({ typeFilter: 'night' }).typeFilter, '', 'Taicang clears night typeFilter');
+  const tcTakeaway = loadPage('pages/takeaway/index');
+  tcTakeaway.onLoad({ night: '1' });
+  assert.equal(tcTakeaway.data.nightEnabled, false);
+  assert.equal(tcTakeaway.data.night, false, 'Taicang blocks night=1 on takeaway page');
+  tcTakeaway.setNight({ currentTarget: { dataset: { night: '1' } } });
+  assert.equal(tcTakeaway.data.night, false, 'Taicang ignores switching to night tab');
+  const tcCreate = loadPage('pages/create/index');
+  tcCreate.onLoad({ mode: 'request', category: 'parcel' });
+  assert.equal(tcCreate.data.nightEnabled, false, 'Taicang hides night tab on parcel create page');
+  const tcRequests = loadPage('pages/requests/index');
+  tcRequests.refresh();
+  assert.equal(tcRequests.data.nightEnabled, false, 'Taicang hides night entry on empty requests page');
+
   // 6. xp-orders passes campus=taicang on create, hall, mine, loadTrips, accept, and preserves server campus
   const api = require('../utils/api');
   const util = require('../utils/util');
