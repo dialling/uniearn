@@ -2,12 +2,23 @@
 // 价格由 XP 服务端统一计算（3 元/单，文星 3 楼及以上 +1），客户端只传地址与类型。
 const api = require('./api'), store = require('./store'), campus = require('./campus'), tc = require('./taicang-campus');
 const TYPE = { takeout: 'food', parcel: 'express', task: 'other' };
-const AREAS = { wenyuan: '文缘', wenxing: '文星', wencui: '文萃', wenhui: '文荟', bafei: '芭菲' };
+const AREAS = { wenyuan: '文缘', wenxing: '文星', wencui: '文萃', wenhui: '文荟', bafei: '芭菲', 'tc-dorm': '太仓宿舍区' };
 const AREA_ID = Object.fromEntries(Object.entries(AREAS).map(([id, zh]) => [zh, id]));
 const STATION_FROM_ZH = Object.fromEntries(campus.STATIONS.map(x => [x.zh, x.value]));
 
 function splitDorm(text) {
   const s = String(text || '').trim();
+  const tcList = tc.buildings ? tc.buildings() : [];
+  const tcBld = tcList.find(b => s.includes(b)) || (() => {
+    const m = s.match(/\bBuilding\s*([1-7])\b/i);
+    return m ? (m[1] + '号楼') : '';
+  })();
+  if (tcBld && !s.includes('青草巷')) {
+    const idx = s.includes(tcBld) ? s.indexOf(tcBld) + tcBld.length : ((s.match(/\bBuilding\s*[1-7]\b/i) || {}).index || 0) + ((s.match(/\bBuilding\s*[1-7]\b/i) || [''])[0].length);
+    const room = s.slice(idx).replace(/^[\s·,，-]+/, '').trim();
+    const floor = Number((s.match(/(\d{1,2})\s*楼/) || [])[1]) || 0;
+    return { place: false, area: AREAS['tc-dorm'], floor, dorm: tcBld, room };
+  }
   const bafei = campus.buildingsOf('bafei').find(b => s.includes(b)) || '';
   const area = bafei ? AREAS.bafei : Object.values(AREAS).find(a => s.includes(a)) || '';
   const floor = Number((s.match(/(\d{1,2})\s*楼/) || [])[1]) || 0;
@@ -97,6 +108,7 @@ function bodyOf(data) {
     description: String(data.note || '').slice(0, 200),
     pickup_location: String(data.pickupPoint || data.station || ''),
     delivery_location: addressLine(data),
+    destination_type: data.destinationType === 'place' ? 'place' : 'dorm',
     recipient_phone: String(data.phone || ''),
     // 服务端白名单是中文名（文缘/文星/文萃/文荟/芭菲），客户端传的是 id（wenyuan…）
     area: (() => { const raw = String(data.area || '').trim(); if (!raw) return '';
@@ -287,6 +299,7 @@ function toRequest(order, opts = {}) {
   const floor = Number(order.floor || order.delivery_floor) || where.floor || publicLocation.floor || 0;
   const publicRoom = publicLocation.room || '';
   const deliveryAddress = destinationType === 'place' ? (where.place ? where.address : String(order.delivery_location || '')) : String(order.delivery_location || '');
+  const placeName = destinationType === 'place' ? String(order.place_name || (deliveryAddress && !/^接单后可见$/.test(deliveryAddress) ? deliveryAddress : '') || '') : '';
   return {
     unread: Number((order && (order.unread_chat || order.unread)) || 0),
     id, xpId: order.id,
@@ -301,6 +314,7 @@ function toRequest(order, opts = {}) {
     room,
     publicRoom,
     deliveryAddress,
+    ...(placeName ? { placeName } : {}),
     destinationType,
     area,
     floor,

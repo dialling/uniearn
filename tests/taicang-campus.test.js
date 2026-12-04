@@ -214,7 +214,7 @@ function setupEnv() {
     if (url.startsWith('/api/orders/mine')) {
       return {
         ok: true,
-        published: [{ id: 88, campus: 'taicang', type: 'food', title: '外卖代取', pickup_location: '太仓东门外卖柜', delivery_location: 'TC-1号楼 305', reward: 300, status: 'pending', payment_status: 'paid', publisher_id: 9 }],
+        published: [{ id: 88, campus: 'taicang', type: 'food', title: '外卖代取', pickup_location: '西交利物浦太仓校区D栋图书馆门口美团外卖柜', delivery_location: '1号楼 1009', destination_type: '', reward: 300, status: 'pending', payment_status: 'paid', publisher_id: 9 }],
         accepted: [],
       };
     }
@@ -240,15 +240,27 @@ function setupEnv() {
     const myRows = await xpOrders.mine();
     assert.ok(getUrls.some((u) => u === '/api/orders/mine?campus=taicang'), 'mine() must query campus=taicang');
     assert.equal(myRows[0].campusId, 'taicang');
+    assert.equal(myRows[0].destinationType, 'dorm', 'Taicang 1号楼 must parse as dorm, not place');
+    assert.equal(myRows[0].dorm, '1号楼');
+    assert.equal(myRows[0].room, '1009');
+    assert.equal(myRows[0].area, 'tc-dorm');
     await xpOrders.loadTrips();
     assert.ok(getUrls.some((u) => u.startsWith('/api/trips?campus=taicang')), 'loadTrips() must query campus=taicang');
     assert.equal(store.get().openTrips[0].campusId, 'taicang');
-    await xpOrders.act('create', { data: { category: 'takeout', pickupPoint: '太仓东门', deliveryAddress: 'TC-1号楼 305', phone: '13800138000', price: 3, bags: 1 } });
+    await xpOrders.act('create', { data: { category: 'takeout', destinationType: 'dorm', pickupPoint: '西交利物浦太仓校区D栋图书馆门口美团外卖柜', dorm: '1号楼', room: '1009', phone: '13800138000', price: 3, bags: 1 } });
     const createPost = postCalls.find((c) => c.url === '/api/orders');
     assert.equal(createPost.body.campus, 'taicang');
+    assert.equal(createPost.body.destination_type, 'dorm');
     await xpOrders.act('accept', { id: 'xp-88' });
     const acceptPost = postCalls.find((c) => c.url === '/api/orders/88/accept');
     assert.equal(acceptPost.body.campus, 'taicang');
+    // Verify Jobs hall card renders Building 1 (EN) / 1号楼 (ZH), never "Other address · visible after acceptance"
+    store.update((s) => { s.language = 'en'; s.requests = myRows; s.publicJobs = myRows; });
+    const jobsPage = loadPage('pages/jobs/index');
+    jobsPage.refresh();
+    assert.ok(jobsPage.data.cards[0].destinationLabel.includes('Building 1'), 'EN Taicang dorm card should show Building 1, got: ' + jobsPage.data.cards[0].destinationLabel);
+    assert.equal(jobsPage.data.cards[0].destinationLabel.includes('Other address'), false);
+    store.update((s) => { s.language = 'zh'; });
   } finally {
     api.get = origGet;
     api.post = origPost;

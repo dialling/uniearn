@@ -287,7 +287,7 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .nj-mine-dot{width:12rpx;height:12rpx;border-radius:50%;background:#fff}
 .page-dark.jobs-page .job-card.nj-card.own-post{background:#20302a;border-color:#6fd0a8}
 /* Feedback 2026-11-13: dorm badge beside the building, plain own post, group card */
-.jobs-page .nj-card .nj-b .job-route-destination{flex:none}
+.jobs-page .nj-card .nj-b .job-route-destination{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
 .jobs-page .job-card.nj-card.own-post{border:1rpx solid #e2e0d9;background:#fff}
 .page-dark.jobs-page .job-card.nj-card.own-post{background:#242522;border-color:#3a3b37}
 .jobs-page .flow-card.group-ticket.nj-group{padding:30rpx;border:1rpx solid #e2e0d9;border-radius:36rpx;background:#fff;margin:22rpx 0}
