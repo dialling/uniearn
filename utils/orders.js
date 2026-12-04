@@ -261,4 +261,5 @@ function photoURL(path) {
 function invalidate(){yuniEvents.reset();generation++;previous=null;quietResume=true;uploads.clear();}
 module.exports={invalidate,sync,support,act,readMessages,upload,bind,unbind,subscribe,start,stop,photoURL};
 module.exports.messageThreads=function(){return require('./xp-orders').messageThreads();};
+module.exports.loadOrderFeedback=function(id){return require('./merge-mode').enabled?require('./xp-orders').loadOrderFeedback(id):Promise.resolve(null);};
 module.exports.viewTrip=viewTrip;module.exports.guestSignIn=guestSignIn;

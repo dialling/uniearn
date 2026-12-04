@@ -669,8 +669,54 @@ async function loadSupport() {
     id: r.id, text: r.content || '', photo: fullAvatar(r.image || ''),
     at: parseTs(r.created_at), mine: r.direction === 'user',
   }));
-  store.update((s) => { s.supportTickets = [{ id: 'cs', orderId: null, messages }]; });
+  store.update((s) => {
+    const orderTickets = (s.supportTickets || []).filter((t) => !!t.orderId);
+    s.supportTickets = [{ id: 'cs', orderId: null, messages }, ...orderTickets];
+  });
   return messages;
+}
+async function loadOrderFeedback(orderId) {
+  if (!require('./util').getToken()) return null;
+  const numId = numIdOf(orderId);
+  const res = await api.get('/api/reports/order-feedback' + (numId ? '?order_id=' + numId : ''));
+  if (!res || res.ok === false) return null;
+  const tickets = (res.tickets || []).map((t) => ({
+    id: 'xp-rep-' + t.id,
+    orderId: 'xp-' + t.order_id,
+    status: t.status === 'open' ? 'open' : 'closed',
+    reason: t.reason_key || '',
+    createdAt: parseTs(t.created_at),
+    messages: (t.messages || []).map((m, idx) => ({
+      id: 'xp-rm-' + (m.id || idx),
+      mine: m.direction === 'user',
+      reason: idx === 0 && m.direction === 'user' ? (t.reason_key || '') : '',
+      note: m.direction === 'user' ? (m.content || '') : undefined,
+      text: m.content || '',
+      photo: m.image ? fullAvatar(m.image) : '',
+      at: parseTs(m.created_at) || parseTs(t.created_at) || Date.now(),
+    })),
+  }));
+  const unreadByOrder = new Map((res.unread || []).map((u) => ['xp-' + u.order_id, u]));
+  const activeList = res.active || [];
+  store.update((s) => {
+    const csTickets = (s.supportTickets || []).filter((t) => !t.orderId);
+    const prevOrder = new Map((s.supportTickets || []).filter((t) => !!t.orderId).map((t) => [t.id, t]));
+    const mergedOrder = tickets.map((t) => {
+      const old = prevOrder.get(t.id);
+      return (!t.messages.length && old && old.messages && old.messages.length) ? { ...t, messages: old.messages } : t;
+    });
+    s.supportTickets = csTickets.concat(mergedOrder);
+    (s.requests || []).forEach((r) => {
+      const u = unreadByOrder.get(r.id);
+      r.supportUnread = u ? Number(u.count) || 0 : 0;
+      r.supportPreview = u ? String(u.preview || '') : '';
+      const act = activeList.filter((a) => ('xp-' + a.order_id) === r.id);
+      r.feedbackOpen = act.length > 0;
+      r.canResolveFeedback = act.some((a) => !!a.mine);
+      r.feedbackResolutionCompletes = act.some((a) => !!a.mine && !!a.holds_settlement);
+    });
+  });
+  return res;
 }
 async function syncLoyalty() {
   if (!require('./util').getToken()) return null;
@@ -765,6 +811,7 @@ async function sync() {
   const [h, m] = await Promise.all([hall(), mine(), loadSupport().catch(() => [])]);
   // 行程要在 mine() 之后合并：mine() 会整体替换 requests，加入请求要叠加在它上面
   await loadTrips();
+  await loadOrderFeedback(0).catch(() => null);
   await syncLoyalty().catch(() => null);
   return { hall: h, mine: m };
 }
@@ -1063,20 +1110,36 @@ async function runAct(action, payload = {}) {
   }
   if (action === 'walletWithdraw') return api.post('/api/wallet/withdraw', { amount_cents: Number(payload.amount_cents) || 0 });
   if (action === 'upload') return upload(payload.filePath || payload.path);
-  if (action === 'report' || action === 'orderFeedbackSubmit') {
-    // 服务端只接受中文原因白名单；客户端传的是英文 id，这里做一次映射
-    const RMAP = {
-      'Not received': '未收到货', 'Food not ready': '未收到货',
-      'Wrong bag': '其它', 'Result differs': '其它', 'Task not completed': '其它',
-      'Spilled or damaged': '物品损坏或丢失', 'Seal broken': '物品损坏或丢失',
-      'Runner not responding': '接单后失联', 'Customer not responding': '接单后失联',
-      'Runner very late': '其它', 'Cannot find address': '其它',
-      'Customer unsafe or rude': '言语骚扰',
-      'Report response': '其它', 'Something else': '其它',
-    };
-    const rawReason = payload.reason || '';
-    const serverReason = RMAP[rawReason] || (/^[\u4e00-\u9fa5]/.test(rawReason) ? rawReason : '其它');
-    return api.post('/api/reports', { order_id: id, reason: serverReason, detail: payload.note || payload.detail || '', images: payload.photos || [] });
+  if (action === 'orderFeedbackSubmit') {
+    const photo = payload.photo || (Array.isArray(payload.photos) ? payload.photos[0] : '') || '';
+    const res = await api.post('/api/reports/order-feedback/' + id, {
+      reason: payload.reason || '',
+      content: payload.note || payload.detail || '',
+      image: photo,
+      request_key: payload.operationId || ('fb-' + id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
+    });
+    await loadOrderFeedback(id).catch(() => null);
+    return res;
+  }
+  if (action === 'orderFeedbackResolve') {
+    const res = await api.post('/api/reports/order-feedback/' + id + '/resolve', {});
+    if (res && res.confirm) {
+      await api.post('/api/orders/' + id + '/confirm-complete', {}).catch(() => null);
+      await mine().catch(() => []);
+    }
+    await loadOrderFeedback(id).catch(() => null);
+    return res;
+  }
+  if (action === 'report') {
+    const photo = payload.photo || (Array.isArray(payload.photos) ? payload.photos[0] : '') || '';
+    const res = await api.post('/api/reports/order-feedback/' + id, {
+      reason: payload.reason || 'Something else',
+      content: payload.note || payload.detail || '',
+      image: photo,
+      request_key: payload.operationId || ('fb-' + id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
+    });
+    await loadOrderFeedback(id).catch(() => null);
+    return res;
   }
   if (action === 'supportRequest' || action === 'supportMessage' || action === 'supportReply') {
     const res = await api.post('/api/cs/messages', {
@@ -1102,6 +1165,7 @@ async function runAct(action, payload = {}) {
     return { ok: true, preferences: store.get().preferences };
   }
   if (action === 'orderFeedbackRead') {
+    if (id) await api.post('/api/reports/order-feedback/' + id + '/read', {}).catch(() => null);
     updateRequestLocally(reqId, { supportUnread: 0 });
     return { ok: true };
   }
@@ -1174,4 +1238,4 @@ async function messageThreads(){
     status: t.status || '', lastText: String(t.last_text || '').trim() === PLACEMENT_TAG ? say('[照片]', '[Photo]') : (t.last_text || ''), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
   }));
 }
-module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, upload, messageThreads, toRequest, bodyOf };
+module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };
