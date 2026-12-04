@@ -1,4 +1,58 @@
 <view style="{{motionStyle}}">
 <lang-switch></lang-switch>
-<view class="campus-page {{darkClass}}"><view class="campus-top"><text class="campus-brand">Uniearn</text><button class="language-switch" bindtap="toggleLanguage">{{copy.toggle}}</button></view><view class="campus-yuni"><image src="/assets/yuni-{{selectedCampus==='sip'||selectedCampus==='taicang'?'happy':'wave'}}.png" mode="aspectFit"/><view class="campus-bubble"><view class="yuni-name">Yuni</view>{{campusMessage}}</view></view><view class="campus-title">{{copy.campusTitle}}</view><view class="campus-intro">{{copy.campusIntro}}</view><block wx:if="{{matches}}"><view class="university"><view class="university-icon">XJTLU</view><view><view class="university-name">{{copy.university}}</view><view class="campus-sub">{{copy.universitySub}}</view></view></view><view class="campus-card {{uniSelect==='xjtlu'&&selectedCampus==='sip'?'chosen':''}}" bindtap="selectSip"><view class="campus-icon sip">SIP</view><view class="campus-copy"><view class="card-title">{{copy.sip}}</view><view class="campus-sub">{{copy.sipSub}}</view></view><view class="radio {{uniSelect==='xjtlu'&&selectedCampus==='sip'?'checked':''}}">{{uniSelect==='xjtlu'&&selectedCampus==='sip'?'✓':''}}</view></view><view class="campus-card {{uniSelect==='xjtlu'&&selectedCampus==='taicang'?'chosen':''}}" bindtap="selectTaicang"><view class="campus-icon tc">TC</view><view class="campus-copy"><view class="card-title">{{copy.tc}}</view><view class="campus-sub">{{copy.tcSub}}</view></view><view class="radio {{uniSelect==='xjtlu'&&selectedCampus==='taicang'?'checked':''}}">{{uniSelect==='xjtlu'&&selectedCampus==='taicang'?'✓':''}}</view></view><view class="university"><view class="university-icon sip">RUC</view><view><view class="university-name">{{language==='zh'?'中国人民大学（苏州校区）':'Renmin University of China, Suzhou'}}</view><view class="campus-sub">{{language==='zh'?'江苏苏州 · 独墅湖高教区':'Suzhou, Jiangsu · Dushu Lake'}}</view></view></view><view class="campus-card {{uniSelect==='ruc'&&selectedCampus==='sip'?'chosen':''}}" bindtap="selectRuc"><view class="campus-icon sip">RUC</view><view class="campus-copy"><view class="card-title">{{language==='zh'?'苏州校区':'Suzhou campus'}}</view><view class="campus-sub">{{language==='zh'?'中国人民大学苏州校区 · 独墅湖':'RUC Suzhou · Dushu Lake'}}</view></view><view class="radio {{uniSelect==='ruc'&&selectedCampus==='sip'?'checked':''}}">{{uniSelect==='ruc'&&selectedCampus==='sip'?'✓':''}}</view></view><view class="university"><view class="university-icon sip">SU</view><view><view class="university-name">{{language==='zh'?'苏州大学':'Soochow University'}}</view><view class="campus-sub">{{language==='zh'?'江苏苏州 · 姑苏区':'Suzhou, Jiangsu · Gusu'}}</view></view></view><view class="campus-card {{uniSelect==='suda'&&selectedCampus==='sip'?'chosen':''}}" bindtap="selectSuda"><view class="campus-icon sip">SU</view><view class="campus-copy"><view class="card-title">{{language==='zh'?'苏州大学校区':'Soochow campus'}}</view><view class="campus-sub">{{language==='zh'?'苏州大学 · 天赐庄校区':'Soochow University · Tiancizhuang'}}</view></view><view class="radio {{uniSelect==='suda'&&selectedCampus==='sip'?'checked':''}}">{{uniSelect==='suda'&&selectedCampus==='sip'?'✓':''}}</view></view></block><view wx:else class="campus-sub no-results">{{copy.noResults}}</view><view class="campus-card request-school"><view class="school-icon">⌂</view><view class="campus-copy"><view class="small-title">{{copy.missing}}</view><view class="campus-sub">{{copy.missingSub}}</view></view><button class="ask" bindtap="requestSchool">{{copy.ask}}</button></view><view wx:if="{{error}}" class="notice-error">{{error}}</view><view class="campus-footer"><view wx:if="{{selectedCampus==='sip'||selectedCampus==='taicang'}}" class="selected-campus">⌖ {{copy.university}} · {{selectedCampus==='taicang'?copy.tc:copy.sip}}</view><button class="btn" disabled="{{!(selectedCampus==='sip'||selectedCampus==='taicang')||busy}}" loading="{{motionEnabled && (busy)}}" bindtap="continueToJobs">{{selectedCampus==='taicang'?copy.continueTc:selectedCampus==='sip'?(uniSelect==='ruc'?(language==='zh'?'进入人大苏州校区':'Enter RUC Suzhou'):(uniSelect==='suda'?(language==='zh'?'进入苏州大学':'Enter Soochow University'):copy.continue)):copy.chooseFirst}}</button></view></view><yuni-assistant topic=""/>
+<!-- 2026-12-04 redesign: one card per school (logo + name) with its campuses inside. Looks only: index.js is unchanged. -->
+<view class="cp-page {{selectedCampus==='taicang'||error?'cp-noted':''}} {{darkClass}}">
+ <view class="cp-head">
+  <view class="cp-title">{{copy.campusTitle}}</view>
+  <button class="cp-lang" bindtap="toggleLanguage">{{copy.toggle}}</button>
+ </view>
+ <view class="cp-intro">{{copy.campusIntro}}</view>
+
+ <view class="cp-school">
+  <view class="cp-school-head"><image class="cp-logo" src="/pages/campus/img/xjtlu.png" mode="aspectFit"/><view class="cp-school-name">{{copy.university}}</view></view>
+  <view class="cp-campuses">
+   <view class="cp-campus {{uniSelect==='xjtlu'&&selectedCampus==='sip'?'on':''}}" bindtap="selectSip">
+    <image class="cp-icon" src="/pages/campus/img/school.svg" mode="aspectFit"/>
+    <view class="cp-copy"><view class="cp-name">{{copy.sip}}</view><view class="cp-place">{{language==='zh'?'独墅湖':'Suzhou Industrial Park'}}</view></view>
+    <view wx:if="{{uniSelect==='xjtlu'&&selectedCampus==='sip'}}" class="cp-tick">✓</view>
+   </view>
+   <view class="cp-campus {{uniSelect==='xjtlu'&&selectedCampus==='taicang'?'on':''}}" bindtap="selectTaicang">
+    <image class="cp-icon" src="/pages/campus/img/school.svg" mode="aspectFit"/>
+    <view class="cp-copy"><view class="cp-name">{{copy.tc}}</view><view class="cp-place">{{language==='zh'?'创业家学院':'Entrepreneur College'}}</view></view>
+    <view wx:if="{{uniSelect==='xjtlu'&&selectedCampus==='taicang'}}" class="cp-tick">✓</view>
+   </view>
+  </view>
+ </view>
+
+ <view class="cp-school">
+  <view class="cp-school-head"><image class="cp-logo" src="/pages/campus/img/ruc.png" mode="aspectFit"/><view class="cp-school-name">{{language==='zh'?'中国人民大学':'Renmin University of China'}}</view></view>
+  <view class="cp-campuses">
+   <view class="cp-campus wide {{uniSelect==='ruc'&&selectedCampus==='sip'?'on':''}}" bindtap="selectRuc">
+    <image class="cp-icon" src="/pages/campus/img/school-red.svg" mode="aspectFit"/>
+    <view class="cp-copy"><view class="cp-name">{{language==='zh'?'苏州校区':'Suzhou campus'}}</view><view class="cp-place">{{language==='zh'?'独墅湖高教区':'Dushu Lake'}}</view></view>
+    <view wx:if="{{uniSelect==='ruc'&&selectedCampus==='sip'}}" class="cp-tick">✓</view>
+   </view>
+  </view>
+ </view>
+
+ <view class="cp-school">
+  <view class="cp-school-head"><image class="cp-logo" src="/pages/campus/img/suda.png" mode="aspectFit"/><view class="cp-school-name">{{language==='zh'?'苏州大学':'Soochow University'}}</view></view>
+  <view class="cp-campuses">
+   <view class="cp-campus wide {{uniSelect==='suda'&&selectedCampus==='sip'?'on':''}}" bindtap="selectSuda">
+    <image class="cp-icon" src="/pages/campus/img/school-red.svg" mode="aspectFit"/>
+    <view class="cp-copy"><view class="cp-name">{{language==='zh'?'天赐庄校区':'Tiancizhuang campus'}}</view><view class="cp-place">{{language==='zh'?'苏州姑苏区':'Gusu, Suzhou'}}</view></view>
+    <view wx:if="{{uniSelect==='suda'&&selectedCampus==='sip'}}" class="cp-tick">✓</view>
+   </view>
+  </view>
+ </view>
+
+ <view class="cp-missing"><text>{{copy.missing}}</text><button class="cp-ask" bindtap="requestSchool">{{copy.ask}}</button></view>
+
+ <view class="cp-footer">
+  <view wx:if="{{error}}" class="notice-error cp-error">{{error}}</view>
+  <view wx:elif="{{selectedCampus==='taicang'}}" class="cp-note">{{copy.campusSelectedTc}}</view>
+  <button class="btn cp-go" disabled="{{!(selectedCampus==='sip'||selectedCampus==='taicang')||busy}}" loading="{{motionEnabled && (busy)}}" bindtap="continueToJobs">{{selectedCampus==='taicang'?copy.continueTc:selectedCampus==='sip'?(uniSelect==='ruc'?(language==='zh'?'进入人大苏州校区':'Enter RUC Suzhou'):(uniSelect==='suda'?(language==='zh'?'进入苏州大学':'Enter Soochow University'):copy.continue)):copy.chooseFirst}}</button>
+ </view>
+</view>
+<yuni-assistant topic=""/>
 </view>

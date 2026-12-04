@@ -1,7 +1,6 @@
 {
   "pages": [
     "pages/welcome/index",
-    "pages/campus/index",
     "pages/jobs/index",
     "pages/requests/index",
     "pages/create/index",
@@ -50,6 +49,13 @@
   "entryPagePath": "pages/jobs/index",
   "lazyCodeLoading": "requiredComponents",
   "subpackages": [
+    {
+      "root": "pages/campus",
+      "name": "campus",
+      "pages": [
+        "index"
+      ]
+    },
     {
       "root": "pages/posted",
       "name": "yuni",
@@ -174,6 +180,12 @@
     }
   ],
   "preloadRule": {
+    "pages/welcome/index": {
+      "network": "all",
+      "packages": [
+        "campus"
+      ]
+    },
     "pages/takeaway/index": {
       "network": "all",
       "packages": [
