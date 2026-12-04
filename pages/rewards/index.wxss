@@ -130,6 +130,6 @@
 .oa-follow-text{margin-top:8rpx;font-size:24rpx;color:#5c584f;line-height:1.5}
 .oa-follow-btn{margin-top:16rpx;height:76rpx;line-height:normal;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999rpx;background:#0b7a55;color:#fff;font-size:26rpx}
 /* 后台下发的动态顶部推荐海报 */
-.news-hero-banner{margin:6rpx 0 20rpx;border-radius:28rpx;overflow:hidden;background:var(--news-surface);border:1rpx solid var(--news-line);box-shadow:0 10rpx 28rpx rgba(36,28,20,.08)}
+.news-hero-banner{margin:6rpx 0 20rpx;min-height:240rpx;border-radius:28rpx;overflow:hidden;background:#144d38;border:1rpx solid var(--news-line);box-shadow:0 10rpx 28rpx rgba(36,28,20,.08)}
 .news-hero-banner-img{display:block;width:100%}
 .page-dark .news-hero-banner,.news-redesign.page-dark .news-hero-banner{border-color:#3d342a;box-shadow:none}

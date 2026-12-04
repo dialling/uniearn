@@ -104,5 +104,28 @@ const vm = require('node:vm');
   assert.equal(page.data.screen, 'article');
   assert.equal(page.data.selectedNews.coverURL, 'https://pararouter.cn/uploads/news/cover_42.jpg');
 
-  console.log('Dynamic news banner: /uploads URL resolution, _id mapping, banner preview, and fallback rules passed.');
+  // 4. Verify local disk cache for hero banner and error fallback
+  const files = {};
+  global.wx.env = { USER_DATA_PATH: '/user-data' };
+  global.wx.getFileSystemManager = () => ({
+    copyFileSync: (src, dst) => { files[dst] = files[src] || 'img'; },
+    accessSync: (p) => { if (!files[p]) throw new Error('ENOENT'); },
+  });
+  global.wx.downloadFile = ({ url, success }) => {
+    files['/tmp/dl.img'] = url;
+    success({ statusCode: 200, tempFilePath: '/tmp/dl.img' });
+  };
+  delete require.cache[require.resolve('../utils/news')];
+  const liveNews = require('../utils/news');
+  const cachedPath = await liveNews.cacheBannerImage('https://pararouter.cn/uploads/news/banner_xhs_yuni_20261201.jpg');
+  assert.equal(cachedPath, '/user-data/ue_news_banner.img');
+  liveNews.writeCachedBanner(seen[0].meta.banner);
+  const cachedBanner = liveNews.readCachedBanner(true);
+  assert.equal(cachedBanner.localURL, '/user-data/ue_news_banner.img');
+
+  page.data.heroBanner = { ...cachedBanner };
+  page.bannerImageError();
+  assert.equal(page.data['heroBanner.localURL'], '');
+
+  console.log('Dynamic news banner: /uploads URL resolution, _id mapping, local disk cache, banner preview, and fallback rules passed.');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

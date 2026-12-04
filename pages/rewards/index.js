@@ -32,23 +32,17 @@ const examplesZh = [
   {id: 'example-two', face: '¥2', sub: '立减', title: '任意订单立减 ¥2', description: '下一笔订单可用，不限大小', endLabel: '注册后'}
 ];
 
-const NEWS_BANNER_CACHE = 'ue_news_hero_banner_v1';
+const newsApi = require('../../utils/news');
 function readCachedBanner(zh) {
-  try {
-    const raw = wx.getStorageSync && wx.getStorageSync(NEWS_BANNER_CACHE);
-    return raw ? require('../../utils/news').displayBanner(raw, zh) : null;
-  } catch (_) { return null; }
+  return newsApi.readCachedBanner(zh);
 }
 function writeCachedBanner(banner) {
-  try {
-    if (banner && banner.imageURL) {
-      if (wx.setStorageSync) wx.setStorageSync(NEWS_BANNER_CACHE, banner);
-    } else if (wx.removeStorageSync) {
-      wx.removeStorageSync(NEWS_BANNER_CACHE);
-    } else if (wx.setStorageSync) {
-      wx.setStorageSync(NEWS_BANNER_CACHE, null);
-    }
-  } catch (_) {}
+  newsApi.writeCachedBanner(banner);
+}
+function sameBanner(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  return a.imageURL === b.imageURL && (a.localURL || '') === (b.localURL || '') && a.updatedAt === b.updatedAt && a.title === b.title;
 }
 
 Page({
@@ -62,13 +56,15 @@ Page({
     orders.bind(this);
     if(this.stopNews)this.stopNews();
     this.setData({newsLoading:true,newsError:''});
-    this.stopNews=require('../../utils/news').subscribe((news,meta={})=>{
+    this.stopNews=newsApi.subscribe((news,meta={})=>{
       const banner=(meta&&meta.banner&&meta.banner.imageURL)?meta.banner:null;
       const bannerConfigured=!!(meta&&meta.bannerConfigured);
       if(banner)writeCachedBanner(banner);
       else if(bannerConfigured)writeCachedBanner(null);
       const roadshow=(banner||bannerConfigured)?null:require('../../utils/wenyuan-roadshow')(zh);
-      this.setData({news,heroBanner:banner,bannerConfigured,roadshow,newsLoading:false,newsError:''},()=>measure(this));
+      const patch={news,bannerConfigured,roadshow,newsLoading:false,newsError:''};
+      if(!sameBanner(this.data.heroBanner,banner))patch.heroBanner=banner;
+      this.setData(patch,()=>measure(this));
     },e=>this.setData({newsLoading:false,newsError:e.message}),zh);
     if (store.get().profile.onboarded) orders.act('rewardsInit').catch(ui.toast);
   },
@@ -105,7 +101,8 @@ Page({
   backToNews(){this.setData({screen:'home',selectedNews:null});wx.pageScrollTo({scrollTop:0,duration:0});},
   openArticle(e){const id=String((e&&e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.id)||'');const item=this.data.news.find(n=>String(n._id||n.id||'')===id);if(item){this.setData({selectedNews:item,screen:'article'});wx.pageScrollTo({scrollTop:0,duration:0});}},
   closeArticle(){this.setData({selectedNews:null,screen:'uniearn'});},
-  previewBanner(){const url=this.data.heroBanner&&this.data.heroBanner.imageURL;if(url&&typeof wx.previewImage==='function')wx.previewImage({urls:[url],current:url});},
+  previewBanner(){const b=this.data.heroBanner,url=b&&(b.localURL||b.imageURL);if(url&&typeof wx.previewImage==='function')wx.previewImage({urls:[url],current:url});},
+  bannerImageError(){const b=this.data.heroBanner;if(b&&b.localURL){newsApi.clearCachedBannerFile();this.setData({'heroBanner.localURL':''});}},
   previewArticleCover(){const url=this.data.selectedNews&&this.data.selectedNews.coverURL;if(url&&typeof wx.previewImage==='function')wx.previewImage({urls:[url],current:url});},
   // 微信没有直接打开公众号主页的正式 API：能调用就调用，否则复制名称并提示搜索
   followOa(){
