@@ -16,11 +16,11 @@
 const store = require('./store');
 
 const AREAS = [
-  // TODO: 填入太仓校区宿舍区与楼栋列表
+  { id: 'tc-dorm', zh: '太仓宿舍区', en: 'Taicang Dorms', floors: 20, buildings: ['1号楼', '2号楼', '3号楼', '4号楼', '5号楼', '6号楼', '7号楼'] },
 ];
 
 const FLOORS = {
-  // TODO: 填入太仓校区各楼栋最大楼层数
+  '1号楼': 20, '2号楼': 20, '3号楼': 20, '4号楼': 20, '5号楼': 20, '6号楼': 20, '7号楼': 20,
 };
 
 const TAKEAWAY_LOCKERS = [

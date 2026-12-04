@@ -142,11 +142,30 @@ function setupEnv() {
   assert.equal(lockers.label('西交利物浦太仓校区D栋图书馆门口美团外卖柜', 'en'), 'Taicang Campus Building D Library Meituan locker');
   assert.equal(lockers.label('太仓青草巷广场1号楼', 'en'), 'Taicang Qingcaoxiang Plaza Building 1');
 
-  // 4. Address form in Taicang hides SIP dorm areas while placeholder is empty & saves manual dorm
+  // 4. Address form & Start a trip in Taicang show buildings 1-7 (1号楼–7号楼 / Building 1–7) and never SIP dorms
   const addrAdd = loadPage('pages/address-add/index');
   addrAdd.onLoad({});
   addrAdd.onShow();
-  assert.equal(addrAdd.data.areaLabels.length, 0, 'SIP dorm areas must not show in Taicang');
+  assert.deepEqual(addrAdd.data.buildings, ['1号楼', '2号楼', '3号楼', '4号楼', '5号楼', '6号楼', '7号楼']);
+  assert.equal(addrAdd.data.form.area, 0, 'single Taicang dorm area is auto-selected');
+  assert.equal(addrAdd.data.buildings.includes('D01'), false, 'SIP dorms must not show in Taicang');
+
+  store.update((s) => { s.language = 'en'; });
+  const tripStart = loadPage('pages/trip-start/index');
+  tripStart.onLoad({ category: 'takeout' });
+  assert.equal(tripStart.data.destinationType, 'dorm', 'Start a trip allows Dorm in Taicang');
+  assert.deepEqual(tripStart.data.buildingCodes, ['1号楼', '2号楼', '3号楼', '4号楼', '5号楼', '6号楼', '7号楼']);
+  assert.deepEqual(tripStart.data.buildingChips.map((c) => c.label), ['Building 1', 'Building 2', 'Building 3', 'Building 4', 'Building 5', 'Building 6', 'Building 7']);
+  tripStart.destinationTypeChoice({ currentTarget: { dataset: { value: 'place' } } });
+  assert.equal(tripStart.data.destinationType, 'place');
+  tripStart.destinationTypeChoice({ currentTarget: { dataset: { value: 'dorm' } } });
+  assert.equal(tripStart.data.destinationType, 'dorm', 'Can switch back from Other place to Dorm in Taicang');
+  tripStart.stationChoice({ currentTarget: { dataset: { index: 0 } } });
+  tripStart.stationChoice({ currentTarget: { dataset: { index: 1 } } });
+  assert.equal(tripStart.data.stationPickCount, 2);
+  tripStart.changeCategory({ currentTarget: { dataset: { value: 'parcel' } } });
+  assert.equal(tripStart.data.stationPickCount, 0, 'Switching category resets stationPickCount');
+  store.update((s) => { s.language = 'zh'; });
 
   // 5. Parcel create page in Taicang uses Taicang parcel station slot (manual input when empty), never SIP stations
   const createPage = loadPage('pages/create/index');
