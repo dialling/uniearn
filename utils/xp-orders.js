@@ -908,13 +908,13 @@ async function runAct(action, payload = {}) {
     return res;
   }
   if (action === 'runnerCancel') {
-    const res = await api.post('/api/orders/' + id + '/cancel', { cancel_reason: payload.reason || payload.cancelReason || '' });
-    updateRequestLocally(reqId, { status: 'waiting', runnerId: null, isRunner: false, collected: [] });
+    const res = await api.post('/api/orders/' + id + '/quit', { reason: payload.reason || payload.cancelReason || '' });
+    updateRequestLocally(reqId, { status: 'waiting', runnerId: null, isRunner: false, takenAt: 0, collected: [] });
     store.update(s => {
       for (const t of (s.trips || [])) {
         if ((t.requestIds || []).includes(reqId)) {
           t.requestIds = t.requestIds.filter(x => x !== reqId);
-          if (!t.requestIds.length) t.cancelled = true;
+          if (!t.requestIds.length && (!t.serverTrip || !(t.joinUntil > Date.now()))) t.cancelled = true;
         }
       }
     });
