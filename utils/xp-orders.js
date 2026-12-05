@@ -71,6 +71,9 @@ const ERROR_EN = {
   COUPON_NO_DISCOUNT: 'This coupon cannot be applied to the current amount.',
   COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
   CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
+  ORDER_TAKEN: 'Someone else just took this order.',
+  ALREADY_TAKEN: 'Someone else just took this order.',
+  NOT_PENDING: 'Someone else just took this order.',
   PICKUP_CODE_REQUIRED: 'Enter a valid pickup code or upload a pickup screenshot.',
   RUNNER_INFO_REQUIRED: 'Add at least a photo or a note in For your runner.',
   BAD_TITLE: 'Task details must be between 5 and 4000 characters.',
@@ -478,11 +481,21 @@ async function hall() {
 }
 function syncTripsFromRequests(s, rows) {
   const existingTrips = Array.isArray(s.trips) ? s.trips : [];
+  const runnerReqIds = new Set(rows.filter(r => r.isRunner).map(r => r.id));
   const byReq = new Map();
   for (const t of existingTrips) {
     for (const rid of (t.requestIds || [])) byReq.set(rid, t.id);
   }
-  const tripMap = new Map(existingTrips.map(t => [t.id, { ...t }]));
+  const tripMap = new Map();
+  for (const t of existingTrips) {
+    if (t.serverTrip) {
+      tripMap.set(t.id, { ...t });
+    } else {
+      // 清理失效的本地占位行程（例如抢单失败残留的 0 单 / ¥0.00 空行程）
+      const keptIds = (t.requestIds || []).filter(rid => runnerReqIds.has(rid));
+      if (keptIds.length) tripMap.set(t.id, { ...t, requestIds: keptIds });
+    }
+  }
   for (const r of rows) {
     if (!r.isRunner) continue;
     const tid = byReq.get(r.id) || r.runnerId || ('xp-trip-' + (r.xpId || r.id));
@@ -779,11 +792,12 @@ async function loadTrips(strict) {
   store.update((s) => {
     const byId = new Map(mineTrips.map((t) => [t.id, t]));
     const claimed = new Set(mineTrips.flatMap((t) => t.requestIds));
+    const runnerReqIds = new Set((s.requests || []).filter((r) => r.isRunner).map((r) => r.id));
     const kept = (s.trips || []).filter((t) => !byId.has(t.id)).map((t) => {
       // 服务端不再返回的真实行程已结束（mine 只排除 ended）
       if (signedIn && t.serverTrip && !t.cancelled) return { ...t, phase: 'ended', cancelled: true, joinUntil: 0 };
-      // 同一单已归到服务端的真实行程，就别再挂在本地拼出来的行程上
-      const ids = (t.requestIds || []).filter((id) => !claimed.has(id));
+      // 同一单已归到服务端的真实行程，或已不在「我接的单」中（如抢单失败残留），就从本地行程移除
+      const ids = (t.requestIds || []).filter((id) => !claimed.has(id) && (!signedIn || t.serverTrip || runnerReqIds.has(id)));
       return ids.length === (t.requestIds || []).length ? t : { ...t, requestIds: ids };
     }).filter((t) => t.serverTrip || (t.requestIds || []).length);
     const merged = (s.trips || []).filter((t) => byId.has(t.id)).map((t) => ({ ...t, ...byId.get(t.id) }));
@@ -888,21 +902,36 @@ async function runAct(action, payload = {}) {
     const reqIds = normalizeXpIds(payload);
     if (!reqIds.length) throw Error(say('缺少订单 ID', 'Missing order ID'));
     const results = [];
+    const acceptedIds = [];
+    let raceErr = null;
     for (const one of reqIds) {
       try {
         results.push(await api.post('/api/orders/' + numIdOf(one) + '/accept', { campus: tc.currentCampus() }));
+        acceptedIds.push(one);
       } catch (e) {
-        // 连点/重复接单：服务端回 ALREADY_ACCEPTED 或 409。已经接过的直接当成功，
-        // 顺手把大厅和我的订单刷一遍，避免卡片停在「待接单」再点又报状态已变化。
-        const already = (e && (e.code === 'ALREADY_ACCEPTED' || e.status === 409))
-          || /已接单|已被接|ALREADY/i.test((e && e.message) || '');
-        if (!already) throw e;
-        results.push({ ok: true, already: true, order: { id: numIdOf(one) } });
+        // 只有服务端明确确认「我自己已经接下了这单」才能当幂等成功；
+        // 如果是被其他跑手抢走了（ORDER_TAKEN / NOT_PENDING / 409），绝不能调用 acceptLocally 造出 ¥0.00 空行程。
+        const maybeRace = (e && (e.code === 'ALREADY_ACCEPTED' || e.code === 'ORDER_TAKEN' || e.code === 'ALREADY_TAKEN' || e.code === 'NOT_PENDING' || e.status === 409))
+          || /已接单|已被接|抢走|ALREADY/i.test((e && e.message) || '');
+        if (!maybeRace) throw e;
+        await mine().catch(() => []);
+        await hall().catch(() => []);
+        const mineNow = (store.get().requests || []).find(r => r.id === one && r.isRunner);
+        if (mineNow) {
+          results.push({ ok: true, already: true, order: { id: numIdOf(one) } });
+          acceptedIds.push(one);
+        } else {
+          raceErr = e;
+        }
       }
+    }
+    if (!acceptedIds.length) {
+      await hall().catch(() => []);
+      throw raceErr || Object.assign(Error(say('手慢了一步，这单被其他同学抢走了', 'Someone else just took this order.')), { code: 'ORDER_TAKEN' });
     }
     await mine().catch(() => []);
     await hall().catch(() => []);
-    const trip = acceptLocally(reqIds, results);
+    const trip = acceptLocally(acceptedIds, results);
     return { id: trip.id, trip, results, ok: true };
   }
   if (action === 'tripOffer') {
@@ -919,10 +948,12 @@ async function runAct(action, payload = {}) {
     return res;
   }
   if (action === 'pickup') {
-    const res = await api.post('/api/orders/' + id + '/status', { status: 'picked_up' });
     const row = (store.get().requests || []).find(r => r.id === reqId);
+    const res = row && ['collected', 'delivered', 'confirmed'].includes(row.status)
+      ? { ok: true, idempotent: true }
+      : await api.post('/api/orders/' + id + '/status', { status: 'picked_up' });
     const codes = row && Array.isArray(row.codes) ? row.codes.slice() : [];
-    updateRequestLocally(reqId, { status: 'collected', collectedAt: Date.now(), collected: codes });
+    updateRequestLocally(reqId, { status: 'collected', collectedAt: (row && row.collectedAt) || Date.now(), collected: codes });
     store.update(s => {
       const t = (s.trips || []).find(x => (x.requestIds || []).includes(reqId));
       if (t && t.requestIds.every(rid => { const r = (s.requests || []).find(x => x.id === rid); return r && r.status === 'collected'; })) {
@@ -933,6 +964,9 @@ async function runAct(action, payload = {}) {
   }
   if (action === 'deliver' || action === 'taskDone') {
     const row = (store.get().requests || []).find(r => r.id === reqId);
+    if (row && ['delivered', 'confirmed'].includes(row.status)) {
+      return { ok: true, idempotent: true };
+    }
     // 后端状态机要求 accepted → picked_up → completed；其他任务没有单独的「已取件」步骤，先推到 picked_up
     if (action === 'taskDone' || (row && row.status === 'taken')) {
       await api.post('/api/orders/' + id + '/status', { status: 'picked_up' }).catch(() => null);

@@ -10,7 +10,7 @@ function runnerRows(s,lang){
  /* 2026-11-27: I'm running = trips I run. A trip I joined as a customer (its isRunner is false) is someone else's, and my own
     orders inside any trip belong in "I requested", like any order I post. */
  const sameCampus=r=>tc.normalizeCampusId(r.campusId,'sip')===cid||(r.category==='task'&&r.taskMode==='online');
- for(const t of s.trips){if(t.isRunner===false)continue;const items=(t.requestIds||[]).map(id=>s.requests.find(r=>r.id===id)).filter(r=>r&&sameCampus(r)&&!(r.isMine&&!r.isRunner));if(tc.normalizeCampusId(t.campusId,'sip')!==cid&&!items.length)continue;if(t.cancelled&&!items.some(r=>!['confirmed','cancelled','refunded'].includes(r.status)))continue;add(t,items);}
+ for(const t of s.trips){if(t.isRunner===false)continue;const items=(t.requestIds||[]).map(id=>s.requests.find(r=>r.id===id)).filter(r=>r&&sameCampus(r)&&!(r.isMine&&!r.isRunner));if(!t.serverTrip&&!items.length&&t.phase!=='done'&&t.phase!=='ended')continue;if(tc.normalizeCampusId(t.campusId,'sip')!==cid&&!items.length)continue;if(t.cancelled&&!items.some(r=>!['confirmed','cancelled','refunded'].includes(r.status)))continue;add(t,items);}
  // 自己发自己接的单只留在「我发布的」，不重复出现在「我接的单」
  for(const r of s.requests){if(!r.isRunner||r.isMine||!sameCampus(r))continue;const id=r.runnerId||('solo:'+r.id);if(seen.has(id))continue;add({id,campusId:cid,category:r.category==='task'?'task':(r.category||'parcel'),station:r.station||'',dorm:r.dorm||'',phase:'deliver',capacity:1,requestIds:[r.id],cancelled:false},[r]);}
  return rows;
