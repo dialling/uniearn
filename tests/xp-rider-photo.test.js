@@ -17,7 +17,7 @@ global.wx = {
     if (method === 'POST') posts.push({ path, data });
     const order = { id: 41, publisher_id: 7, type: 'food', pickup_location: '丰食汇KFC外卖柜', delivery_location: '文缘 D01 302',
       status, runner_id: status === 'pending' ? null : 9, price_cents: 400, created_at: '2026-11-29 10:00:00' };
-    success({ statusCode: 200, data: { ok: true, ...(path === '/api/orders/mine' ? { published: [order], accepted: [] } : {}) } });
+    success({ statusCode: 200, data: { ok: true, ...(path.startsWith('/api/orders/mine') ? { published: [order], accepted: [] } : {}) } });
   }
 };
 const xp = require('../utils/xp-orders.js');
@@ -58,7 +58,7 @@ assert.deepEqual(body.images, ['https://x/at-post.jpg'], 'the placement photo pi
     status: 'accepted', price_cents: 400, created_at: '2026-11-29 10:00:00', unread_chat: 2 };
   global.wx.request = ({ url, success }) => {
     const path = url.replace(/^https?:\/\/[^/]+/, '');
-    const data = path === '/api/orders/mine' ? { published: [], accepted: [job] }
+    const data = path.startsWith('/api/orders/mine') ? { published: [], accepted: [job] }
       : path === '/api/messages/order/42' ? { messages: [tagged, text] } : {};
     success({ statusCode: 200, data: { ok: true, ...data } });
   };

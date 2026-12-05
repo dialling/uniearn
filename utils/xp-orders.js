@@ -451,7 +451,7 @@ async function hall() {
     const out = [];
     let before = 0;
     for (let i = 0; i < 10; i++) {
-      const q = '/api/orders?status=completed&limit=200&campus=' + cid + (before ? '&before=' + before : '');
+      const q = '/api/orders?status=completed&limit=200' + (before ? '&before=' + before : '');
       const r = await api.get(q).catch(() => ({}));
       const list = (r && (r.list || r.orders)) || [];
       out.push(...list);
@@ -504,7 +504,7 @@ function syncTripsFromRequests(s, rows) {
 }
 async function mine() {
   if (!require('./util').getToken()) return [];
-  const res = await api.get(tc.isTaicang() ? '/api/orders/mine?campus=taicang' : '/api/orders/mine');
+  const res = await api.get('/api/orders/mine?campus=' + encodeURIComponent(tc.currentCampus()));
   // 服务端返回的是 { published, accepted }，不是 list；之前只读 list 导致
   // 「我发布的 / 我接的单」都空掉，只剩本地残留的一单。
   const published = (res && res.published) || [];

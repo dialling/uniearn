@@ -39,7 +39,7 @@ global.wx = {
         }
       });
     }
-    if (path === '/api/orders/mine' && method === 'GET') {
+    if (path.startsWith('/api/orders/mine') && method === 'GET') {
       return success({
         statusCode: 200,
         data: {

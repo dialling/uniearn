@@ -11,7 +11,7 @@ global.wx = {
   removeStorageSync: k => { delete storage[k]; },
   request({ url, success }) {
     const path = url.replace(/^https?:\/\/[^/]+/, '');
-    success({ statusCode: 200, data: { ok: true, ...(path === '/api/orders/mine' ? mineBody : {}) } });
+    success({ statusCode: 200, data: { ok: true, ...(path.startsWith('/api/orders/mine') ? mineBody : {}) } });
   }
 };
 const xp = require('../utils/xp-orders.js');

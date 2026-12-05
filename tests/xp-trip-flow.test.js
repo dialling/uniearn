@@ -37,7 +37,7 @@ global.wx = {
     const ended = path.match(/^\/api\/trips\/(\d+)\/end$/);
     if (ended) { server.trips = server.trips.filter(t => t.id !== Number(ended[1])); return ok({}); }
     if (path === '/api/trips' && method === 'POST') { server.trips = [tripView()]; return ok({ id: 57 }); }
-    if (path === '/api/orders/mine') return ok({ published: server.published, accepted: server.accepted });
+    if (path.startsWith('/api/orders/mine')) return ok({ published: server.published, accepted: server.accepted });
     if (path.startsWith('/api/orders?')) return ok({ list: [] });
     if (path === '/api/orders' && method === 'POST') return ok({ order: joinedOrder({ id: 901, publisher_id: 101, payment_status: 'none', trip_id: undefined }) });
     return ok({});

@@ -236,9 +236,15 @@ function setupEnv() {
   };
   try {
     await xpOrders.hall();
-    assert.ok(getUrls.some((u) => u.includes('/api/orders?status=pending&campus=taicang')), 'hall() must query campus=taicang');
+    assert.ok(getUrls.some((u) => u.includes('/api/orders?status=pending&campus=taicang')), 'hall() must query pending with campus=taicang');
+    assert.ok(getUrls.some((u) => u === '/api/orders?status=completed&limit=200'), 'hall() must query combined completed orders across all campuses');
     const myRows = await xpOrders.mine();
     assert.ok(getUrls.some((u) => u === '/api/orders/mine?campus=taicang'), 'mine() must query campus=taicang');
+    // Switching to SIP also sends campus=sip on mine()
+    store.update((s) => { s.profile.campusId = 'sip'; });
+    await xpOrders.mine();
+    assert.ok(getUrls.some((u) => u === '/api/orders/mine?campus=sip'), 'mine() must query campus=sip when in SIP');
+    store.update((s) => { s.profile.campusId = 'taicang'; });
     assert.equal(myRows[0].campusId, 'taicang');
     assert.equal(myRows[0].destinationType, 'dorm', 'Taicang 1号楼 must parse as dorm, not place');
     assert.equal(myRows[0].dorm, '1号楼');
@@ -260,6 +266,41 @@ function setupEnv() {
     jobsPage.refresh();
     assert.ok(jobsPage.data.cards[0].destinationLabel.includes('Building 1'), 'EN Taicang dorm card should show Building 1, got: ' + jobsPage.data.cards[0].destinationLabel);
     assert.equal(jobsPage.data.cards[0].destinationLabel.includes('Other address'), false);
+
+    // 6b. Jobs hall: Open & In-progress strictly isolate campus (unless online task), while Done combines all campuses
+    const now = Date.now();
+    const mixedJobs = [
+      { id: 'xp-s-open', campusId: 'sip', category: 'takeout', status: 'waiting', station: 'Takeaway pickup', pickupPoint: '文荟广场', dorm: 'D01', room: '101', reward: 3, createdAt: now },
+      { id: 'xp-tc-open', campusId: 'taicang', category: 'takeout', status: 'waiting', station: 'Takeaway pickup', pickupPoint: '西交利物浦太仓校区D栋图书馆门口美团外卖柜', dorm: '1号楼', room: '1009', reward: 3, createdAt: now },
+      { id: 'xp-tc-prog', campusId: 'taicang', category: 'takeout', status: 'collected', isRunner: true, station: 'Takeaway pickup', pickupPoint: '西交利物浦太仓校区D栋图书馆门口美团外卖柜', dorm: '1号楼', room: '1009', reward: 3, createdAt: now, takenAt: now },
+      { id: 'xp-tc-online', campusId: 'taicang', category: 'task', taskMode: 'online', title: 'Online proofreading', status: 'waiting', reward: 5, createdAt: now },
+      { id: 'xp-s-done', campusId: 'sip', category: 'parcel', status: 'confirmed', station: 'Hanlin Mama Station', dorm: 'D02', room: '202', reward: 3, createdAt: now - 5000, deliveredAt: now - 2000, confirmedAt: now - 1000 },
+      { id: 'xp-tc-done', campusId: 'taicang', category: 'takeout', status: 'confirmed', station: 'Takeaway pickup', pickupPoint: '太仓青草巷广场1栋', dorm: '1号楼', room: '942', reward: 3, createdAt: now - 4000, deliveredAt: now - 1500, confirmedAt: now - 500 },
+    ];
+    store.update((s) => { s.profile.campusId = 'sip'; s.publicJobs = mixedJobs; s.requests = [mixedJobs[2]]; });
+    const sipHall = loadPage('pages/jobs/index');
+    sipHall.refresh();
+    const sipOpenIds = sipHall.data.cards.flatMap((c) => c.ids);
+    assert.ok(sipOpenIds.includes('xp-s-open'), 'SIP hall shows SIP open order');
+    assert.ok(sipOpenIds.includes('xp-tc-online'), 'SIP hall shows Taicang online task');
+    assert.equal(sipOpenIds.includes('xp-tc-open'), false, 'SIP hall must NOT show Taicang offline open order');
+    assert.equal(sipOpenIds.includes('xp-tc-prog'), false, 'SIP hall must NOT show Taicang in-progress order even if runner');
+    assert.equal(sipHall.data.doneCount, 2, 'SIP Done tab combines SIP + Taicang completed orders');
+    sipHall.handleTab({ currentTarget: { dataset: { value: 'done' } } });
+    const sipDoneIds = sipHall.data.cards.flatMap((c) => c.ids);
+    assert.ok(sipDoneIds.includes('xp-s-done') && sipDoneIds.includes('xp-tc-done'), 'SIP Done cards include both SIP and Taicang completed orders');
+
+    store.update((s) => { s.profile.campusId = 'taicang'; s.publicJobs = mixedJobs; s.requests = [mixedJobs[2]]; });
+    const tcHall = loadPage('pages/jobs/index');
+    tcHall.refresh();
+    const tcOpenIds = tcHall.data.cards.flatMap((c) => c.ids);
+    assert.ok(tcOpenIds.includes('xp-tc-open') && tcOpenIds.includes('xp-tc-prog') && tcOpenIds.includes('xp-tc-online'), 'Taicang hall shows Taicang open/in-progress and online task');
+    assert.equal(tcOpenIds.includes('xp-s-open'), false, 'Taicang hall must NOT show SIP open order');
+    assert.equal(tcHall.data.doneCount, 2, 'Taicang Done tab combines SIP + Taicang completed orders');
+    const pubDetail = loadPage('pages/public-job/index');
+    pubDetail.onLoad({ id: 'xp-s-done' });
+    pubDetail.refresh();
+    assert.ok(pubDetail.data.job && pubDetail.data.job.id === 'xp-s-done', 'Taicang user can open SIP completed order detail from combined Done tab');
     store.update((s) => { s.language = 'zh'; });
   } finally {
     api.get = origGet;

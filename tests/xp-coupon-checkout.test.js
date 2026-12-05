@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
           },
         });
       }
-      if (path === '/api/orders/mine') {
+      if (path.startsWith('/api/orders/mine')) {
         return success({ statusCode: 200, data: { ok: true, published: [], accepted: [] } });
       }
       return success({ statusCode: 200, data: { ok: true } });
