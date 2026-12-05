@@ -23,7 +23,8 @@ function createRequest(s, data) {
   let reward;
   if(data.category==='parcel' && Array.isArray(data.parcelItems)) {
     if(!data.parcelItems.length||data.parcelItems.length>12)throw Error('Choose between 1 and 12 parcels');
-    data.parcelItems=data.parcelItems.map(item=>{const size=catalog.sizes.find(x=>x.id===item.size);if(!size||!String(item.code||'').trim())throw Error('Add one pickup code per parcel');return {size:size.id,code:String(item.code).trim(),price:size.price,pickupPoint:String(item.pickupPoint||data.pickupPoint||data.station).trim()};});
+    const campusSizes=catalog.sizesForCampus(data.campusId);
+    data.parcelItems=data.parcelItems.map(item=>{const size=campusSizes.find(x=>x.id===item.size);if(!size||!String(item.code||'').trim())throw Error('Add one pickup code per parcel');return {size:size.id,code:String(item.code).trim(),price:size.price,pickupPoint:String(item.pickupPoint||data.pickupPoint||data.station).trim()};});
     data.station=[...new Set(data.parcelItems.map(p=>p.pickupPoint))].join('、');data.pickupPoint=data.station;
     const sizeCounts={};data.parcelItems.forEach(x=>{sizeCounts[x.size]=(sizeCounts[x.size]||0)+1;if(sizeCounts[x.size]>9)throw Error('Up to 9 items of one size');});data.codes=data.parcelItems.map(x=>x.code);data.big=data.parcelItems.filter(x=>['large','oversized'].includes(x.size)).length;data.small=data.parcelItems.length-data.big;
     if(![0,188,266,555,666,888].includes(Math.round(Number(data.tip||0)*100)))throw Error('Choose a valid tip');
@@ -34,7 +35,8 @@ function createRequest(s, data) {
     if(boxes(data)<1||boxes(data)>(data.category==='takeout'?5:3)||(data.big&&boxes(data)>1))throw Error('Choose a valid quantity');
     if(data.category==='takeout')data.codes=Array(boxes(data)).fill('').map((_,i)=>(data.codes||[])[i]||'');
     if(!data.codes||data.codes.length!==boxes(data)||(data.category==='parcel'&&data.codes.some(x=>!String(x).trim())))throw Error('Add one pickup code per parcel');
-    if(!wholeCents(data.pricePerBox)||Number(data.pricePerBox)<3||Number(data.pricePerBox)>MAX_PRICE_PER_BOX)throw Error('Choose an offer between the minimum and ¥'+MAX_PRICE_PER_BOX+' per item');
+    const minPerBox=require('./taicang-campus').minPrice(data.campusId);
+    if(!wholeCents(data.pricePerBox)||Number(data.pricePerBox)<minPerBox||Number(data.pricePerBox)>MAX_PRICE_PER_BOX)throw Error('Choose an offer between the minimum and ¥'+MAX_PRICE_PER_BOX+' per item');
     reward=Math.round(boxes(data)*Number(data.pricePerBox)*100)/100;
   }
   const areaId=data.area||(campus.areaOfBuilding(data.dorm)||{}).id||'';

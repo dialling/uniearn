@@ -55,6 +55,14 @@ function isTaicang(campusId) {
   return normalizeCampusId(campusId || currentCampus(), 'sip') === 'taicang';
 }
 
+function minPrice(campusId) {
+  return isTaicang(campusId) ? 2 : 3;
+}
+
+function minPriceCents(campusId) {
+  return minPrice(campusId) * 100;
+}
+
 function campusLabel(campusId, lang = 'zh') {
   const tc = normalizeCampusId(campusId, 'sip') === 'taicang';
   if (lang === 'en') return tc ? 'Taicang campus' : 'SIP campus';
@@ -85,6 +93,8 @@ module.exports = {
   normalizeCampusId,
   currentCampus,
   isTaicang,
+  minPrice,
+  minPriceCents,
   campusLabel,
   campusShortLabel,
   buildings,

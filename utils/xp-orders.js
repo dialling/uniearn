@@ -146,7 +146,8 @@ function bodyOf(data) {
   }
   if (data.category === 'takeout') {
     const unit = Math.round(Number(data.price) * 100);
-    if (Number.isSafeInteger(unit) && unit >= (data.night ? 400 : 300)) {
+    const minCents = data.night ? 400 : tc.minPriceCents(orderCampus);
+    if (Number.isSafeInteger(unit) && unit >= minCents) {
       body.unit_reward_cents = unit;
       body.bag_count = data.night ? 1 : Math.min(5, Math.max(1, Math.floor(Number(data.bags) || 1)));
     }
@@ -161,7 +162,7 @@ function bodyOf(data) {
   }
   if (data.category === 'task') {
     const cents = Math.round(Number(data.price) * 100);
-    if (Number.isSafeInteger(cents) && cents >= 300) {
+    if (Number.isSafeInteger(cents) && cents >= tc.minPriceCents(orderCampus)) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
