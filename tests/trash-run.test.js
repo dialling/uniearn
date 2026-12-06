@@ -73,6 +73,8 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  /* 2026-12-06: cards already say Trash run as the type, so the shown title drops it */
  assert.equal(tr.short('Trash run · Building 1 · Room 942'),'Building 1 · Room 942');assert.equal(tr.short('扔垃圾 · 1号楼 942室'),'1号楼 942室');assert.equal(tr.short('Buy milk'),'Buy milk');
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(trash?require('../../utils/trash-run').short(rs[0].title):rs[0].title):"));
+ const tc=require('../utils/runner-trip-card').card({id:'t1',category:'task',station:'',dorm:'1号楼'},[{id:'xp-5',category:'task',service:'trash',title:'Trash run · Building 1 · Room 942',status:'taken',dorm:'1号楼',room:'942',reward:2}],'en');
+ assert.equal(tc.items[0].title,'Building 1 · Room 942','runner trip card drops the repeated Trash run');
  /* 2026-12-06: the student confirm is one full-width button outside an empty card */
  assert.ok(view.includes('class="tk-confirm-wrap"><button class="tk-confirm" hover-class="tk-confirm-press" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button>'));
  /* 2026-12-06: Cancel job sheet sends the chosen reason with the same runnerCancel call */
