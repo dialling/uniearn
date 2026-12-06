@@ -113,10 +113,15 @@
 .tr-empty{padding:26rpx 28rpx;border-radius:24rpx;border:2rpx dashed #9cc7ae;background:#f2f8f4}
 .tr-empty-title{font-size:29rpx;font-weight:800;color:#145236}
 .tr-empty-sub{margin-top:6rpx;font-size:23rpx;color:#6b6860}
-.tr-optional{margin-left:auto;font-size:22rpx;font-weight:600;color:#8a877e}
 .tr-photo-add{margin-top:0}
 .tr-note{min-height:150rpx;margin-top:20rpx}
 .page-dark .tr-addr,.page-dark .tr-empty{background:#30362f}
 .page-dark .tr-addr.pickable.on{background:#24382d;border-color:#5fb487}
 .page-dark .tr-addr-place{color:#f0f2ee}
 .page-dark .tr-change,.page-dark .tr-empty-title{color:#9fd9b8}
+
+/* 2026-12-06 Trash run: photo or note is required; the heading says so until one is added */
+.tr-need{margin-left:auto;padding:4rpx 16rpx;border-radius:999rpx;background:#fff3df;font-size:22rpx;font-weight:700;color:#9a5b00}
+.tr-need.ok{background:#e6f3ea;color:#1d6b47}
+.page-dark .tr-need{background:#3d3220;color:#f3c77a}
+.page-dark .tr-need.ok{background:#24382d;color:#9fd9b8}

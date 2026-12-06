@@ -36,8 +36,11 @@ assert.equal(page.data.trashAddrs.length,2,'the Other place is left out');assert
 assert.equal(page.data.title,'Trash run · Building 2 · Room 305');assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post trash run · ¥/);
 page.trashUse(null);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Add your dorm address');
 page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trashRouteId,'r2');
-page.setData({note:'2 bags by the door',phone:'13800000001'});
-(async()=>{await page.post();
+(async()=>{
+ /* 2026-12-06: no photo and no note (or only spaces) → nothing is posted */
+ page.setData({note:'   ',photos:[],phone:'13800000001'});await page.post();assert.equal(sent,null,'a Trash run needs a photo or a note');
+ assert.ok(wxml.includes('||(trash&&!photos.length&&!note)}}"'),'the post button stays off until a photo or note is added');
+ page.setData({note:'2 bags by the door'});await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;
  assert.equal(d.title,'Trash run · Building 3 · Room 512');assert.equal(d.dorm,'3号楼');assert.equal(d.room,'512');assert.equal(d.note,'2 bags by the door');assert.equal(d.dormGender,'female');assert.equal(d.taskMode,'offline');
  // 2026-12-06 icon: a Trash run (guessed from its title until the server stores the kind) shows the trash icon everywhere
