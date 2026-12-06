@@ -14,6 +14,8 @@
  </view>
  <view wx:if="{{tripId && !tripReady}}" class="tp-error">{{tripError}}</view>
 
+ <view wx:if="{{service}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
+
  <!-- 1 What -->
  <view class="flow-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/task.svg"/><text>{{ui.need}}</text></view>

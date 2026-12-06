@@ -1,0 +1,21 @@
+// 2026-12-06: service grid on the Jobs page (Taicang campus, switch: feature-flags tcServiceGrid).
+// Each tile opens its post page. The new services post through Post any task, which starts the text with
+// the service name and shows a hint, so runners see what kind of help it is. No new order fields.
+const SERVICES = [
+  { id: 'takeout', icon: 'takeout', url: '/pages/takeaway/index', zh: '外卖', en: 'Takeaway' },
+  { id: 'parcel', icon: 'parcel', url: '/pages/create/index', zh: '快递', en: 'Parcels' },
+  { id: 'trash', icon: 'trash', zh: '扔垃圾', en: 'Trash run', startZh: '扔垃圾：', startEn: 'Trash run: ', hintZh: '写清垃圾在哪、有几袋、什么时候拿', hintEn: 'Say where the bags are, how many, and when to collect them' },
+  { id: 'gym', icon: 'gym', zh: '健身券', en: 'Gym coupon', startZh: '健身券：', startEn: 'Gym coupon: ', hintZh: '写清要买还是卖、几张、价格', hintEn: 'Say if you are buying or selling, how many, and your price' },
+  { id: 'laundry', icon: 'laundry', zh: '洗衣服', en: 'Laundry', startZh: '洗衣服：', startEn: 'Laundry: ', hintZh: '写清衣服在哪、洗完送回哪里', hintEn: 'Say where the clothes are and where to bring them back' },
+  { id: 'market', icon: 'market', zh: '超市代买', en: 'Supermarket', startZh: '超市代买：', startEn: 'Supermarket: ', hintZh: '写清要买什么、去哪家超市', hintEn: 'List what to buy and which supermarket' },
+  { id: 'carpool', icon: 'carpool', zh: '拼车', en: 'Car pool', startZh: '拼车：', startEn: 'Car pool: ', hintZh: '写清出发地、目的地、时间和人数', hintEn: 'Say from where, to where, when, and how many seats' },
+  { id: 'task', icon: 'task', url: '/pages/task-post/index', zh: '其他任务', en: 'Other task' }
+];
+const url = s => s.url || '/pages/task-post/index?service=' + s.id;
+const enabled = campusId => !!require('./feature-flags').tcServiceGrid && campusId === 'taicang';
+function tiles(zh) { return SERVICES.map(s => ({ id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, url: url(s) })); }
+function service(id, zh) {
+  const s = SERVICES.find(x => x.id === id && x.startZh);
+  return s ? { id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, start: zh ? s.startZh : s.startEn, hint: zh ? s.hintZh : s.hintEn } : null;
+}
+module.exports = { SERVICES, tiles, service, enabled };
