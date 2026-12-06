@@ -218,31 +218,18 @@
 .page-dark .lw-sub,.page-dark .lw-group,.page-dark .lw-line-min,.page-dark .lw-offer-label{color:#a3a89f}
 .page-dark .lw-line-sum{border-top-color:#4a5047}
 
-/* 2026-12-07 (user redesign): Laundry program tiles — an icon per program, price top right; wash 2 × 2, dry one row of 3 */
+/* 2026-12-07 (user redesign, no icons): Laundry program tiles, three to a row — price, name, time */
 .lw-group{margin:4rpx 4rpx 12rpx;font-size:24rpx;font-weight:700;color:#6b6860}
-.lw-group-dry{margin-top:26rpx}
-.lw-grid{display:flex;flex-wrap:wrap;gap:12rpx}
-.lw-grid .lw-tile{box-sizing:border-box;width:calc((100% - 12rpx) / 2)}
-.lw-grid-3 .lw-tile{width:calc((100% - 24rpx) / 3);padding:16rpx 14rpx 14rpx}
-.lw-tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:18rpx 18rpx 16rpx;border-radius:24rpx;background:#f6f5f1;border:3rpx solid transparent}
+.lw-group-dry{margin-top:24rpx}
+.lw-grid{display:flex;gap:12rpx}
+.lw-tile{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:20rpx 18rpx 18rpx;border-radius:24rpx;background:#f6f5f1;border:3rpx solid transparent}
 .lw-tile.on{background:#f1f7f3;border-color:#1d6b47}
-.lw-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12rpx}
-.lw-ic{position:relative;flex:none;width:64rpx;height:64rpx;border-radius:20rpx;display:flex;align-items:center;justify-content:center}
-.lw-ic-img{width:40rpx;height:40rpx}
-.lw-ic-quick{background:#1f8fe5}
-.lw-ic-standard{background:#2c62c9}
-.lw-ic-warm{background:#d9622b}
-.lw-ic-spin{background:#5f7896}
-.lw-ic-high{background:#d9381e}
-.lw-ic-medium{background:#ec7d12}
-.lw-ic-low{background:#e8a92e}
-.lw-tick{position:absolute;right:-10rpx;bottom:-10rpx;width:32rpx;height:32rpx;box-sizing:border-box;border-radius:50%;border:4rpx solid #f1f7f3;background:#1d6b47 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/20rpx no-repeat}
-.lw-fee{font-size:30rpx;font-weight:800;line-height:1.1;color:#1c2a54;font-variant-numeric:tabular-nums}
-.lw-name{font-size:27rpx;font-weight:800;line-height:1.25;color:#16181c}
+.lw-name{margin-top:12rpx;font-size:25rpx;font-weight:700;line-height:1.3;color:#3a3d38}
+.lw-fee{padding-right:36rpx;font-size:44rpx;font-weight:800;line-height:1;letter-spacing:-1rpx;color:#1c2a54;font-variant-numeric:tabular-nums}
+.lw-yuan{margin-right:2rpx;font-size:26rpx;font-weight:800}
 .lw-min{margin-top:4rpx;font-size:22rpx;color:#77746b;font-variant-numeric:tabular-nums}
-.lw-grid-3 .lw-ic{width:56rpx;height:56rpx;border-radius:18rpx}
-.lw-grid-3 .lw-ic-img{width:36rpx;height:36rpx}
-.lw-grid-3 .lw-fee{font-size:27rpx}
+.lw-tile.on .lw-name{color:#16181c}
+.lw-tick{position:absolute;top:16rpx;right:16rpx;width:32rpx;height:32rpx;border-radius:50%;background:#1d6b47 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/20rpx no-repeat}
 .lw-full{display:flex;align-items:center;gap:16rpx;margin-top:12rpx;padding:14rpx 14rpx 14rpx 22rpx;border-radius:22rpx;background:#fff5e6}
 .lw-full.on{background:#f1f7f3}
 .lw-full-text{flex:1;min-width:0;font-size:23rpx;line-height:1.4;font-weight:600;color:#7a4b00}
@@ -251,13 +238,10 @@
 .lw-full.on .lw-full-btn{background:#1d6b47}
 .page-dark .lw-tile{background:#30362f}
 .page-dark .lw-tile.on{background:#24382d;border-color:#5fb487}
-.page-dark .lw-tick{border-color:#24382d}
-.page-dark .lw-name{color:#f0f2ee}
+.page-dark .lw-name,.page-dark .lw-tile.on .lw-name{color:#f0f2ee}
 .page-dark .lw-fee{color:#c9d4ff}
 .page-dark .lw-min,.page-dark .lw-group{color:#a3a89f}
 .page-dark .lw-full{background:#3a3220}
 .page-dark .lw-full-text{color:#f3d28f}
 .page-dark .lw-full.on{background:#24382d}
 .page-dark .lw-full.on .lw-full-text{color:#bfe6cf}
-
-.lw-grid-3 .lw-name{font-size:24rpx;white-space:nowrap}

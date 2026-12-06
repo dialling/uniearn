@@ -14,9 +14,9 @@ const enabled = serviceId => !!require('./feature-flags').tcLaundryForm && servi
 const WASH = [
   ['quick', '快洗', 'Quick wash', 15, 5, '适用不太脏的衣物', 'Clothes that arenʼt very dirty'],
   ['standard', '标准洗', 'Standard wash', 25, 7, '适合常规衣物', 'Everyday clothes'],
-  ['warm', '标准洗+40度', 'Standard wash 40°C', 28, 10, '', ''],
-  ['spin', '单脱', 'Spin only', 3, 2, '只脱水', 'Spins the water out, no washing']
+  ['warm', '标准洗+40度', 'Standard wash 40°C', 28, 10, '', '']
 ];
+// Spin only (单脱) and Drum clean (桶自洁) were taken off the form (user, 2026-12-07)
 const DRY = [
   ['high', '高温烘干', 'High heat dry', 50, 8, '', ''],
   ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', ''],
@@ -26,11 +26,11 @@ const DRY = [
 const MIN_REWARD = 8;
 // the suggested pair for clothes that should come back completely dry
 const FULL = ['high', 'medium'];
-// Drum clean (桶自洁) was taken off the form (user, 2026-12-07)
 const ALL = [...WASH, ...DRY];
-// form tiles: an icon per program (assets/laundry/*.svg); dry tiles drop the word "dry" because they sit under the Dry heading
-const tile = (p, zh) => (DRY.includes(p) ? (zh ? p[1].replace('烘干', '') : p[2].replace(/ dry$/, '')) : (zh ? p[1] : p[2]));
-const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), icon: '/assets/laundry/' + p[0] + '.svg', min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
+// form tiles sit under a Wash or Dry heading, so the English tile names drop "wash" / "dry" ("Quick", "High heat"),
+// and Chinese drops 烘干 (高温); no icons (user, 2026-12-07: none fitted well)
+const tile = (p, zh) => (DRY.includes(p) ? (zh ? p[1].replace('烘干', '') : p[2].replace(/ dry$/, '')) : (zh ? p[1] : p[2].replace(' wash', '')));
+const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
 const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)) }; };
 // the chosen programs in the order the runner runs them: the wash, then the dry programs (High, Medium, Low)
 function steps(sel) { const v = norm(sel); return [WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }

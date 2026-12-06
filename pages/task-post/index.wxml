@@ -22,22 +22,24 @@
        prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'选洗衣程序':'Choose the programs'}}</text></view>
-   <!-- 2026-12-07 (user): compact tiles with an icon per program; wash is one choice (2 × 2), dry can be several (one row of 3,
-        the waves and colour show the heat); the "completely dry" suggestion is one line under the dry row -->
+   <!-- 2026-12-07 (user): two rows of three plain tiles, no icons (none fitted); price first so the prices line up, then name and time. Wash is one choice,
+        dry can be several; the "completely dry" suggestion is one line under the dry row -->
    <view class="lw-group">{{zh?'洗衣 · 选一个':'Wash · pick one'}}</view>
    <view class="lw-grid" role="radiogroup" aria-label="{{zh?'洗衣程序':'Wash program'}}">
     <view wx:for="{{laundryPrograms.wash}}" wx:key="id" class="lw-tile {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="wash" data-value="{{item.id}}" bindtap="laundryPick">
-     <view class="lw-top"><view class="lw-ic lw-ic-{{item.id}}"><image class="lw-ic-img" src="{{item.icon}}" mode="aspectFit"/><view wx:if="{{item.on}}" class="lw-tick"/></view><text class="lw-fee">¥{{item.feeText}}</text></view>
+     <text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>
      <text class="lw-name">{{item.tile}}</text>
      <text class="lw-min">{{item.min}} {{zh?'分钟':'min'}}</text>
+     <view wx:if="{{item.on}}" class="lw-tick"/>
     </view>
    </view>
    <view class="lw-group lw-group-dry">{{zh?'烘干 · 可以多选':'Dry · pick any'}}</view>
-   <view class="lw-grid lw-grid-3" role="group" aria-label="{{zh?'烘干程序，可以多选':'Dry programs, pick any'}}">
+   <view class="lw-grid" role="group" aria-label="{{zh?'烘干程序，可以多选':'Dry programs, pick any'}}">
     <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-tile {{item.on?'on':''}}" role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick">
-     <view class="lw-top"><view class="lw-ic lw-ic-{{item.id}}"><image class="lw-ic-img" src="{{item.icon}}" mode="aspectFit"/><view wx:if="{{item.on}}" class="lw-tick"/></view><text class="lw-fee">¥{{item.feeText}}</text></view>
+     <text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>
      <text class="lw-name">{{item.tile}}</text>
      <text class="lw-min">{{item.min}} {{zh?'分钟':'min'}}</text>
+     <view wx:if="{{item.on}}" class="lw-tick"/>
     </view>
    </view>
    <view class="lw-full {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" hover-class="gy-press" bindtap="laundryFullDry">

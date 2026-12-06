@@ -10,7 +10,7 @@ let def; global.Page = x => { def = x; }; global.getApp = () => ({ globalData: {
 const storage = {}; global.wx = { getStorageSync: k => storage[k], setStorageSync: (k, v) => { storage[k] = v; }, removeStorageSync: k => { delete storage[k]; }, redirectTo(o) { global.wx.last = o.url; }, showToast() {}, getSystemInfoSync: () => ({}) };
 
 // 2026-12-07 (user screenshots): the programs and prices from the campus laundry app; Low heat ¥5 / 30 min from the user
-assert.deepEqual(l.WASH.map(p => [p[2], p[3], p[4]]), [['Quick wash', 15, 5], ['Standard wash', 25, 7], ['Standard wash 40°C', 28, 10], ['Spin only', 3, 2]]);
+assert.deepEqual(l.WASH.map(p => [p[2], p[3], p[4]]), [['Quick wash', 15, 5], ['Standard wash', 25, 7], ['Standard wash 40°C', 28, 10]], 'Spin only is off the form (user, 2026-12-07)');
 assert.deepEqual(l.DRY.map(p => [p[1], p[3], p[4]]), [['高温烘干', 50, 8], ['中温烘干', 30, 4], ['低温烘干', 30, 5]]);
 // dry is multi-select (user: "to dry completely, 8 + 4"); the suggestion is High heat + Medium heat, ¥12
 assert.deepEqual(l.FULL, ['high', 'medium']); assert.equal(l.fullFee, 12);
@@ -26,11 +26,12 @@ assert.equal(l.title({ wash: 'warm' }, '3号楼', '512', true), '洗衣服 · �
 assert.equal(l.title({}, '3号楼', '512', false), '', 'nothing chosen → no title');
 assert.equal(l.title({ dry: 'high' }, '', '512', false), '', 'no door → no title');
 assert.deepEqual(l.lines({ wash: 'quick', dry: 'medium' }, false).map(x => x.label + ' ¥' + x.feeText), ['Quick wash ¥5', 'Medium heat dry ¥4']);
-const progs = l.programs({ wash: 'spin' }, false); assert.deepEqual(progs.wash.map(x => x.on), [false, false, false, true]); assert.equal(progs.wash[1].hint, 'Everyday clothes'); assert.equal(progs.clean, undefined);
-// tiles: an icon per program; dry tiles drop "dry" because they sit under the Dry heading
-assert.deepEqual(progs.wash.map(x => x.icon), ['/assets/laundry/quick.svg', '/assets/laundry/standard.svg', '/assets/laundry/warm.svg', '/assets/laundry/spin.svg']);
+assert.equal(l.fee({ wash: 'spin' }), 0, 'no Spin only');
+const progs = l.programs({ wash: 'warm' }, false); assert.deepEqual(progs.wash.map(x => x.on), [false, false, true]); assert.equal(progs.wash[1].hint, 'Everyday clothes'); assert.equal(progs.clean, undefined);
+// plain tiles, no icons (user, 2026-12-07); the tile names drop "wash" / "dry" because they sit under the Wash / Dry headings
+assert.equal(progs.wash[0].icon, undefined); assert.deepEqual(progs.wash.map(x => x.tile), ['Quick', 'Standard', 'Standard 40°C']); assert.deepEqual(l.programs({}, true).wash.map(x => x.tile), ['快洗', '标准洗', '标准洗+40度']);
 assert.deepEqual(progs.dry.map(x => x.tile), ['High heat', 'Medium heat', 'Low heat']); assert.deepEqual(l.programs({}, true).dry.map(x => x.tile), ['高温', '中温', '低温']);
-for (const id of ['quick', 'standard', 'warm', 'spin', 'high', 'medium', 'low']) assert.ok(fs.existsSync(path.join(root, 'assets/laundry', id + '.svg')), id + ' icon');
+assert.ok(!fs.existsSync(path.join(root, 'assets/laundry')), 'the program icons are gone');
 
 // read back in either language ("标准洗+40度" is not "标准洗"); older free-text "Laundry: …" posts stay plain tasks
 assert.deepEqual(['Laundry · Standard wash + High heat dry · Building 3 · Room 512', '洗衣服 · 中温烘干 · 3号楼 512室', 'Laundry: one bag', 'Laundry · · Building 3', 'Laundry · Wash · Building 3', 'Trash run · Building 3 · Room 512'].map(l.isLaundry), [true, true, false, false, false, false]);
@@ -73,7 +74,7 @@ assert.equal(tc.items[0].title, 'Quick wash · Building 1 · Room 942'); assert.
 // post form markup
 const form = read('pages/task-post/index.wxml');
 const block = form.slice(form.indexOf('<block wx:if="{{trash||laundry}}">'), form.indexOf('<block wx:elif="{{gym}}">'));
-for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<image class="lw-ic-img" src="{{item.icon}}" mode="aspectFit"/>', '<text class="lw-name">{{item.tile}}</text>', '<text class="lw-fee">¥{{item.feeText}}</text>', 'class="lw-grid lw-grid-3" role="group"', 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', "'Completely dry? High + Medium, ¥'+laundryFullFee", '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
+for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>', '<text class="lw-name">{{item.tile}}</text>', 'class="lw-grid" role="group"', 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', "'Completely dry? High + Medium, ¥'+laundryFullFee", '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
 assert.ok(form.includes(`<view wx:if="{{service && !trash && !gym && !laundry}}" class="tp-service">`));
 // the price card: a receipt of the machine fees, then what the student offers the runner
 for (const bit of ['<view wx:if="{{laundry}}" class="lw-receipt"', 'wx:for="{{laundryLines}}"', '¥{{laundryFee}}', "'For your runner'", "' for the machines, ¥'+priceLabel+' for your runner.'"]) assert.ok(form.includes(bit), 'price card has ' + bit);
@@ -107,7 +108,7 @@ assert.equal(page.data.title, 'Laundry · High heat dry · Building 2 · Room 30
 const offer = page.data.price; assert.equal(offer, 8, 'the runnerʼs part starts at ¥8 (user, 2026-12-07)'); assert.equal(page.data.minPrice, 8); assert.equal(page.data.total, (offer + 8).toFixed(2)); assert.equal(page.data.postLabel, 'Post laundry · ¥' + (offer + 8).toFixed(2));
 tap('wash', 'standard'); tap('wash', 'warm'); assert.equal(page.data.laundrySel.wash, 'warm', 'one wash program at a time');
 tap('clean', 'clean'); assert.equal(page.data.title, 'Laundry · Standard wash 40°C + High heat dry · Building 2 · Room 305', 'no Drum clean any more'); assert.deepEqual(page.data.laundryLines.map(x => x.feeText), ['10', '8']); assert.equal(page.data.laundryFee, 18);
-assert.deepEqual(page.data.laundryPrograms.wash.map(x => x.on), [false, false, true, false]);
+assert.deepEqual(page.data.laundryPrograms.wash.map(x => x.on), [false, false, true]);
 tap('dry', 'high'); assert.equal(page.data.title, 'Laundry · Standard wash 40°C · Building 2 · Room 305', 'tap again to take it off');
 tap('wash', 'warm'); assert.equal(page.data.postLabel, 'Choose a wash or dry program'); assert.equal(page.data.total, offer.toFixed(2));
 tap('wash', 'quick'); tap('soap', 'x'); tap('dry', 'warm'); assert.equal(page.data.title, 'Laundry · Quick wash · Building 2 · Room 305', 'only listed programs');
