@@ -48,9 +48,18 @@
   </view>
   <view wx:if="{{gymCentre}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><text>{{zh?'运动':'Sport'}}</text></view>
-   <view class="gy-sports" role="radiogroup" aria-label="{{zh?'运动':'Sport'}}">
-    <view wx:for="{{gymSports}}" wx:key="id" class="gy-chip {{gymSport===item.id?'on':''}}" role="radio" aria-checked="{{gymSport===item.id}}" hover-class="gy-press" data-field="sport" data-value="{{item.id}}" bindtap="gymPick">{{item.label}}</view>
-   </view>
+   <!-- 2026-12-06: round icons like the XJTLU sports app, 8 per page (4 × 2), swipe sideways for more; one scroll-view per centre so it starts at page 1 -->
+   <block wx:for="{{[gymCentre]}}" wx:for-item="centreKey" wx:key="*this">
+    <scroll-view scroll-x enhanced paging-enabled show-scrollbar="{{false}}" class="gy-pager" role="radiogroup" aria-label="{{zh?'运动':'Sport'}}" bindscroll="gymSportScroll">
+     <view wx:for="{{gymSportPages}}" wx:for-item="sportPage" wx:for-index="pageIndex" wx:key="pageIndex" class="gy-page">
+      <view wx:for="{{sportPage}}" wx:key="id" class="gy-sport {{gymSport===item.id?'on':''}}" role="radio" aria-checked="{{gymSport===item.id}}" aria-label="{{item.label}}" hover-class="gy-press" data-field="sport" data-value="{{item.id}}" bindtap="gymPick">
+       <view class="gy-ball"><image class="gy-ball-icon" src="{{item.icon}}" mode="aspectFit"/><view wx:if="{{gymSport===item.id}}" class="gy-tick"/></view>
+       <text class="gy-sport-name">{{item.label}}</text>
+      </view>
+     </view>
+    </scroll-view>
+   </block>
+   <view wx:if="{{gymSportPages.length>1}}" class="gy-dots" aria-hidden="true"><view wx:for="{{gymSportPages}}" wx:key="index" class="gy-dot {{gymSportPage===index?'on':''}}"/></view>
   </view>
   <view wx:if="{{gymSport}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候？':'When?'}}</text></view>

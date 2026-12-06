@@ -134,9 +134,7 @@
 .gy-centre-name{font-size:32rpx;font-weight:800;line-height:1.3;color:#16181c}
 .gy-centre-addr{margin-top:4rpx;font-size:24rpx;color:#7a776e}
 .gy-press{opacity:.8}
-.gy-sports{display:flex;flex-wrap:wrap;gap:14rpx}
-.gy-chip{box-sizing:border-box;width:calc((100% - 28rpx) / 3);padding:20rpx 6rpx;border-radius:20rpx;background:#f6f5f1;text-align:center;font-size:26rpx;font-weight:700;line-height:1.3;color:#3d4139}
-.gy-chip.on,.gy-day.on,.gy-time.on{background:#1d6b47;color:#fff}
+.gy-day.on,.gy-time.on{background:#1d6b47;color:#fff}
 .gy-days{width:100%;white-space:nowrap;margin:0 0 20rpx}
 .gy-day{display:inline-flex;flex-direction:column;align-items:center;gap:2rpx;box-sizing:border-box;min-width:118rpx;margin-right:12rpx;padding:16rpx 20rpx;border-radius:22rpx;background:#f6f5f1;color:#16181c}
 .gy-day:last-child{margin-right:0}
@@ -159,9 +157,28 @@
 .gy-slip-stub::before{top:-16rpx}
 .gy-slip-stub::after{bottom:-16rpx}
 .gy-qr{width:88rpx;height:88rpx;border-radius:14rpx;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21' fill='%235b3fd6'><path d='M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zm2 2v3h3V2zM0 14h7v7H0zm2 2v3h3v-3zM9 0h2v2H9zm0 4h2v3H9zm-0 5h3v2H9zm5 0h2v2h-2zm4 0h3v3h-3zM9 13h2v2H9zm4 0h3v2h-3zm5 2h3v2h-3zm-9 2h2v4H9zm4 1h2v3h-2zm4 2h4v1h-4z'/></svg>") center/68rpx no-repeat}
-.page-dark .gy-centre,.page-dark .gy-chip,.page-dark .gy-day,.page-dark .gy-time{background:#30362f;color:#f0f2ee}
+.page-dark .gy-centre,.page-dark .gy-day,.page-dark .gy-time{background:#30362f;color:#f0f2ee}
 .page-dark .gy-centre-name{color:#f0f2ee}
 .page-dark .gy-centre.on{background:#24382d;border-color:#5fb487}
-.page-dark .gy-chip.on,.page-dark .gy-day.on,.page-dark .gy-time.on{background:#2f8a5d;color:#fff}
+.page-dark .gy-day.on,.page-dark .gy-time.on{background:#2f8a5d;color:#fff}
 .page-dark .gy-time.off{background:transparent;color:#5d625a}
 .page-dark .gy-slip-stub::before,.page-dark .gy-slip-stub::after{background:#1b1d1a}
+/* 2026-12-06 sport icons: round violet tiles with white line icons (like the XJTLU sports app), 4 × 2 per page, swipe for more */
+.gy-pager{width:100%;white-space:nowrap;scroll-snap-type:x mandatory}
+.gy-page{display:inline-flex;flex-wrap:wrap;align-items:flex-start;row-gap:16rpx;width:100%;vertical-align:top;white-space:normal;scroll-snap-align:start}
+.gy-sport{box-sizing:border-box;width:25%;display:flex;flex-direction:column;align-items:center;gap:12rpx;padding:16rpx 4rpx 0}
+.gy-ball{position:relative;display:flex;align-items:center;justify-content:center;width:104rpx;height:104rpx;border-radius:50%;background:#5b3fd6;box-shadow:0 10rpx 20rpx #5b3fd633}
+.gy-ball-icon{width:70rpx;height:70rpx}
+.gy-sport.on .gy-ball{box-shadow:0 0 0 6rpx #fff,0 0 0 11rpx #5b3fd6}
+.gy-tick{position:absolute;top:-6rpx;right:-8rpx;width:36rpx;height:36rpx;border-radius:50%;border:4rpx solid #fff;box-sizing:border-box;background:#1d6b47 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/22rpx no-repeat}
+.gy-sport-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:60rpx;font-size:24rpx;font-weight:600;line-height:30rpx;text-align:center;color:#3d4139}
+.gy-sport.on .gy-sport-name{font-weight:800;color:#4a30c0}
+.gy-dots{display:flex;justify-content:center;gap:10rpx;margin-top:18rpx}
+.gy-dot{width:12rpx;height:12rpx;border-radius:6rpx;background:#dcd9d0;transition:var(--ue-transition,width .2s ease,background-color .2s ease)}
+.gy-dot.on{width:36rpx;background:#5b3fd6}
+
+.page-dark .gy-sport-name{color:#d7d9d3}
+.page-dark .gy-sport.on .gy-sport-name{color:#c6b8ff}
+.page-dark .gy-sport.on .gy-ball{box-shadow:0 0 0 6rpx #252a28,0 0 0 11rpx #8f7af0}
+.page-dark .gy-tick{border-color:#252a28}
+.page-dark .gy-dot{background:#3a3f39}

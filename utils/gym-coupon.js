@@ -23,7 +23,10 @@ const CENTRES = [
 const enabled = serviceId => !!require('./feature-flags').tcGymForm && serviceId === 'gym';
 const L = zh => (zh ? 0 : 1);
 function centres(zh) { return CENTRES.map(c => ({ id: c.id, label: zh ? c.zh : c.en, addr: zh ? c.addrZh : c.addrEn })); }
-function sports(centreId, zh) { const c = CENTRES.find(x => x.id === centreId); return c ? c.sports.map(id => ({ id, label: S[id][L(zh)] })) : []; }
+// each sport has a white line icon (assets/sports/<id>.svg) shown on a round violet tile, like the XJTLU sports app
+function sports(centreId, zh) { const c = CENTRES.find(x => x.id === centreId); return c ? c.sports.map(id => ({ id, label: S[id][L(zh)], icon: '/assets/sports/' + id + '.svg' })) : []; }
+// 8 sports per swipe page (4 across, 2 rows)
+function pages(list, size = 8) { const out = []; for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size)); return out; }
 const WEEK = { zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayStart = key => Date.parse(key + 'T00:00:00+08:00');
@@ -58,4 +61,4 @@ function slip(o, zh) {
   return { sport: s ? s[L(zh)] : '', centre: c ? (zh ? c.zh : c.en) : '', day: o.day ? dayLabel(o.day, zh) : '', time: o.day && o.hour >= OPEN ? range(o.hour, o.hours || 1) : '' };
 }
 const startAt = o => (o.day && o.hour >= OPEN ? dayStart(o.day) + o.hour * 3600000 : 0);
-module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, days, slots, title, slip, startAt, dayLabel };
+module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, title, slip, startAt, dayLabel };
