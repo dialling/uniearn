@@ -116,4 +116,10 @@ function autoAt(r) {
 }
 // "Mon 7 Dec 17:00" / "12月7日 周一 17:00"
 const at = (ms, zh) => { if (!ms) return ''; const p = time.parts(ms); return dayLabel(time.dayKey(ms), zh) + ' ' + pad(p.hour) + ':' + pad(p.minute); };
-module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse, past, until, endAt, autoAt, at };
+// the review card's time tile: { clock: '19:00', day: 'Today' | 'Tomorrow' | 'Wed 9 Dec' }
+function tile(ms, zh, now = Date.now()) {
+  if (!ms) return { clock: '', day: '' };
+  const p = time.parts(ms), key = time.dayKey(ms), diff = Math.round((dayStart(key) - dayStart(time.dayKey(now))) / time.DAY);
+  return { clock: pad(p.hour) + ':' + pad(p.minute), day: diff === 0 ? (zh ? '今天' : 'Today') : diff === 1 ? (zh ? '明天' : 'Tomorrow') : dayLabel(key, zh) };
+}
+module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse, past, until, endAt, autoAt, at, tile };

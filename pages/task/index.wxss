@@ -303,17 +303,33 @@ button.tk-confirm::after{border:none}
 /* the booking slip sits on the grey details block here, so its ticket notches use that grey (utils/gym-slip.wxss) */
 .task-page .task-info-block .gj-slip{--gj-cut:#f6f5f1}
 .page-dark .task-info-block .gj-slip{--gj-cut:#30312c}
-/* 2026-12-07 Gym coupon, like takeaway: auto-confirm time and "Something's wrong" under the confirm button */
-.task-page .gq-after{display:flex;flex-direction:column;gap:18rpx;margin:0 0 24rpx}
-.task-page .gq-auto-row,.task-page .gq-report-row{display:flex;align-items:center;gap:16rpx}
-.task-page .gq-auto{flex:1;min-width:0;padding-left:8rpx;font-size:24rpx;line-height:1.4;color:#6b6f66}
-.task-page .gq-report{flex:1;margin:0;height:92rpx;line-height:88rpx;border-radius:26rpx;background:#fff;color:#c2410c;border:2rpx solid #f2c4a8;font-size:30rpx;font-weight:700}
-.task-page .gq-report::after{border:0}
-.task-page .gq-report[disabled]{opacity:.45}
-.task-page .gq-report-press{background:#fff4ec}
-.task-page .gq-info{flex:none;display:flex;align-items:center;justify-content:center;width:64rpx;height:64rpx;border-radius:50%;background:#f0efea}
-.task-page .gq-info-press{background:#e4e2db}
-.task-page .gq-info image{width:34rpx;height:34rpx}
-.page-dark .gq-auto{color:#a9aba2}
-.page-dark .gq-report{background:#242522;color:#f4a06e;border-color:#5a3a26}
-.page-dark .gq-info{background:#2b2d29}
+/* 2026-12-07 (redesign) Gym coupon review card: a violet time tile (same violet as the booking slip) + one sentence,
+   and a full-width "Something's wrong" row in takeaway's report orange. Amber while a report is open. */
+.task-page .gr-card{margin:0 0 24rpx;border-radius:26rpx;background:#fff;box-shadow:inset 0 0 0 2rpx #ecebe5;overflow:hidden}
+.task-page .gr-top{display:flex;align-items:center;gap:22rpx;padding:24rpx 26rpx}
+.task-page .gr-time{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:140rpx;min-height:112rpx;border-radius:20rpx;background:#f4f1ff}
+.task-page .gr-clock{font-size:40rpx;font-weight:800;line-height:1.1;letter-spacing:-.5rpx;color:#5b3fd6;font-variant-numeric:tabular-nums}
+.task-page .gr-day{margin-top:4rpx;font-size:21rpx;font-weight:600;color:#7d74a8}
+.task-page .gr-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:6rpx}
+.task-page .gr-title{font-size:28rpx;font-weight:700;line-height:1.3;color:#16181c}
+.task-page .gr-sub{font-size:23rpx;line-height:1.45;color:#6b6f66}
+.task-page .gr-row{display:flex;align-items:center;gap:16rpx;min-height:92rpx;padding:0 26rpx;border-top:2rpx solid #f0efea;color:#c2410c}
+.task-page .gr-row-press{background:#fff6ef}
+.task-page .gr-flag{flex:none;width:34rpx;height:34rpx}
+.task-page .gr-row-text{flex:1;font-size:27rpx;font-weight:700}
+.task-page .gr-chev{flex:none;width:14rpx;height:14rpx;margin-right:8rpx;border-top:4rpx solid currentColor;border-right:4rpx solid currentColor;transform:rotate(45deg);opacity:.75}
+.task-page .gr-off{color:#a8aaa2}
+.task-page .gr-off .gr-flag{opacity:.4}
+.task-page .gr-paused .gr-time{background:#fff4e3}
+.task-page .gr-paused .gr-clock{font-size:30rpx;color:#b45309}
+.task-page .gr-paused .gr-day{color:#b9894a}
+.page-dark .gr-card{background:#242522;box-shadow:inset 0 0 0 2rpx #34362f}
+.page-dark .gr-time{background:#2c2840}
+.page-dark .gr-clock{color:#b9a8ff}
+.page-dark .gr-day{color:#a59cc9}
+.page-dark .gr-title{color:#f0efe9}
+.page-dark .gr-sub{color:#a9aba2}
+.page-dark .gr-row{border-top-color:#34362f;color:#f4a06e}
+.page-dark .gr-row-press{background:#2e2620}
+.page-dark .gr-paused .gr-time{background:#3a2e1c}
+.page-dark .gr-paused .gr-clock{color:#f0b35e}
