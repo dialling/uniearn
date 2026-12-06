@@ -167,12 +167,13 @@ function setupEnv() {
   assert.equal(tripStart.data.stationPickCount, 0, 'Switching category resets stationPickCount');
   store.update((s) => { s.language = 'zh'; });
 
-  // 5. Parcel create page in Taicang uses Taicang parcel station slot (manual input when empty), never SIP stations
+  // 5. Parcel create page in Taicang uses Taicang parcel stations, never SIP stations
   const createPage = loadPage('pages/create/index');
   createPage.onLoad({ mode: 'request', category: 'parcel' });
   createPage.sizeCount({ currentTarget: { dataset: { size: 'small', delta: 1 } } });
-  assert.equal(createPage.data.stationList.length, 0, 'SIP parcel stations must not show in Taicang');
-  assert.equal(createPage.data.parcelStations[0].other, true);
+  assert.deepEqual(createPage.data.stationList, ['菜鸟驿站(太仓青草巷广场二十一号店)'], 'Taicang parcel stations include Qingcaoxiang Plaza No. 21 Cainiao and never SIP stations');
+  assert.equal(createPage.data.stationList.includes('翰林妈妈驿站'), false, 'SIP parcel stations must not show in Taicang');
+  assert.equal(require('../utils/route-label').place('菜鸟驿站(太仓青草巷广场二十一号店)', 'en'), 'Cainiao Station (Taicang Qingcaoxiang Plaza No. 21)');
 
   // 5b. Night market section is hidden in Taicang (order-filters, takeaway, create, requests) and kept in SIP
   // 5c. Minimum price is ¥2 in Taicang (takeaway, parcel small, task) and stays ¥3 in SIP

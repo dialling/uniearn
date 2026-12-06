@@ -13,14 +13,14 @@ function pickup(order = {}, language = 'zh') {
     if (order.night) return order.shop || (zh ? '夜市摊位' : 'Night market stall');
     return lockers.label(order.pickupPoint, language) || place(order.station, language);
   }
-  return post.label(order.station, language) || order.station || (zh ? '取件点' : 'Pickup point');
+  return require('./taicang-campus').parcelStationLabel(order.station, language) || post.label(order.station, language) || order.station || (zh ? '取件点' : 'Pickup point');
 }
 
 // A station field that may hold either a real station name or the takeaway placeholder.
 function place(station, language = 'zh') {
   const zh = language !== 'en';
   if (!station || station === 'Takeaway pickup') return zh ? '外卖取餐点' : 'Takeaway pickup point';
-  return post.label(station, language) || station;
+  return require('./taicang-campus').parcelStationLabel(station, language) || post.label(station, language) || station;
 }
 
 // One label for a group of orders sharing a destination; joined when their pickups differ.
