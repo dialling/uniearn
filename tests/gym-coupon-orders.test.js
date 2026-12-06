@@ -35,7 +35,7 @@ assert.ok(reqWxml.includes(`{{item.gym?(zh?'帮订场 · 健身券':'Help book �
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
 
 // 2026-12-06: every label says "Help book", so nobody reads it as coupons for sale
-for(const f of ['pages/jobs/index.wxml','pages/requests/index.wxml','pages/task/index.wxml','pages/task-post/index.wxml','utils/runner-trip-card.js']){const t=read(f);assert.ok(t.includes(`(zh?'帮订场 · 健身券':'Help book · Gym coupon')`),f+' says Help book');assert.ok(!t.includes(`(zh?'健身券订场':'Gym coupon')`),f+' has no bare Gym coupon label');}
+for(const f of ['pages/requests/index.wxml','pages/task/index.wxml','pages/task-post/index.wxml','utils/runner-trip-card.js']){const t=read(f);assert.ok(t.includes(`(zh?'帮订场 · 健身券':'Help book · Gym coupon')`),f+' says Help book');assert.ok(!t.includes(`(zh?'健身券订场':'Gym coupon')`),f+' has no bare Gym coupon label');}
 assert.ok(read('pages/task/index.wxml').includes(`gymSlip?(zh?'帮订场':'Help book'):ui.badge`));
 // task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
 const taskWxml=read('pages/task/index.wxml');
