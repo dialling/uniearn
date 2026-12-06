@@ -85,6 +85,9 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  /* 2026-12-06: offline task cards (Trash run included) show who posted them like takeaway; online help keeps its label */
  const hall=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
  /* 2026-12-06: Trash run cards show the dorm type tag under the title, like takeaway */
+ /* the task title + tag are one wx:if block so the route lines stay in its wx:else (a tag between them showed takeaway route lines on task cards) */
+ {const at=hall.indexOf(`<block wx:if="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`),end=hall.indexOf('</view></block><block wx:else><view class="nj-a">',at);
+  assert.ok(at>0&&end>at&&!hall.slice(at,end).includes('wx:else'),'task title and tag stay inside one block, before the route lines');}
  assert.ok(hall.includes('<view wx:if="{{item.trash && item.location.genders.length}}" class="nj-task-genders"><text wx:for="{{item.location.genders}}" wx:for-item="genderBadge" wx:key="key" class="badge hall-gender dorm-{{genderBadge.key}}">{{genderBadge.label}}</text></view>'));
  assert.deepEqual(require('../utils/hall-location').group([{category:'task',dormGender:'male',dorm:'1号楼',room:'942'}],'en').genders,[{key:'male',label:'Menʼs dorm'}]);
  assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.taskOffline}}" class="job-poster"')&&hall.includes("wx:if=\"{{item.category==='task' && !item.taskOffline}}\" class=\"nj-when is-task\""));
