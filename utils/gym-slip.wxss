@@ -1,0 +1,16 @@
+/* 2026-12-06 Gym coupon booking slip (utils/gym-slip.wxml): a small violet slip, same violet as the post form's slip, so the booking reads at a glance */
+.gj-slip{border-radius:24rpx;background:#f4f1ff;overflow:hidden}
+.gj-head{display:flex;align-items:center;gap:18rpx;padding:20rpx 24rpx 18rpx}
+.gj-ball{flex:none;display:flex;align-items:center;justify-content:center;width:72rpx;height:72rpx;border-radius:50%;background:#5b3fd6}
+.gj-ball-icon{width:46rpx;height:46rpx}
+.gj-what{flex:1;min-width:0;display:flex;flex-direction:column}
+.gj-sport{font-size:34rpx;font-weight:800;line-height:1.2;color:#16181c}
+.gj-centre{margin-top:2rpx;font-size:23rpx;color:#6b6780}
+.gj-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4rpx 16rpx;padding:16rpx 24rpx 20rpx;border-top:3rpx dashed #d9d1fb}
+.gj-day{font-size:26rpx;font-weight:700;color:#5b3fd6}
+.gj-time{font-size:40rpx;font-weight:800;line-height:1.15;letter-spacing:-.5rpx;color:#16181c;font-variant-numeric:tabular-nums}
+.page-dark .gj-slip{background:#2c2840}
+.page-dark .gj-sport,.page-dark .gj-time{color:#f0eefa}
+.page-dark .gj-centre{color:#b5afcc}
+.page-dark .gj-day{color:#b9a8ff}
+.page-dark .gj-when{border-top-color:#4a4270}

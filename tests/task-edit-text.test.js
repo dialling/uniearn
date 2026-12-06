@@ -13,8 +13,8 @@ state.requests.find(r => r.id === id).status = 'taken';
 assert.throws(() => run(owner, { action: 'editTask', id, title: 'Change after acceptance' }), /can no longer be edited/, 'locked after a runner accepts');
 
 const xml = read('pages/task/index.wxml'), js = read('pages/task/index.js');
-assert.match(xml, /<view class="tk-brief"><view class="tk-brief-head">.*?<view wx:if="\{\{request\.isMine && request\.status==='waiting'\}\}" class="tk-brief-edit"[^>]*bindtap="openEditTask">/, 'Edit only for the owner while waiting');
-assert.match(xml, /<text class="tk-brief-text" user-select="\{\{true\}\}">\{\{request\.title\}\}<\/text>/);
+assert.match(xml, /<view class="tk-brief"><view class="tk-brief-head">.*?<view wx:if="\{\{request\.isMine && request\.status==='waiting'( && !gymSlip)?\}\}" class="tk-brief-edit"[^>]*bindtap="openEditTask">/, 'Edit only for the owner while waiting');/* 2026-12-06: not for a Gym coupon booking (free text would break it) */
+assert.match(xml, /<text( wx:else)? class="tk-brief-text" user-select="\{\{true\}\}">\{\{request\.title\}\}<\/text>/);/* 2026-12-06: wx:else after the Gym coupon slip */
 assert.match(xml, /wx:if="\{\{editTaskOpen && request\.isMine && request\.status==='waiting'\}\}"/, 'the sheet closes if a runner accepts');
 assert.ok(js.includes("await orders.act('editTask',{id:this.id,title})"));
 assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/icons/edit.svg')));

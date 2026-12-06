@@ -1,6 +1,7 @@
 @import "../../utils/flow.wxss";
 @import "../../utils/dorm-gender.wxss";
 @import "./runner-card.wxss";
+@import "../../utils/gym-slip.wxss";
 
 /* Posted orders use a quiet colour wash to make their current stage visible. */
 .order-tone-waiting{--order-card-bg:#fff3e8;--order-card-border:#f2d5ba;--order-accent:#a94b17;--order-track:#ecdfd0}
@@ -214,3 +215,6 @@
 .page-dark .rt-bullet{background:#f1f0ec}
 .page-dark .rt-from,.page-dark .rt-room{color:#a9a69e}
 .page-dark .rt-foot{border-color:#3a3b37}
+/* 2026-12-06 Gym coupon booking slip on My orders cards */
+.requests-page .no-gym{margin:18rpx 0 6rpx}
+.requests-page .nr-gym{margin:2rpx 0 12rpx}

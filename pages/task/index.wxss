@@ -4,6 +4,7 @@
 @import "../../utils/deadline-fields.wxss";
 @import "../../utils/contact-identity.wxss";
 @import "../../utils/flow.wxss";
+@import "../../utils/gym-slip.wxss";
 @import "../../utils/order-detail-cards.wxss";
 .task-title{white-space:pre-wrap;word-break:break-word}
 /* Task details keep the pickup page layout but use the blue accent of the task posting flow. */
@@ -277,3 +278,25 @@ button.tk-confirm{display:flex;align-items:center;justify-content:center;width:1
 button.tk-confirm::after{border:none}
 .tk-confirm-press{background:#1a43bd;transform:scale(.99)}
 .page-dark button.tk-confirm{box-shadow:none}
+/* 2026-12-06 Gym coupon booking slip on the task page */
+.task-page .tk-gym{margin-top:12rpx}
+/* 2026-12-06 Gym coupon finish: the job is done only with the booking QR code; one big violet upload tile shows the QR so the runner can check it reads */
+.task-page .gq-title{font-size:32rpx;font-weight:800;color:#16181c}
+.task-page .gq-hint{margin:8rpx 0 22rpx;font-size:25rpx;line-height:1.5;color:#6f6c64}
+.task-page .gq-shot{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10rpx;width:100%;height:380rpx;border-radius:26rpx;border:3rpx dashed #b9a8f5;background:#f6f3ff}
+.task-page .gq-shot.has{padding:18rpx;border:3rpx solid #5b3fd6;background:#fff}
+.task-page .gq-press{opacity:.85}
+.task-page .gq-img{width:100%;height:100%}
+.task-page .gq-glyph{width:120rpx;height:120rpx;margin-bottom:6rpx;border-radius:22rpx;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21' fill='%235b3fd6'><path d='M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zm2 2v3h3V2zM0 14h7v7H0zm2 2v3h3v-3zM9 0h2v2H9zm0 4h2v3H9zm-0 5h3v2H9zm5 0h2v2h-2zm4 0h3v3h-3zM9 13h2v2H9zm4 0h3v2h-3zm5 2h3v2h-3zm-9 2h2v4H9zm4 1h2v3h-2zm4 2h4v1h-4z'/></svg>") center/92rpx no-repeat;box-shadow:0 8rpx 20rpx #5b3fd61f}
+.task-page .gq-add{font-size:29rpx;font-weight:800;color:#5b3fd6}
+.task-page .gq-sub{font-size:22rpx;color:#8a83a8}
+.task-page .gq-change{position:absolute;top:16rpx;right:16rpx;padding:6rpx 18rpx;border-radius:999rpx;background:#5b3fd6;font-size:22rpx;font-weight:700;color:#fff}
+.task-page .gq-note{margin-top:20rpx}
+.task-page .gq-send{margin-top:20rpx}
+.page-dark .gq-title{color:#f0f2ee}
+.page-dark .gq-hint{color:#a9ada4}
+.page-dark .gq-shot{background:#2c2840;border-color:#5b4d99}
+.page-dark .gq-shot.has{background:#1b1d1a;border-color:#8f7bf0}
+.page-dark .gq-add{color:#c3b6ff}
+/* the whole QR code must stay visible so it scans: no cropping */
+.task-page .completion-photo.gq-proof{height:560rpx;background:#fff}

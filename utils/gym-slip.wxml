@@ -1,0 +1,5 @@
+<!-- 2026-12-06 Gym coupon booking slip (utils/gym-coupon.js parse): sport and centre, then the day and the hours to book.
+     Used on the Jobs hall card, My orders cards and the task page; styles in utils/gym-slip.wxss -->
+<template name="gym-slip">
+ <view class="gj-slip" aria-label="{{gym.sport}}, {{gym.centre}}, {{gym.day}} {{gym.time}}"><view class="gj-head"><view class="gj-ball"><image class="gj-ball-icon" mode="aspectFit" src="{{gym.icon}}"/></view><view class="gj-what"><text class="gj-sport">{{gym.sport}}</text><text class="gj-centre">{{gym.centre}}</text></view></view><view class="gj-when"><text class="gj-day">{{gym.day}}</text><text class="gj-time">{{gym.time}}</text></view></view>
+</template>

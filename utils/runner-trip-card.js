@@ -23,7 +23,9 @@ function card(trip,requests,language='zh',now=Date.now()){
   return {id:r.id,category,title:task?clean(r.service==='trash'?require('./trash-run').short(r.title):r.title):'',origin:food?(r.night?(zh?'夜市代买':'Night market'):routeLabel.pickup({...r,category},language)):name(r.station||trip.station),destination:name(destination)||name(trip.dorm),gender:loc.gender,genderKey:loc.genderKey,
    disputed:r.feedbackOpen,notice:require('./report-notice').text(r.reportNotice,false,zh),status,timing,deadline,deadlineLabel,pickup,pickupLabel:food?(r.night?(zh?'店名 / 摊位':'Shop / stall'):(zh?'外卖柜':'Locker')):(zh?'取件点':'Pickup'),
    note:clean(r.note),dropNote:runner.name(r.dropNote,language)||'',quantity:boxes(r),unit:task?(zh?'项':'tasks'):food?(zh?'袋':'bags'):(zh?'件':'parcels'),
-   soup:!!r.soup,fragile:!!r.fragile,raised:Number(r.raised||0)>0,reward:Number(r.reward||0).toFixed(2)};
+   soup:!!r.soup,fragile:!!r.fragile,raised:Number(r.raised||0)>0,reward:Number(r.reward||0).toFixed(2),
+   // 2026-12-06: a Gym coupon order shows its booking slip (utils/gym-slip.wxml) instead of the long title
+   gym:task&&r.service==='gym'?require('./gym-coupon').parse(r.title,zh,r.dueAt):null};
  });
  const hasDispute=items.some(r=>r.disputed),done=!hasDispute&&(trip.phase==='done'||trip.phase==='ended'||requests.length>0&&requests.every(r=>['confirmed','cancelled','refunded'].includes(r.status)));
  const genders=items.filter((r,i)=>r.genderKey&&items.findIndex(x=>x.genderKey===r.genderKey)===i).map(r=>({key:r.genderKey,label:r.gender}));
@@ -32,7 +34,8 @@ function card(trip,requests,language='zh',now=Date.now()){
  const taskFinished=trip.category==='task'&&requests.length>0&&requests.every(r=>['delivered','confirmed','cancelled','refunded'].includes(r.status));
  // 2026-12-06: a task trip whose orders are all Trash runs shows the trash icon and name (service guessed from the title, utils/trash-run.js)
  const trashTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='trash');
- return {...trip,taskId,taskFinished,done,hasDispute,items,genders,service:trashTrip?'trash':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
+ const gymTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='gym');
+ return {...trip,taskId,taskFinished,done,hasDispute,items,genders,service:trashTrip?'trash':gymTrip?'gym':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):gymTrip?(zh?'健身券订场':'Gym coupon'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
   route:trip.category==='task'?(items[0]?.title||(zh?'任务':'Task')):(trip.category==='takeout'?(routeLabel.group(requests,language)||stationText(trip,language,routeLabel.place)):stationText(trip,language,name))+' → '+(trip.destinationType==='place'?name(trip.dorm):require('./trip-dorms').label(trip,language)),
   total:requests.reduce((sum,r)=>sum+Number(r.reward||0),0).toFixed(2),quantity:items.reduce((sum,r)=>sum+r.quantity,0),
   waiting:!requests.length&&!trip.cancelled&&trip.phase==='collect'&&Number(trip.joinUntil||0)>now,

@@ -54,8 +54,8 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):`)&&jobsWxml.includes(`:item.type}}</text>`));
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes('now),trash,items:'),'the job card carries trash');
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/runner-card.wxml'),'utf8').includes(`item.service==='trash'?'trash'`));
- assert.ok(fs.readFileSync(path.join(root,'pages/requests/index.js'),'utf8').includes(`v.service==='trash'?'trash':'task'`));
- assert.ok(fs.readFileSync(path.join(root,'utils/runner-trip-card.js'),'utf8').includes(`service:trashTrip?'trash':''`),'runner trip cards carry trash');
+ assert.ok(fs.readFileSync(path.join(root,'pages/requests/index.js'),'utf8').includes(`v.service==='trash'?'trash':`));/* 2026-12-06: Gym coupon comes next, then plain tasks */
+ assert.ok(fs.readFileSync(path.join(root,'utils/runner-trip-card.js'),'utf8').includes(`service:trashTrip?'trash':`),'runner trip cards carry trash');/* 2026-12-06: then Gym coupon */
  // other tasks are unchanged: no dorm, room or note
  const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({});assert.equal(other.data.trash,false);
  // 2026-12-06 runner task page: door plaque from the order's own fields, trash-only finish area wired to the real handlers
@@ -68,7 +68,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.ok(plateAt>0&&doneAt>plateAt);
  const tv=view.slice(plateAt,view.indexOf('class="flow-card completion-card"'));/* finishing is its own card after the task card */assert.ok(view.includes('class="flow-card tt-done"')&&doneAt>view.indexOf('class="row task-reward"'));assert.ok(tv.includes('class="tt-fyi"')&&tv.includes("'Note for you'"),'the student note has its own box');
  for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','bindtap="openCancelJob"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
- assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
+ assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip}}" class="task-completion"`),'the general finish area stays for other tasks');/* 2026-12-06: Gym coupon has its own QR code finish */
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
  /* 2026-12-06: cards already say Trash run as the type, so the shown title drops it */
  assert.equal(tr.short('Trash run · Building 1 · Room 942'),'Building 1 · Room 942');assert.equal(tr.short('扔垃圾 · 1号楼 942室'),'1号楼 942室');assert.equal(tr.short('Buy milk'),'Buy milk');

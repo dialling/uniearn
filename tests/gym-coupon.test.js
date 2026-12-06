@@ -55,8 +55,8 @@ const hallWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8'),h
 assert.equal(hallWxml.split(`item.gym?'gym':item.category==='task'?'task'`).length-1,2,'job cards and Done rows use the coupon icon');
 assert.ok(fs.existsSync(path.join(root,'assets/icons3d/gym.svg')));
 assert.ok(hallWxml.includes(`item.gym?(zh?'健身券订场':'Gym coupon'):item.type`));
-for(const bit of ['<view wx:if="{{item.gym}}" class="gj-slip">','src="{{item.gym.icon}}"','{{item.gym.sport}}','{{item.gym.centre}}','{{item.gym.day}}','{{item.gym.time}}'])assert.ok(hallWxml.includes(bit),'job card has '+bit);
-assert.ok(hallWxml.indexOf('class="gj-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">`),'other tasks keep the title line');
+assert.ok(hallWxml.includes('<block wx:if="{{item.gym}}"><template is="gym-slip" data="{{gym:item.gym}}"/></block>'),'job card shows the shared booking slip (utils/gym-slip.wxml)');
+assert.ok(hallWxml.indexOf('is="gym-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">`),'other tasks keep the title line');
 assert.ok(hallJs.includes(`gym=task&&rs.length===1&&rs[0].service==='gym'?require('../../utils/gym-coupon').parse(rs[0].title,zh,rs[0].dueAt):null`)&&hallJs.includes('*/gym,day:'));
 
 // template: every Gym handler exists on the page and every tap carries its data

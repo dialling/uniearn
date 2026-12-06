@@ -1,0 +1,63 @@
+// 2026-12-06: Gym coupon orders outside the Jobs hall. My orders (poster and runner cards) and the task page use the coupon
+// icon and the shared booking slip (utils/gym-slip.wxml), and the runner finishes the job only with the booking QR code.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+global.wx={getStorageSync:()=>null,setStorageSync(){},showToast(){}};
+const g=require('../utils/gym-coupon'),booking={centre:'tc',sport:'badminton',day:'2026-12-07',times:[18,19]};
+const title=g.title(booking,false),dueAt=g.startAt(booking);
+
+// the shared slip template and its styles
+const slip=read('utils/gym-slip.wxml');
+assert.ok(slip.includes('<template name="gym-slip">'));
+for(const bit of ['src="{{gym.icon}}"','{{gym.sport}}','{{gym.centre}}','{{gym.day}}','{{gym.time}}'])assert.ok(slip.includes(bit),'slip has '+bit);
+assert.ok(read('utils/gym-slip.wxss').includes('.gj-slip{'));
+for(const [wxml,wxss] of [['pages/jobs/index.wxml','pages/jobs/index.wxss'],['pages/requests/index.wxml','pages/requests/index.wxss'],['pages/task/index.wxml','pages/task/index.wxss']]){
+ assert.ok(read(wxml).includes('<import src="../../utils/gym-slip.wxml"/>'),wxml+' imports the slip');
+ assert.ok(read(wxss).includes('@import "../../utils/gym-slip.wxss";'),wxss+' imports the slip styles');
+}
+assert.ok(read('pages/requests/runner-card.wxml').includes('<import src="../../utils/gym-slip.wxml"/>'));
+
+// My orders, runner card: coupon icon, "Gym coupon" and the slip instead of the long title
+const {card}=require('../utils/runner-trip-card');
+const runnerCard=card({id:'trip',category:'task',phase:'collect'},[{id:'g1',category:'task',service:'gym',status:'taken',title,dueAt,reward:3}],'en',Date.now());
+assert.equal(runnerCard.service,'gym');assert.equal(runnerCard.type,'Gym coupon');
+assert.deepEqual(runnerCard.items[0].gym,{sport:'Badminton',icon:'/assets/sports/badminton.svg',centre:'Taicang Sports Centre',code:'TC',day:'Mon 7 Dec',time:'18:00–20:00',hours:2});
+assert.equal(card({id:'t',category:'task',phase:'collect'},[{id:'x',category:'task',status:'taken',title:'Bring a drink please',reward:3}],'en',Date.now()).items[0].gym,null,'other tasks keep their title');
+const runnerWxml=read('pages/requests/runner-card.wxml');
+assert.ok(runnerWxml.includes(`item.service==='gym'?'gym':item.category==='task'?'task'`));
+assert.ok(runnerWxml.includes('<view wx:if="{{order.gym}}" class="nr-gym"><template is="gym-slip" data="{{gym:order.gym}}"/></view>'));
+assert.ok(runnerWxml.includes('<text wx:if="{{!order.gym}}" class="runner-destination nr-dest">'));
+
+// My orders, poster card
+const reqJs=read('pages/requests/index.js'),reqWxml=read('pages/requests/index.wxml');
+assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.gym?'gym':'task')`));
+assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券订场':'Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
+assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
+
+// task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
+const taskWxml=read('pages/task/index.wxml');
+assert.equal(taskWxml.split('<template is="gym-slip" data="{{gym:gymSlip}}"/>').length-1,2,'waiting ticket and task details');
+assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waiting' && !gymSlip}}" class="tk-brief-edit"`));
+assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && gymSlip}}" class="task-completion gq">`));
+assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip}}" class="task-completion">`),'the plain finish step is not shown for a booking');
+const qr=taskWxml.slice(taskWxml.indexOf('class="task-completion gq"'),taskWxml.indexOf('class="task-completion">'));
+for(const bit of ['bindtap="handleQr"','disabled="{{sending || !photo}}" bindtap="done"','data-field="note" bindinput="field"','bindtap="giveBack"','data-reason="mismatch" bindtap="giveBack"'])assert.ok(qr.includes(bit),'QR finish has '+bit);
+assert.ok(taskWxml.includes(`mode="{{gymSlip?'aspectFit':'aspectFill'}}"`),'the poster sees the whole QR code, not a crop');
+
+let def,acted=null,confirmed=0,toast='';global.Page=v=>def=v;
+const orders=require('../utils/orders'),ui=require('../utils/ui');
+orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async()=>{confirmed++;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
+let picked=null;ui.photo=async sources=>{picked=sources;return 'qr.png';};
+require('../pages/task/index');
+for(const h of ['handleQr','done'])assert.equal(typeof def[h],'function',h+' is a page handler');
+const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},refresh(){}};
+(async()=>{
+ page.setData({zh:false,request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt),photo:'',note:''});
+ await page.done();assert.equal(acted,null,'no QR code, no finish');assert.equal(confirmed,0);assert.match(toast,/QR code/);
+ await page.handleQr();assert.deepEqual(picked,['album','camera'],'the screenshot is in the album');assert.equal(page.data.photo,'qr.png');
+ page.setData({note:'Court 3'});await page.done();
+ assert.equal(confirmed,1);assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'cloud://qr/qr.png');assert.equal(acted.note,'Court 3');
+ // other tasks still finish without a photo
+ acted=null;page.setData({request:{id:'t1',category:'task',isRunner:true,status:'taken',title:'Bring a drink please',reward:3},gymSlip:null,photo:'',note:''});page.id='t1';await page.done();assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'');
+ console.log('Gym coupon orders: coupon icon and booking slip in My orders and on the task page, QR code required to finish passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});
