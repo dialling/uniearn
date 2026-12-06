@@ -97,7 +97,9 @@ function addressLine(data) {
   return String(data.deliveryAddress || [data.dorm, data.room].filter(Boolean).join(' ') || data.room || '').trim();
 }
 function titleOf(data) {
-  if (data.title) return String(data.title).slice(0, 40);
+  // 2026-12-06: task details go up to the server's own limit (BAD_TITLE: 5–4000 characters, same as editTask and the
+  // post form's maxlength); the old 40-character cut lost everything after "Laundry: bag at Building 2 Room 305, bri"
+  if (data.title) return String(data.title).slice(0, data.category === 'task' ? 4000 : 40);
   if (data.category === 'parcel') return '快递代取';
   if (data.night) return '夜市代买';
   return '外卖代取';

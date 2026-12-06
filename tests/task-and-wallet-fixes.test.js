@@ -169,6 +169,15 @@ function loadPage(rel) {
     walletApi.overview = origOverview;
   }
 
+  // 2026-12-06: a new task keeps its whole text up to the server's BAD_TITLE limit (4000), like editTask; other titles stay short
+  {
+    const xp = require('../utils/xp-orders');
+    const long = 'Laundry: bag at Building 2 Room 305, bring it back folded before 6pm please';
+    assert.equal(xp.bodyOf({ category: 'task', title: long }).title, long, 'task title is not cut at 40');
+    assert.equal(xp.bodyOf({ category: 'task', title: 'x'.repeat(4100) }).title.length, 4000);
+    assert.equal(xp.bodyOf({ category: 'takeout', title: 'y'.repeat(60) }).title.length, 40);
+  }
+
   console.log('Task refund/online/editTask and wallet net-out tests passed');
 })().catch((e) => {
   console.error(e);

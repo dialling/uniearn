@@ -49,6 +49,8 @@
 .requests-page .order-card .no-top{display:flex;align-items:center;gap:20rpx;margin:24rpx 0 0}
 .no-title{flex:1;min-width:0;display:flex;flex-direction:column}
 .no-title .strong{font-size:29rpx;line-height:1.35}
+/* 2026-12-06: long task text stays 3 lines on order cards (full text on the task page) */
+.no-title .strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .no-title .hint{margin:4rpx 0 0}
 .no-price{flex:none;font-size:34rpx;font-weight:700}
 .requests-page .order-card .progress-strip.no-track{display:flex;gap:0;margin:84rpx 0 6rpx}
@@ -74,6 +76,7 @@
 .requests-page .runner-card .nr-order{padding:18rpx 0 0;margin-top:18rpx;border-top:1rpx solid #efeee9}
 .nr-line{display:flex;align-items:baseline;justify-content:space-between;gap:20rpx}
 .requests-page .runner-card .nr-dest{flex:1;min-width:0;font-size:30rpx;font-weight:700;line-height:1.35;color:#16181c}
+.requests-page .runner-card .nr-dest{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .nr-fee{flex:none;font-size:25rpx;color:#6b6860}
 .page-dark.requests-page .runner-card .nr-dest{color:#edebe4}
 .page-dark.requests-page .runner-card .nr-order{border-top-color:#3a3b37}

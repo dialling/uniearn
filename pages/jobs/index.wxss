@@ -266,6 +266,8 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jobs-page .nj-card .job-route-origin{font-size:26rpx;font-weight:600;color:#6b6860;line-height:1.4}
 .jobs-page .nj-card .job-route-destination{font-size:33rpx;font-weight:700;color:#16181c;line-height:1.3}
 .jobs-page .nj-card .job-task-title{display:block;font-size:32rpx;font-weight:700;line-height:1.35;color:#16181c}
+/* 2026-12-06: task text can be up to 4000 characters now; cards show 3 lines, the task page shows it all */
+.jobs-page .nj-card .job-task-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .jobs-page .nj-card .nj-b .badge{margin:0}
 .nj-meta text{display:block;margin-top:18rpx;font-size:25rpx;line-height:1.5;color:#6b6860}
 .nj-chips .badge{margin:16rpx 10rpx 0 0}
