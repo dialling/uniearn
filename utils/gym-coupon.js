@@ -50,15 +50,27 @@ function slots(key, hours = 1, now = Date.now()) {
   return out;
 }
 const range = (hour, hours) => pad(hour) + ':00–' + pad(hour + hours) + ':00';
+// 2026-12-06: the student taps any hours they want (o.times, e.g. [12, 18, 19]); o.hour + o.hours still works for one block
+function hoursOf(o) {
+  const list = Array.isArray(o.times) ? o.times : o.hour >= OPEN ? Array.from({ length: o.hours || 1 }, (_, i) => o.hour + i) : [];
+  return [...new Set(list.map(Number))].filter(h => h >= OPEN && h < CLOSE).sort((a, b) => a - b);
+}
+// back-to-back hours read as one block: [12, 18, 19] → "12:00–13:00, 18:00–20:00"
+function times(o, zh) {
+  const runs = [];
+  for (const h of hoursOf(o)) { const last = runs[runs.length - 1]; if (last && last[0] + last[1] === h) last[1]++; else runs.push([h, 1]); }
+  return runs.map(r => range(r[0], r[1])).join(zh ? '、' : ', ');
+}
 function title(o, zh) {
   const c = CENTRES.find(x => x.id === o.centre), s = S[o.sport];
-  if (!c || !s || !o.day || !(o.hour >= OPEN)) return '';
-  return (zh ? '健身券 · ' : 'Gym coupon · ') + s[L(zh)] + ' · ' + (zh ? c.shortZh : c.shortEn) + ' · ' + dayLabel(o.day, zh) + ' ' + range(o.hour, o.hours || 1);
+  if (!c || !s || !o.day || !hoursOf(o).length) return '';
+  return (zh ? '健身券 · ' : 'Gym coupon · ') + s[L(zh)] + ' · ' + (zh ? c.shortZh : c.shortEn) + ' · ' + dayLabel(o.day, zh) + ' ' + times(o, zh);
 }
 // the booking slip on the form: exactly what the runner books
 function slip(o, zh) {
   const c = CENTRES.find(x => x.id === o.centre), s = S[o.sport];
-  return { sport: s ? s[L(zh)] : '', centre: c ? (zh ? c.zh : c.en) : '', day: o.day ? dayLabel(o.day, zh) : '', time: o.day && o.hour >= OPEN ? range(o.hour, o.hours || 1) : '' };
+  return { sport: s ? s[L(zh)] : '', centre: c ? (zh ? c.zh : c.en) : '', day: o.day ? dayLabel(o.day, zh) : '', time: o.day ? times(o, zh) : '' };
 }
-const startAt = o => (o.day && o.hour >= OPEN ? dayStart(o.day) + o.hour * 3600000 : 0);
-module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, title, slip, startAt, dayLabel };
+// the first chosen hour: the runner must book before then
+const startAt = o => { const h = hoursOf(o); return o.day && h.length ? dayStart(o.day) + h[0] * 3600000 : 0; };
+module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel };

@@ -36,13 +36,16 @@ assert.equal(g.title({...o,centre:'sip',hours:2},true),'健身券 · 羽毛球 �
 assert.equal(g.title({...o,sport:''},false),'','nothing until every choice is made');
 assert.deepEqual(g.slip(o,false),{sport:'Badminton',centre:'Taicang Sports Centre',day:'Mon 7 Dec',time:'18:00–19:00'});
 assert.equal(g.startAt(o),Date.parse('2026-12-07T18:00:00+08:00'));
+const many={centre:'sip',sport:'badminton',day:'2026-12-07',times:[19,12,18]};
+assert.deepEqual(g.hoursOf(many),[12,18,19]);assert.equal(g.title(many,false),'Gym coupon · Badminton · SIP · Mon 7 Dec 12:00–13:00, 18:00–20:00');assert.equal(g.slip(many,true).time,'12:00–13:00、18:00–20:00');
+assert.equal(g.startAt(many),Date.parse('2026-12-07T12:00:00+08:00'),'the runner must book before the first hour');assert.equal(g.title({...many,times:[]},false),'');
 
 // template: every Gym handler exists on the page and every tap carries its data
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
 const gym=wxml.slice(wxml.indexOf('<block wx:elif="{{gym}}">'),wxml.indexOf('<!-- 1 What -->'));
 assert.ok(gym.length>0&&wxml.indexOf('<block wx:if="{{trash}}">')<wxml.indexOf('<block wx:elif="{{gym}}">'),'Gym follows the Trash run block in one if/elif/else chain');
-for(const bit of ['wx:for="{{gymCentres}}"','data-field="centre" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymCentre}}"','wx:for="{{gymSportPages}}"','wx:for="{{sportPage}}"','src="{{item.icon}}"','bindscroll="gymSportScroll"','paging-enabled',`class="gy-dot {{gymSportPage===index?'on':''}}"`,'data-field="sport" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymSport}}"','data-field="day" data-value="{{item.key}}" bindtap="gymPick"','class="gy-days" role="radiogroup"','class="gy-hours"','{{item.end}}','gy-hour-add','data-hour="{{item.hour}}" bindtap="gymPickTime"','class="gy-slip"','{{gymSlip.time','data-field="note" bindinput="text"'])assert.ok(gym.includes(bit),'gym form has '+bit);
-assert.ok(!gym.includes('data-field="hours"')&&!gym.includes('scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="gy-days"'),'no 1 hour / 2 hours switch and no sideways day scroll');
+for(const bit of ['wx:for="{{gymCentres}}"','data-field="centre" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymCentre}}"','wx:for="{{gymSportPages}}"','wx:for="{{sportPage}}"','src="{{item.icon}}"','bindscroll="gymSportScroll"','paging-enabled',`class="gy-dot {{gymSportPage===index?'on':''}}"`,'data-field="sport" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymSport}}"','data-field="day" data-value="{{item.key}}" bindtap="gymPick"','class="gy-days" role="radiogroup"','class="gy-hours"','{{item.end}}','role="checkbox" aria-checked="{{item.on}}"','data-hour="{{item.hour}}" bindtap="gymPickTime"','class="gy-slip"','{{gymSlip.time','data-field="note" bindinput="text"'])assert.ok(gym.includes(bit),'gym form has '+bit);
+assert.ok(!gym.includes('+1')&&!gym.includes('data-field="hours"')&&!gym.includes('scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="gy-days"'),'no 1 hour / 2 hours switch and no sideways day scroll');
 assert.ok(!gym.includes('setTaskMode')&&!gym.includes('handlePhoto'),'no Offline/Online switch and no photos on the gym form');
 assert.ok(wxml.indexOf('wx:if="{{gymCentre}}" class="flow-card')<wxml.indexOf('wx:if="{{gymSport}}"'),'the centre comes before the sport');
 
@@ -63,19 +66,18 @@ const tap=(field,value)=>page.gymPick({currentTarget:{dataset:{field,value}}});
 tap('centre','sip');assert.equal(page.data.gymSports.length,16);assert.equal(page.data.gymSportPages.length,2);assert.equal(page.data.gymSportPage,0);
 page.gymSportScroll({detail:{scrollLeft:315,scrollWidth:630}});assert.equal(page.data.gymSportPage,1,'the dots follow the swipe');
 page.gymSportScroll({detail:{scrollLeft:5000,scrollWidth:630}});assert.equal(page.data.gymSportPage,1,'never past the last page');assert.equal(page.data.postLabel,'Choose a sport');
-tap('sport','climbing');assert.equal(page.data.postLabel,'Choose a start time');assert.equal(page.data.gymDay,page.data.gymDays.find(d=>d.open).key,'the first day with open hours is already picked');
+tap('sport','climbing');assert.equal(page.data.postLabel,'Choose a time');assert.equal(page.data.gymDay,page.data.gymDays.find(d=>d.open).key,'the first day with open hours is already picked');
 assert.equal(page.data.gymDays[0].top,'Today');
 const day=page.data.gymDays[1].key;tap('day',day);assert.equal(page.data.gymSlots.length,11,'10:00 to 20:00 tomorrow');assert.ok(page.data.gymSlots.every(x=>x.open),'only bookable hours are listed');
 const hourTap=h=>page.gymPickTime({currentTarget:{dataset:{hour:h}}}),row=h=>page.data.gymSlots.find(x=>x.hour===h);
-hourTap(19);assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post booking · ¥/);assert.equal(page.data.gymHours,1);assert.equal(row(19).on,true);assert.equal(row(20).plus,true,'the next hour offers +1 hour');
-hourTap(20);assert.equal(page.data.gymHour,19);assert.equal(page.data.gymHours,2,'tapping the next hour makes it 2 hours');assert.match(page.data.title,/19:00–21:00$/);assert.ok(row(19).lead&&row(20).join,'the 2 hours join into one block');
-hourTap(20);assert.equal(page.data.gymHour,20);assert.equal(page.data.gymHours,1,'tapping inside a 2-hour block keeps just that hour');
-hourTap(20);assert.equal(page.data.gymHour,0,'tapping the chosen hour again clears it');assert.equal(page.data.postLabel,'Choose a start time');
-hourTap(20);hourTap(19);assert.equal(page.data.gymHour,19);assert.equal(page.data.gymHours,2,'tapping the hour before also makes it 2 hours');
-hourTap(12);assert.equal(page.data.gymHour,12);assert.equal(page.data.gymHours,1,'tapping a far hour starts over');hourTap(19);hourTap(20);
+hourTap(19);assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post booking · ¥/);assert.deepEqual(page.data.gymTimes,[19]);assert.equal(row(19).on,true);assert.equal(row(20).on,false);
+hourTap(20);assert.deepEqual(page.data.gymTimes,[19,20],'a second tap adds another hour');assert.match(page.data.title,/19:00–21:00$/);assert.ok(row(19).lead&&row(20).join,'back-to-back hours join into one block');
+hourTap(12);assert.deepEqual(page.data.gymTimes,[12,19,20],'any hours can be picked');assert.match(page.data.title,/12:00–13:00, 19:00–21:00$/);assert.equal(row(12).lead||row(12).join,false);
+hourTap(12);assert.deepEqual(page.data.gymTimes,[19,20],'tapping a chosen hour again cancels it');hourTap(20);hourTap(19);assert.deepEqual(page.data.gymTimes,[]);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Choose a time');
+hourTap(19);hourTap(20);
 const before=page.data.gymDay;tap('day',page.data.gymDays.find(d=>!d.open)?.key||'none');assert.equal(page.data.gymDay,before,'a greyed-out day cannot be chosen');
 tap('centre','tc');assert.equal(page.data.gymSportPage,0,'a new centre starts on page 1');assert.equal(page.data.gymSportPages.length,3);assert.equal(page.data.gymSport,'','Climbing is not at Taicang, so the sport is cleared');assert.equal(page.data.validTitle,false);
-tap('sport','badminton');assert.equal(page.data.gymHour,19,'day and time stay when only the sport changes');
+tap('sport','badminton');assert.deepEqual(page.data.gymTimes,[19,20],'day and time stay when only the sport changes');
 (async()=>{
  page.setData({note:'2 players',phone:'13800000001'});await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;

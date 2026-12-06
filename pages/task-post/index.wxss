@@ -134,7 +134,7 @@
 .gy-centre-name{font-size:40rpx;font-weight:800;line-height:1.2;letter-spacing:.5rpx;color:#16181c}
 .gy-centre .tr-check{position:absolute;top:50%;right:22rpx;margin-top:-20rpx}
 .gy-press{opacity:.8}
-/* 2026-12-06 When?: 7 equal day cells in one row, then one row per hour (XJTLU booking screen); 2 chosen hours join into one green block */
+/* 2026-12-06 When?: 7 equal day cells in one row, then one row per hour (XJTLU booking screen); back-to-back chosen hours join into one green block */
 .gy-days{display:flex;gap:8rpx;margin:0 0 22rpx}
 .gy-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4rpx;padding:14rpx 0 16rpx;border-radius:20rpx;background:#f6f5f1;color:#16181c}
 .gy-day-top{font-size:21rpx;font-weight:600;opacity:.7;white-space:nowrap}
@@ -151,8 +151,6 @@
 .gy-hour.on .gy-hour-end{color:#cfe8d9}
 .gy-hour.lead{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .gy-hour.join{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-top-color:#ffffff33}
-.gy-hour.plus{background:#fff;border:3rpx dashed #1d6b47}
-.gy-hour-add{margin-left:auto;font-size:24rpx;font-weight:800;color:#1d6b47}
 .gy-hour-tick{margin-left:auto;width:38rpx;height:38rpx;border-radius:50%;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='%231d6b47' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/24rpx no-repeat}
 .gy-slip{display:flex;margin:0 0 24rpx;border-radius:32rpx;background:#5b3fd6;color:#fff;overflow:hidden}
 .gy-slip-main{flex:1;min-width:0;padding:30rpx 30rpx 32rpx 34rpx}
@@ -172,8 +170,6 @@
 .page-dark .gy-day.on,.page-dark .gy-hour.on{background:#2f8a5d;color:#fff}
 .page-dark .gy-day.off{background:transparent;color:#5d625a}
 .page-dark .gy-hour-end{color:#9a9f96}
-.page-dark .gy-hour.plus{background:transparent;border-color:#5fb487}
-.page-dark .gy-hour-add{color:#9fd9b8}
 .page-dark .gy-slip-stub::before,.page-dark .gy-slip-stub::after{background:#1b1d1a}
 /* 2026-12-06 sport icons: round violet tiles with white line icons (like the XJTLU sports app), 4 × 2 per page, swipe for more */
 .gy-pager{width:100%;white-space:nowrap;scroll-snap-type:x mandatory}

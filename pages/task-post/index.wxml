@@ -63,15 +63,15 @@
   </view>
   <view wx:if="{{gymSport}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候？':'When?'}}</text></view>
-   <!-- 2026-12-06: all 7 days in one row (today first, greyed out once it has no hours left); one row per bookable hour, like the XJTLU booking screen -->
+   <!-- 2026-12-06: all 7 days in one row (today first, greyed out once it has no hours left); one row per bookable hour, like the XJTLU booking screen: tap to add an hour, tap again to cancel it -->
    <view class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
     <view wx:for="{{gymDays}}" wx:key="key" class="gy-day {{gymDay===item.key?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{gymDay===item.key}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-field="day" data-value="{{item.key}}" bindtap="gymPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
    </view>
    <block wx:if="{{gymDay}}">
     <view class="gy-hours" aria-label="{{zh?'时间':'Time'}}">
-     <view wx:for="{{gymSlots}}" wx:key="hour" class="gy-hour {{item.on?'on':''}} {{item.lead?'lead':''}} {{item.join?'join':''}} {{item.plus?'plus':''}}" role="checkbox" aria-checked="{{item.on}}" hover-class="gy-press" data-hour="{{item.hour}}" bindtap="gymPickTime"><text class="gy-hour-time">{{item.time}}</text><text class="gy-hour-end">– {{item.end}}</text><text wx:if="{{item.plus}}" class="gy-hour-add">{{zh?'+1 小时':'+1 hour'}}</text><view wx:if="{{item.on && !item.join}}" class="gy-hour-tick"/></view>
+     <view wx:for="{{gymSlots}}" wx:key="hour" class="gy-hour {{item.on?'on':''}} {{item.lead?'lead':''}} {{item.join?'join':''}}" role="checkbox" aria-checked="{{item.on}}" hover-class="gy-press" data-hour="{{item.hour}}" bindtap="gymPickTime"><text class="gy-hour-time">{{item.time}}</text><text class="gy-hour-end">– {{item.end}}</text><view wx:if="{{item.on}}" class="gy-hour-tick"/></view>
     </view>
-    <view class="tp-note">{{gymHour?(gymHours===2?(zh?'已选 2 小时。点其中一小时可改回 1 小时。':'2 hours chosen. Tap one of them to go back to 1 hour.'):(zh?'想订 2 小时？再点下一个小时。':'Need 2 hours? Tap the next hour too.')):(zh?'选一个开始时间。体育馆 10:00–21:00 开放，30 分钟内的时段已隐藏。':'Tap a start time. Open 10:00–21:00; times less than 30 minutes away are hidden.')}}</view>
+    <view class="tp-note">{{gymTimes.length?(zh?'可以多选几个小时，再点一次就取消。':'Tap more hours to add them. Tap a chosen hour again to cancel it.'):(zh?'点你想订的时间，可以多选。体育馆 10:00–21:00 开放，30 分钟内的时段已隐藏。':'Tap the hours you want; you can pick more than one. Open 10:00–21:00; times less than 30 minutes away are hidden.')}}</view>
    </block>
   </view>
   <view wx:if="{{gymCentre}}" class="gy-slip" aria-label="{{zh?'预约单':'Booking slip'}}">
