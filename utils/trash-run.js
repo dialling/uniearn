@@ -33,11 +33,15 @@ function plate(r, zh) {
   if (!r || r.service !== 'trash') return null;
   const room = validRoom(r.room) ? cleanRoom(r.room) : '';
   const floor = Number(r.floor) || campus.floorOfRoom(room) || 0;
-  return {
+  const out = {
     building: r.dorm ? campus.buildingLabel(r.dorm, zh ? 'zh' : 'en') : '',
     room: r.dorm ? room : '',
     floor: floor ? (zh ? floor + ' 楼' : 'Floor ' + floor) : '',
     gender: GENDER[r.dormGender] ? GENDER[r.dormGender][zh ? 0 : 1] : ''
   };
+  // 2026-12-06: shown as one address row (like the post form): "Building 1, Room 942" over "Floor 9, Men's dorm"
+  out.place = out.room ? (zh ? out.building + ' ' + out.room + '室' : out.building + ', Room ' + out.room) : '';
+  out.detail = [out.floor, out.gender].filter(Boolean).join(zh ? '，' : ', ');
+  return out;
 }
 module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate };
