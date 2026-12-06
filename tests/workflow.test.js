@@ -17,3 +17,9 @@ s=state();f.createTakeaway(s,{...base,arrived:true},now);f.createTakeaway(s,base
 s.profile.accountId='cloud-customer';assert.equal(f.owned(s,{isMine:true,ownerId:'cloud-customer'}),true);assert.equal(f.owned(s,{owner:s.profile.name,isMine:false}),false);assert.equal(f.owned(s,{isMine:true,ownerId:'another-account'}),false);
 console.log('Takeaway fees, whole-order raises, timed cancellations, uniform 2h settlement, disputes, atomic trip joins and schedule matching passed');
 const local=state();assert.ok(local.installationId);const identity=local.installationId;f.migrate(local);assert.equal(local.installationId,identity);
+// 2026-12-06: a finished task is not "delivered": the student sees "Finished · please check"; parcels and takeaway keep "Delivered"
+{const done={id:'t',status:'delivered',reward:2,createdAt:now,deliveredAt:now,title:'Laundry: one bag'};
+assert.equal(f.view({...done,category:'task',type:'other'},'en').statusLabel,'Finished · please check');
+assert.equal(f.view({...done,category:'task',type:'other'},'zh').statusLabel,'已提交 · 请确认');
+assert.equal(f.view({...done,category:'parcel',type:'parcel'},'en').statusLabel,'Delivered · please check');
+assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../pages/requests/index.js'),'utf8').includes("{label:r.category==='task'?(zh?'已提交':'Finished'):(zh?'已送达':'Delivered'),done:!!r.deliveredAt}"),'task progress step says Finished');}

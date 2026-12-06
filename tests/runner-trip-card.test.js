@@ -48,6 +48,15 @@ const task={...place,category:'task',title:'帮忙搬行李',dueAt:now+600000};
 result=card({...trip,category:'task'},[task],'zh',now);
 assert.equal(result.items[0].title,'帮忙搬行李');
 assert.match(result.items[0].timing,/^完成截止 /);
+// 2026-12-06: task cards never say "Pick up": the button reads the task's own status (the trip phase stays 'collect')
+assert.equal(card({...trip,category:'task'},[{...task,status:'taken'}],'en',now).taskFinished,false);
+assert.equal(card({...trip,category:'task'},[{...task,status:'delivered'}],'en',now).taskFinished,true);
+assert.equal(card(trip,[{...first,status:'delivered'}],'en',now).taskFinished,false,'takeaway keeps its own button');
+assert.equal(card({...trip,category:'task'},[{...task,status:'taken'}],'en',now).items[0].status,'In progress','no "To collect" on tasks');
+assert.equal(card({...trip,category:'task'},[{...task,status:'delivered'}],'zh',now).items[0].status,'已提交 · 等待确认');
+assert.equal(card(trip,[{...first,status:'taken'}],'en',now).items[0].status,'To collect','takeaway keeps its own status');
+const runnerCardView=require('node:fs').readFileSync(require('node:path').join(__dirname,'../pages/requests/runner-card.wxml'),'utf8');
+assert.ok(runnerCardView.includes("item.category==='task'?(item.taskFinished?(zh?'查看任务':'View task'):(zh?'去完成':'Do task')):zh?(item.phase==='collect'?'去取件'"));
 assert.equal(card(trip,[{...first,status:'delivered'}]).done,false,'awaiting confirmation stays active');
 assert.equal(card(trip,[{...first,status:'confirmed'}]).done,true);
 assert.equal(card({...trip,phase:'done'},[]).done,true,'empty historical trip remains accessible');

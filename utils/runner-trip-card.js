@@ -9,7 +9,8 @@ function card(trip,requests,language='zh',now=Date.now()){
  const items=requests.map(r=>{r=require('./order-feedback-state').view(r);
   const category=r.category||trip.category,food=category==='takeout',task=category==='task';let loc;try{loc=location.detail({...r,category},language,true);}catch(e){loc={area:'',building:r.dorm||trip.dorm||'',room:'',gender:'',genderKey:'',showDorm:false};}
   const destination=r.destinationType==='place'?clean(r.deliveryAddress)||clean(r.dorm):[loc.area,loc.building,loc.room?(zh?loc.room+'室':'Room '+loc.room):''].filter(Boolean).join(' ');
-  const status=r.feedbackOpen?(zh?'问题反馈处理中':'Feedback in progress'):({taken:zh?'待取件':'To collect',collected:zh?'配送中':'Delivering',delivered:zh?'已送达 · 等待确认':'Delivered · awaiting confirmation',confirmed:zh?'已完成':'Completed',disputed:zh?'有反馈 · 审核中':'Issue under review',cancelled:zh?'已取消':'Cancelled',refunded:zh?'已退款':'Refunded'})[r.status]||(zh?'进行中':'In progress');
+  // 2026-12-06: tasks have nothing to collect or deliver, so taken/delivered read as task steps
+  const status=r.feedbackOpen?(zh?'问题反馈处理中':'Feedback in progress'):(task&&r.status==='taken')?(zh?'进行中':'In progress'):(task&&r.status==='delivered')?(zh?'已提交 · 等待确认':'Finished · awaiting confirmation'):({taken:zh?'待取件':'To collect',collected:zh?'配送中':'Delivering',delivered:zh?'已送达 · 等待确认':'Delivered · awaiting confirmation',confirmed:zh?'已完成':'Completed',disputed:zh?'有反馈 · 审核中':'Issue under review',cancelled:zh?'已取消':'Cancelled',refunded:zh?'已退款':'Refunded'})[r.status]||(zh?'进行中':'In progress');
   let timing='';
   if(task&&r.dueAt)timing=(zh?'完成截止 ':'Complete by ')+clock(r.dueAt);
   else if(food&&r.night)timing=r.purchaseStatus==='needs_purchase'?(zh?'未下单 · 需垫付':'Not ordered · pay upfront'):(zh?'已下单':'Ordered');
@@ -27,9 +28,11 @@ function card(trip,requests,language='zh',now=Date.now()){
  const hasDispute=items.some(r=>r.disputed),done=!hasDispute&&(trip.phase==='done'||trip.phase==='ended'||requests.length>0&&requests.every(r=>['confirmed','cancelled','refunded'].includes(r.status)));
  const genders=items.filter((r,i)=>r.genderKey&&items.findIndex(x=>x.genderKey===r.genderKey)===i).map(r=>({key:r.genderKey,label:r.gender}));
  const taskId=trip.category==='task'&&requests[0]?requests[0].id:'';
+ // 2026-12-06: a task trip stays in phase 'collect' after the task is done, so the card button reads the orders instead of "Pick up"
+ const taskFinished=trip.category==='task'&&requests.length>0&&requests.every(r=>['delivered','confirmed','cancelled','refunded'].includes(r.status));
  // 2026-12-06: a task trip whose orders are all Trash runs shows the trash icon and name (service guessed from the title, utils/trash-run.js)
  const trashTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='trash');
- return {...trip,taskId,done,hasDispute,items,genders,service:trashTrip?'trash':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
+ return {...trip,taskId,taskFinished,done,hasDispute,items,genders,service:trashTrip?'trash':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
   route:trip.category==='task'?(items[0]?.title||(zh?'任务':'Task')):(trip.category==='takeout'?(routeLabel.group(requests,language)||stationText(trip,language,routeLabel.place)):stationText(trip,language,name))+' → '+(trip.destinationType==='place'?name(trip.dorm):require('./trip-dorms').label(trip,language)),
   total:requests.reduce((sum,r)=>sum+Number(r.reward||0),0).toFixed(2),quantity:items.reduce((sum,r)=>sum+r.quantity,0),
   waiting:!requests.length&&!trip.cancelled&&trip.phase==='collect'&&Number(trip.joinUntil||0)>now,
