@@ -93,4 +93,10 @@ function parse(t, zh, dueAt) {
   const day = Number(dueAt) > 0 ? dayLabel(time.dayKey(Number(dueAt)), zh) : rest.replace(/[\d:–、,\s]+$/, '').trim();
   return { sport: S[sport][L(zh)], icon: '/assets/sports/' + sport + '.svg', centre: zh ? centre.zh : centre.en, code: centre.id === 'tc' ? 'TC' : 'SIP', day, time: times({ times: hrs }, zh), hours: hrs.length };
 }
-module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse };
+// 2026-12-07 (user request): a Gym coupon post has no 1-hour timer; it stays up until the booking starts (the deadline).
+// past(): the booking time has gone, so nobody can book it any more and the Jobs hall stops showing it.
+// The order itself is cancelled and refunded by the server at task_due_at (docs/gym-coupon-expiry-server.md).
+const past = (r, now = Date.now()) => !!r && r.service === 'gym' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
+// "Fri 11 Dec 16:00": the day and start of the first booked hour, read from a parse() result
+const until = g => (g && g.day && g.time ? g.day + ' ' + g.time.slice(0, 5) : '');
+module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse, past, until };

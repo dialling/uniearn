@@ -115,7 +115,7 @@
 <view class="offer-footer">
 <view class="offer-footer-copy">
 
-<text class="hint" wx:if="{{request.closesAt}}">{{zh?'若 '+request.closeTime+' 前无人接单，将全额退款。':'Full refund if nobody takes it by '+request.closeTime+'.'}}</text>
+<text class="hint" wx:if="{{gymUntil}}">{{zh?'保留到订场时间 '+gymUntil+(request.closesAt?'，到时无人接单将全额退款。':'。'):'On the job board until the booking time, '+gymUntil+(request.closesAt?'. Full refund if nobody takes it by then.':'.')}}</text><text class="hint" wx:elif="{{request.closesAt}}">{{zh?'若 '+request.closeTime+' 前无人接单，将全额退款。':'Full refund if nobody takes it by '+request.closeTime+'.'}}</text>
 <text class="hint" wx:else>{{zh?'无人接单时可免费取消。':'Cancel free before a runner accepts.'}}</text>
 <view wx:if="{{request.status!=='waiting' && cancelWindow.phase!=='hidden'}}" class="cancel-tip {{cancelWindow.phase==='grace'?'cancel-tip-live':''}}">{{cancelWindow.tip}}</view>
 </view>

@@ -62,6 +62,15 @@ assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'coup
 assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'personal'),true);
 assert.ok(taskWxml.includes(`mode="{{gymSlip?'aspectFit':'aspectFill'}}"`),'the poster sees the whole QR code, not a crop');
 
+// 2026-12-07: no 1-hour timer for a booking; it stays up until the booking time, then leaves the Jobs hall
+assert.equal(g.past({service:'gym',dueAt:Date.now()+60000}),false);assert.equal(g.past({service:'gym',dueAt:Date.now()-1}),true,'booking time gone');
+assert.equal(g.past({service:'',dueAt:Date.now()-1}),false,'other tasks are not affected');assert.equal(g.past({service:'gym',dueAt:0}),false);
+assert.equal(g.until(g.parse(title,false,dueAt)),'Mon 7 Dec 18:00');assert.equal(g.until(null),'');
+assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.status==='waiting'&&inCampus(r)&&!require('../../utils/gym-coupon').past(r))`));
+assert.ok(reqJs.includes(`v.hint=v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
+assert.ok(taskWxml.includes(`<text class="hint" wx:if="{{gymUntil}}">`)&&taskWxml.includes(`<text class="hint" wx:elif="{{request.closesAt}}">`));
+assert.ok(read('docs/gym-coupon-expiry-server.md').includes('task_due_at'),'server note');
+
 let def,acted=null,confirmed=0,toast='';global.Page=v=>def=v;
 const orders=require('../utils/orders'),ui=require('../utils/ui');
 orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async()=>{confirmed++;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
