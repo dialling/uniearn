@@ -64,9 +64,9 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.equal(tr.plate({service:'trash',title:'Trash run: two bags outside room 305'},false).room,'','older title-only posts have no plaque room');
  assert.equal(tr.plate({service:'',dorm:'3号楼',room:'512'},false),null);
  assert.ok(fs.readFileSync(path.join(root,'pages/task/index.js'),'utf8').includes("trashPlate:require('../../utils/trash-run').plate(r,zh)"));
- const plateAt=view.indexOf('<block wx:if="{{trashPlate && !request.contactWaiting}}">'),doneAt=view.indexOf('class="tt-done"');
+ const plateAt=view.indexOf('<block wx:if="{{trashPlate && !request.contactWaiting}}">'),doneAt=view.indexOf('class="flow-card tt-done"');
  assert.ok(plateAt>0&&doneAt>plateAt);
- const tv=view.slice(plateAt,view.indexOf('class="task-completion"'));
+ const tv=view.slice(plateAt,view.indexOf('class="flow-card completion-card"'));/* finishing is its own card after the task card */assert.ok(view.includes('class="flow-card tt-done"')&&doneAt>view.indexOf('class="row task-reward"'));assert.ok(tv.includes('class="tt-fyi"')&&tv.includes("'Note for you'"),'the student note has its own box');
  for(const bit of ['{{trashPlate.building}}','{{trashPlate.room}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','<button class="tt-link" bindtap="giveBack">','data-reason="mismatch" bindtap="giveBack"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
  assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));

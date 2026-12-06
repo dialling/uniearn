@@ -213,51 +213,54 @@ button.task-icon::after{border:0}
 .tk-brief-note{display:block;margin-top:12rpx;font-size:26rpx;line-height:1.5;color:#5d5a52;white-space:pre-wrap}
 .page-dark .tk-brief-note{color:#c9c6bd}
 
-/* 2026-12-06 Trash run (runner + student): the door plaque is the one loud thing; everything around it stays quiet */
+/* 2026-12-06 Trash run (runner + student), simplified: task card = where + note for you + who; finishing is its own card */
 .tt-top{display:flex;align-items:center;gap:14rpx;margin-bottom:22rpx}
 .tt-icon{width:52rpx;height:52rpx;flex:none}
 .tt-kind{font-size:32rpx;font-weight:800;color:#16181c}
 .tt-pay{margin-left:auto;display:flex;align-items:baseline;gap:10rpx}
 .tt-pay-label{font-size:24rpx;color:#7a776e}
 .tt-pay-num{font-size:38rpx;font-weight:800;color:#16181c;font-variant-numeric:tabular-nums}
-.tt-plate{padding:30rpx 34rpx 28rpx;border-radius:28rpx;background:#1d6b47;color:#fff;box-shadow:inset 0 0 0 10rpx #1d6b47,inset 0 0 0 12rpx rgba(255,255,255,.28)}
+.tt-plate{padding:28rpx 32rpx;border-radius:28rpx;background:#1d6b47;color:#fff}
 .tt-bld{font-size:30rpx;font-weight:700;color:#d6eadd}
-.tt-room{display:flex;align-items:baseline;gap:12rpx;margin-top:2rpx}
-.tt-room-word{font-size:32rpx;font-weight:700;color:#d6eadd}
-.tt-room-num{font-size:108rpx;font-weight:800;line-height:1.05;letter-spacing:-2rpx;font-variant-numeric:tabular-nums}
-.tt-tags{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:14rpx}
+.tt-room{display:flex;align-items:baseline;gap:12rpx}
+.tt-room-word{font-size:30rpx;font-weight:700;color:#d6eadd}
+.tt-room-num{font-size:96rpx;font-weight:800;line-height:1.1;letter-spacing:-2rpx;font-variant-numeric:tabular-nums}
+.tt-tags{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:10rpx}
 .tt-tag{padding:6rpx 18rpx;border-radius:999rpx;background:rgba(255,255,255,.14);font-size:24rpx;font-weight:600;color:#eaf5ee}
 .tt-title{padding:26rpx 28rpx;border-radius:24rpx;background:#f6f5f1;font-size:32rpx;font-weight:800;line-height:1.35;color:#16181c}
-.tt-note{display:block;margin-top:24rpx;padding:4rpx 0 4rpx 22rpx;border-left:6rpx solid #b9d8c5;font-size:29rpx;line-height:1.5;color:#33363b;white-space:pre-wrap}
-.tt-pics{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:20rpx}
-.tt-pic{width:150rpx;height:150rpx;border-radius:18rpx;background:#eee}
-.tt-person{display:flex;align-items:center;gap:20rpx;margin-top:26rpx;padding-top:24rpx;border-top:2rpx solid #efede7}
+.tt-fyi{display:flex;align-items:flex-start;gap:22rpx;margin-top:20rpx;padding:24rpx;border-radius:24rpx;background:#fff7e0;border:2rpx solid #f6dfa3}
+.tt-fyi-icon{flex:none;width:80rpx;height:80rpx;padding:10rpx;box-sizing:border-box;border-radius:22rpx;background:#fff;box-shadow:0 4rpx 12rpx rgba(154,106,0,.12)}
+.tt-fyi-body{flex:1;min-width:0}
+.tt-fyi-label{font-size:24rpx;font-weight:700;color:#9a6a00}
+.tt-fyi-text{display:block;margin-top:4rpx;font-size:30rpx;font-weight:600;line-height:1.45;color:#3a2c08;white-space:pre-wrap;word-break:break-all}
+.tt-pics{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:14rpx}
+.tt-pic{width:140rpx;height:140rpx;border-radius:16rpx;background:#eee}
+.tt-person{display:flex;align-items:center;gap:20rpx;margin-top:24rpx}
 .tt-who{flex:1;min-width:0}
 .tt-avatar{width:76rpx;height:76rpx;font-size:32rpx}
 .tt-name{font-size:30rpx;font-weight:800;color:#16181c}
 .tt-role{margin-top:2rpx;font-size:23rpx;color:#7a776e}
-.tt-done{margin-top:28rpx;padding-top:28rpx;border-top:2rpx solid #efede7}
 .tt-done-title{font-size:32rpx;font-weight:800;color:#16181c}
-.tt-done-sub{margin-top:6rpx;font-size:25rpx;line-height:1.45;color:#7a776e}
 .tt-proof{display:flex;gap:16rpx;margin-top:20rpx}
-.tt-shot{flex:none;width:168rpx;height:168rpx;box-sizing:border-box;border-radius:22rpx;border:3rpx dashed #a9cdb7;background:#f2f8f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8rpx;overflow:hidden}
+.tt-shot{flex:none;width:160rpx;height:160rpx;box-sizing:border-box;border-radius:22rpx;border:3rpx dashed #a9cdb7;background:#f2f8f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8rpx;overflow:hidden}
 .tt-shot.has{border:none;padding:0}
 .tt-shot-img{width:100%;height:100%}
 .tt-shot-icon{width:44rpx;height:44rpx}
 .tt-shot-text{font-size:24rpx;font-weight:700;color:#1d6b47}
 .tt-press{transform:scale(.97)}
-.tt-memo{flex:1;width:auto;height:168rpx;box-sizing:border-box;padding:20rpx 22rpx;border-radius:22rpx;background:#f6f5f1;font-size:27rpx;line-height:1.45;color:#16181c}
+.tt-memo{flex:1;width:auto;height:160rpx;box-sizing:border-box;padding:20rpx 22rpx;border-radius:22rpx;background:#f6f5f1;font-size:27rpx;line-height:1.45;color:#16181c}
 button.tt-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:96rpx;margin:24rpx 0 0;padding:0 24rpx;border-radius:24rpx;background:#0b7a55;color:#fff;font-size:31rpx;font-weight:800}
 button.tt-go::after,button.tt-link::after{border:none}
 button.tt-go[disabled]{background:#e5e9e5;color:#8b958b}
 .tt-go-press{background:#09684a}
-.tt-out{display:flex;justify-content:center;gap:40rpx;margin-top:18rpx}
+.tt-out{display:flex;justify-content:center;gap:40rpx;margin-top:16rpx}
 button.tt-link{margin:0;padding:12rpx 4rpx;min-height:0;width:auto;background:none;font-size:25rpx;font-weight:600;line-height:1.4;color:#6b6860;text-decoration:underline;text-decoration-color:#cfccc3;text-underline-offset:6rpx}
 .page-dark .tt-kind,.page-dark .tt-pay-num,.page-dark .tt-name,.page-dark .tt-done-title,.page-dark .tt-title{color:#f0f2ee}
-.page-dark .tt-plate{background:#1f5a3e;box-shadow:inset 0 0 0 10rpx #1f5a3e,inset 0 0 0 12rpx rgba(255,255,255,.2)}
-.page-dark .tt-note{color:#d9dcd6;border-left-color:#3f6a52}
+.page-dark .tt-plate{background:#1f5a3e}
+.page-dark .tt-fyi{background:#3a3220;border-color:#5a4a26}
+.page-dark .tt-fyi-label{color:#f0c777}
+.page-dark .tt-fyi-text{color:#f6ead0}
 .page-dark .tt-title,.page-dark .tt-memo{background:#30362f;color:#f0f2ee}
 .page-dark .tt-shot{background:#24382d;border-color:#3f6a52}
 .page-dark .tt-shot-text{color:#9fd9b8}
-.page-dark .tt-person,.page-dark .tt-done{border-top-color:#3a403a}
 .page-dark button.tt-link{color:#b9bcb4}
