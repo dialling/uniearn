@@ -65,6 +65,10 @@ assert.ok(taskWxml.includes(`mode="{{gymSlip?'aspectFit':'aspectFill'}}"`),'the 
 // 2026-12-07: no 1-hour timer for a booking; it stays up until the booking time, then leaves the Jobs hall
 assert.equal(g.past({service:'gym',dueAt:Date.now()+60000}),false);assert.equal(g.past({service:'gym',dueAt:Date.now()-1}),true,'booking time gone');
 assert.equal(g.past({service:'',dueAt:Date.now()-1}),false,'other tasks are not affected');assert.equal(g.past({service:'gym',dueAt:0}),false);
+{// the booked day AND time (China time): Fri 11 Dec 16:00 is not "past" at 17:00 on an earlier day
+ const due=g.startAt({centre:'sip',sport:'badminton',day:'2026-12-11',times:[16,17]}),at=s=>Date.parse(s+'+08:00'),gone=now=>g.past({service:'gym',dueAt:due},now);
+ assert.equal(gone(at('2026-12-07T17:00')),false,'same clock time on another day does not count');
+ assert.equal(gone(at('2026-12-11T15:59')),false);assert.equal(gone(at('2026-12-11T16:00')),true,'booked day, booked time');assert.equal(gone(at('2026-12-12T09:00')),true);}
 assert.equal(g.until(g.parse(title,false,dueAt)),'Mon 7 Dec 18:00');assert.equal(g.until(null),'');
 assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.status==='waiting'&&inCampus(r)&&!require('../../utils/gym-coupon').past(r))`));
 assert.ok(reqJs.includes(`v.hint=v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
