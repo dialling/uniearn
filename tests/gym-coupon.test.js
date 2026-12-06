@@ -61,6 +61,9 @@ for(const h of ['gymPick','gymPickTime','gymSportScroll'])assert.equal(typeof de
 const page={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};
 page.onLoad({service:'gym'});
 assert.equal(page.data.gym,true);assert.equal(page.data.trash,false);assert.equal(page.data.gymCentre,'','no centre is chosen for the student');
+// 2026-12-06: Gym coupon starts from ¥3, even on Taicang where other tasks start from ¥2
+assert.equal(page.data.minPrice,3);assert.equal(page.data.priceText,'3');assert.deepEqual(page.data.prices,[3,5,8,15]);
+page.handlePrice({currentTarget:{dataset:{value:2}}});assert.equal(page.data.validPrice,false,'¥2 is below the gym minimum');page.priceBlur();assert.equal(page.data.priceText,'3');
 assert.equal(page.data.gymCentres.length,2);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Choose a sports centre');
 const tap=(field,value)=>page.gymPick({currentTarget:{dataset:{field,value}}});
 tap('centre','sip');assert.equal(page.data.gymSports.length,16);assert.equal(page.data.gymSportPages.length,2);assert.equal(page.data.gymSportPage,0);
@@ -87,6 +90,6 @@ tap('sport','badminton');assert.deepEqual(page.data.gymTimes,[19,20],'day and ti
  assert.equal(d.note,'2 players');assert.deepEqual(d.orderPictures,[]);
  assert.equal(require('../utils/xp-orders').bodyOf(d).task_due_at,d.dueAt,'the start time goes to the server as task_due_at');
  // the plain task form is unchanged
- const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({service:'laundry'});assert.equal(other.data.gym,false);
+ const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({service:'laundry'});assert.equal(other.data.gym,false);assert.equal(other.data.minPrice,2,'other Taicang tasks still start from ¥2');
  console.log('Gym coupon form: centre first, its own sports, 10:00–21:00 slots, title + deadline + note on the order passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
