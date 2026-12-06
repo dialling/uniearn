@@ -73,4 +73,21 @@ function slip(o, zh) {
 }
 // the first chosen hour: the runner must book before then
 const startAt = o => { const h = hoursOf(o); return o.day && h.length ? dayStart(o.day) + h[0] * 3600000 : 0; };
-module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel };
+// 2026-12-06: job cards read the booking back out of the title (no server fields yet; same approach as Trash run).
+// "Gym coupon · Badminton · Taicang · Mon 7 Dec 18:00–20:00" or "健身券 · 羽毛球 · SIP · 12月7日 周一 18:00–20:00".
+// Older free-text posts ("Gym coupon: …") are not bookings and stay plain task cards.
+const isGym = t => !!parse(t, false);
+const SHORT_TO_CENTRE = { sip: 'sip', taicang: 'tc', '太仓': 'tc', tc: 'tc' };
+// the booking in the reader's language; the day comes from the deadline (the first hour) when there is one
+function parse(t, zh, dueAt) {
+  const bits = String(t || '').split(' · ');
+  if (bits.length < 4 || !/^\s*(Gym coupon|健身券)$/.test(bits[0])) return null;
+  const sport = Object.keys(S).find(id => S[id].includes(bits[1].trim()));
+  const centre = CENTRES.find(c => c.id === SHORT_TO_CENTRE[bits[2].trim().toLowerCase()]);
+  const rest = bits.slice(3).join(' · '), hrs = [];
+  for (const m of rest.matchAll(/(\d{2}):00–(\d{2}):00/g)) for (let h = Number(m[1]); h < Number(m[2]); h++) hrs.push(h);
+  if (!sport || !centre || !hrs.length) return null;
+  const day = Number(dueAt) > 0 ? dayLabel(time.dayKey(Number(dueAt)), zh) : rest.replace(/[\d:–、,\s]+$/, '').trim();
+  return { sport: S[sport][L(zh)], icon: '/assets/sports/' + sport + '.svg', centre: zh ? centre.zh : centre.en, code: centre.id === 'tc' ? 'TC' : 'SIP', day, time: times({ times: hrs }, zh), hours: hrs.length };
+}
+module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse };

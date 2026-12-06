@@ -410,3 +410,20 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* 2026-12-06 Trash run cards show the dorm type under the title, like takeaway */
 .jobs-page .nj-task-genders{display:flex;flex-wrap:wrap;gap:8rpx;margin-top:12rpx}
 .jobs-page .nj-task-genders .badge.hall-gender{margin:0!important}
+
+/* 2026-12-06 Gym coupon job card: a small violet booking slip (same violet as the post form's slip) so the runner sees what to book at a glance */
+.jobs-page .gj-slip{border-radius:24rpx;background:#f4f1ff;overflow:hidden}
+.jobs-page .gj-head{display:flex;align-items:center;gap:18rpx;padding:20rpx 24rpx 18rpx}
+.jobs-page .gj-ball{flex:none;display:flex;align-items:center;justify-content:center;width:72rpx;height:72rpx;border-radius:50%;background:#5b3fd6}
+.jobs-page .gj-ball-icon{width:46rpx;height:46rpx}
+.jobs-page .gj-what{flex:1;min-width:0;display:flex;flex-direction:column}
+.jobs-page .gj-sport{font-size:34rpx;font-weight:800;line-height:1.2;color:#16181c}
+.jobs-page .gj-centre{margin-top:2rpx;font-size:23rpx;color:#6b6780}
+.jobs-page .gj-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4rpx 16rpx;padding:16rpx 24rpx 20rpx;border-top:3rpx dashed #d9d1fb}
+.jobs-page .gj-day{font-size:26rpx;font-weight:700;color:#5b3fd6}
+.jobs-page .gj-time{font-size:40rpx;font-weight:800;line-height:1.15;letter-spacing:-.5rpx;color:#16181c;font-variant-numeric:tabular-nums}
+.page-dark .gj-slip{background:#2c2840}
+.page-dark .gj-sport,.page-dark .gj-time{color:#f0eefa}
+.page-dark .gj-centre{color:#b5afcc}
+.page-dark .gj-day{color:#b9a8ff}
+.page-dark .gj-when{border-top-color:#4a4270}

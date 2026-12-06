@@ -50,8 +50,8 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.equal(xp.toRequest({id:10,type:'other',title:'Bring a drink please',status:'pending'}).service,'');
  assert.equal(xp.toRequest({id:11,type:'food',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'','only tasks');
  const jobsWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
- assert.equal((jobsWxml.match(/item\.trash\?'trash':item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');
- assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):item.type}}`));
+ assert.equal((jobsWxml.match(/item\.trash\?'trash':(item\.gym\?'gym':)?item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');/* 2026-12-06: Gym coupon sits between Trash run and plain tasks */
+ assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):`)&&jobsWxml.includes(`:item.type}}</text>`));
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes('now),trash,items:'),'the job card carries trash');
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/runner-card.wxml'),'utf8').includes(`item.service==='trash'?'trash'`));
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/index.js'),'utf8').includes(`v.service==='trash'?'trash':'task'`));
@@ -86,7 +86,8 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  const hall=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
  /* 2026-12-06: Trash run cards show the dorm type tag under the title, like takeaway */
  /* the task title + tag are one wx:if block so the route lines stay in its wx:else (a tag between them showed takeaway route lines on task cards) */
- {const at=hall.indexOf(`<block wx:if="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`),end=hall.indexOf('</view></block><block wx:else><view class="nj-a">',at);
+ /* 2026-12-06: a Gym coupon slip comes first in the same chain, so the task block may be a wx:elif */
+ {const at=Math.max(hall.indexOf(`<block wx:if="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`),hall.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`)),end=hall.indexOf('</view></block><block wx:else><view class="nj-a">',at);
   assert.ok(at>0&&end>at&&!hall.slice(at,end).includes('wx:else'),'task title and tag stay inside one block, before the route lines');}
  assert.ok(hall.includes('<view wx:if="{{item.trash && item.location.genders.length}}" class="nj-task-genders"><text wx:for="{{item.location.genders}}" wx:for-item="genderBadge" wx:key="key" class="badge hall-gender dorm-{{genderBadge.key}}">{{genderBadge.label}}</text></view>'));
  assert.deepEqual(require('../utils/hall-location').group([{category:'task',dormGender:'male',dorm:'1号楼',room:'942'}],'en').genders,[{key:'male',label:'Menʼs dorm'}]);

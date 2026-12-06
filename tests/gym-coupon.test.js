@@ -40,6 +40,25 @@ const many={centre:'sip',sport:'badminton',day:'2026-12-07',times:[19,12,18]};
 assert.deepEqual(g.hoursOf(many),[12,18,19]);assert.equal(g.title(many,false),'Gym coupon · Badminton · SIP · Mon 7 Dec 12:00–13:00, 18:00–20:00');assert.equal(g.slip(many,true).time,'12:00–13:00、18:00–20:00');
 assert.equal(g.startAt(many),Date.parse('2026-12-07T12:00:00+08:00'),'the runner must book before the first hour');assert.equal(g.title({...many,times:[]},false),'');
 
+// 2026-12-06: job cards read the booking back from the title, in the runner's language (the day comes from the deadline)
+const zhTitle=g.title(many,true),due=g.startAt(many);
+assert.deepEqual(g.parse(zhTitle,false,due),{sport:'Badminton',icon:'/assets/sports/badminton.svg',centre:'SIP Sports Centre',code:'SIP',day:'Mon 7 Dec',time:'12:00–13:00, 18:00–20:00',hours:3});
+assert.deepEqual(g.parse(g.title(o,false),true,g.startAt(o)),{sport:'羽毛球',icon:'/assets/sports/badminton.svg',centre:'太仓体育馆',code:'TC',day:'12月7日 周一',time:'18:00–19:00',hours:1});
+assert.equal(g.parse(g.title(o,false),false).day,'Mon 7 Dec','no deadline: the day as written');
+assert.equal(g.isGym(g.title(o,false)),true);assert.equal(g.isGym('Gym coupon: selling 2 coupons, ¥30 each'),false,'old free-text posts stay plain tasks');assert.equal(g.isGym('Bring a drink please'),false);
+global.wx={getStorageSync:()=>null};const xp=require('../utils/xp-orders');
+assert.equal(xp.toRequest({id:21,type:'other',title:g.title(o,false),status:'pending'}).service,'gym');
+assert.equal(xp.toRequest({id:22,type:'food',title:g.title(o,false),status:'pending'}).service,'','only tasks');
+assert.equal(xp.toRequest({id:23,type:'other',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'trash');
+// the Jobs hall card: coupon icon, "Gym coupon" type and a booking slip instead of the one long title line
+const hallWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8'),hallJs=fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8');
+assert.equal(hallWxml.split(`item.gym?'gym':item.category==='task'?'task'`).length-1,2,'job cards and Done rows use the coupon icon');
+assert.ok(fs.existsSync(path.join(root,'assets/icons3d/gym.svg')));
+assert.ok(hallWxml.includes(`item.gym?(zh?'健身券订场':'Gym coupon'):item.type`));
+for(const bit of ['<view wx:if="{{item.gym}}" class="gj-slip">','src="{{item.gym.icon}}"','{{item.gym.sport}}','{{item.gym.centre}}','{{item.gym.day}}','{{item.gym.time}}'])assert.ok(hallWxml.includes(bit),'job card has '+bit);
+assert.ok(hallWxml.indexOf('class="gj-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">`),'other tasks keep the title line');
+assert.ok(hallJs.includes(`gym=task&&rs.length===1&&rs[0].service==='gym'?require('../../utils/gym-coupon').parse(rs[0].title,zh,rs[0].dueAt):null`)&&hallJs.includes('*/gym,day:'));
+
 // template: every Gym handler exists on the page and every tap carries its data
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
 const gym=wxml.slice(wxml.indexOf('<block wx:elif="{{gym}}">'),wxml.indexOf('<!-- 1 What -->'));
