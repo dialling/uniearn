@@ -44,8 +44,8 @@ function createTakeaway(s,data,now=Date.now()){
 function raise(s,id,amount){const r=s.requests.find(x=>x.id===id);if(!r||r.status!=='waiting')throw Error('This offer can no longer be increased');if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0.01||amount>100.88||Math.abs(Math.round(amount*100)-amount*100)>1e-6)throw Error('Enter ¥0.01–100, up to 2 decimal places');if(Math.round((r.raised||0)*100)+Math.round(amount*100)>10088)throw Error('Offer increase limit reached.');r.reward=Math.round((r.reward+amount)*100)/100;r.raised=(r.raised||0)+amount;event(r,'Offer raised by ¥'+amount);return r;}
 function cancelReason(r,reason,now=Date.now()){
  if(r.status!=='taken'||r.collected.length)throw Error('Only an uncollected order can be cancelled');
- if(!['missing','quantity','personal','mismatch'].includes(reason))throw Error('Choose a reason');
- if(c.category(r)==='task')return reason!=='mismatch';
+ if(!['missing','quantity','personal','mismatch','coupon'].includes(reason))throw Error('Choose a reason');
+ /* 2026-12-06: "Not enough coupons" (Gym coupon) gives the job back without a mark, like "Not as described" */if(c.category(r)==='task')return !['mismatch','coupon'].includes(reason);
  if(r.etaChangedAfterAccept&&reason==='personal')return false;
  if(r.etaChangedAfterAccept&&reason==='personal')return false;
  return reason==='personal'&&(c.category(r)!=='takeout'||!r.arrivalAt||now>r.arrivalAt-15*MIN);

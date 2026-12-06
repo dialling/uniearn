@@ -41,7 +41,15 @@ assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waitin
 assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && gymSlip}}" class="task-completion gq">`));
 assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip}}" class="task-completion">`),'the plain finish step is not shown for a booking');
 const qr=taskWxml.slice(taskWxml.indexOf('class="task-completion gq"'),taskWxml.indexOf('class="task-completion">'));
-for(const bit of ['bindtap="handleQr"','disabled="{{sending || !photo}}" bindtap="done"','data-field="note" bindinput="field"','bindtap="giveBack"','data-reason="mismatch" bindtap="giveBack"'])assert.ok(qr.includes(bit),'QR finish has '+bit);
+for(const bit of ['bindtap="handleQr"','disabled="{{sending || !photo}}" bindtap="done"','data-field="note" bindinput="field"','class="tt-cancel" hover-class="tt-cancel-press" bindtap="openCancelJob"'])assert.ok(qr.includes(bit),'QR finish has '+bit);
+assert.ok(!qr.includes('giveBack'),'one Cancel job button, like Trash run and takeaway');
+// the cancel sheet (shared with Trash run) adds "Not enough coupons" for a booking
+assert.ok(taskWxml.includes(`<block wx:if="{{cancelJobOpen && (trashPlate || gymSlip) && request.isRunner && request.status==='taken'}}">`));
+assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip}}" class="soft" data-value="coupon" bindtap="pickCancelJob">`));
+// the order engine takes the new reason, with no mark on the runner's record
+const wf=require('../utils/workflow');
+assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'coupon'),false,'no mark for not enough coupons');
+assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'personal'),true);
 assert.ok(taskWxml.includes(`mode="{{gymSlip?'aspectFit':'aspectFill'}}"`),'the poster sees the whole QR code, not a crop');
 
 let def,acted=null,confirmed=0,toast='';global.Page=v=>def=v;
@@ -49,7 +57,7 @@ const orders=require('../utils/orders'),ui=require('../utils/ui');
 orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async()=>{confirmed++;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
 let picked=null;ui.photo=async sources=>{picked=sources;return 'qr.png';};
 require('../pages/task/index');
-for(const h of ['handleQr','done'])assert.equal(typeof def[h],'function',h+' is a page handler');
+for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob'])assert.equal(typeof def[h],'function',h+' is a page handler');
 const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},refresh(){}};
 (async()=>{
  page.setData({zh:false,request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt),photo:'',note:''});
@@ -57,6 +65,12 @@ const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assi
  await page.handleQr();assert.deepEqual(picked,['album','camera'],'the screenshot is in the album');assert.equal(page.data.photo,'qr.png');
  page.setData({note:'Court 3'});await page.done();
  assert.equal(confirmed,1);assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'cloud://qr/qr.png');assert.equal(acted.note,'Court 3');
+ // Cancel job → "Not enough coupons" → back to the job hall
+ let back=0;global.wx.navigateBack=()=>{back++;};acted=null;
+ page.setData({request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt)});page.id='g1';
+ page.openCancelJob();assert.equal(page.data.cancelJobOpen,true);page.pickCancelJob({currentTarget:{dataset:{value:'coupon'}}});await page.submitCancelJob();
+ assert.deepEqual(acted,{action:'runnerCancel',id:'g1',reason:'coupon'});assert.equal(page.data.cancelJobOpen,false);assert.equal(back,1);assert.match(toast,/job board/);
+ acted=null;page.setData({gymSlip:null,cancelJobReason:'coupon'});await page.submitCancelJob();assert.equal(acted,null,'"Not enough coupons" is only for Gym coupon');
  // other tasks still finish without a photo
  acted=null;page.setData({request:{id:'t1',category:'task',isRunner:true,status:'taken',title:'Bring a drink please',reward:3},gymSlip:null,photo:'',note:''});page.id='t1';await page.done();assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'');
  console.log('Gym coupon orders: coupon icon and booking slip in My orders and on the task page, QR code required to finish passed');
