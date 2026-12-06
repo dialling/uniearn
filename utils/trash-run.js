@@ -44,4 +44,6 @@ function plate(r, zh) {
   out.detail = [out.floor, out.gender].filter(Boolean).join(zh ? '，' : ', ');
   return out;
 }
-module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate };
+// 2026-12-06: cards already say "Trash run" as the type, so the title drops it for display (the saved title keeps it; isTrash needs it)
+const short = t => isTrash(t) ? String(t).replace(/^\s*(Trash run|扔垃圾)\s*[·:：]\s*/i, '') : String(t || '');
+module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate, short };

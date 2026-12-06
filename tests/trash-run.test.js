@@ -70,6 +70,9 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','bindtap="openCancelJob"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
  assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
+ /* 2026-12-06: cards already say Trash run as the type, so the shown title drops it */
+ assert.equal(tr.short('Trash run · Building 1 · Room 942'),'Building 1 · Room 942');assert.equal(tr.short('扔垃圾 · 1号楼 942室'),'1号楼 942室');assert.equal(tr.short('Buy milk'),'Buy milk');
+ assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(trash?require('../../utils/trash-run').short(rs[0].title):rs[0].title):"));
  /* 2026-12-06: the student confirm is one full-width button outside an empty card */
  assert.ok(view.includes('class="tk-confirm-wrap"><button class="tk-confirm" hover-class="tk-confirm-press" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button>'));
  /* 2026-12-06: Cancel job sheet sends the chosen reason with the same runnerCancel call */
