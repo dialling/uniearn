@@ -31,6 +31,12 @@
 
 > 以后最好给任务加一个正式的 `service` 字段（如 `gym`），不用再靠标题判断。
 
+## 两个校区都能看到、都能接（用户 2026-12-07 要求）
+
+订场是在西浦 App 线上完成的，所以健身券单现在以 `task_mode = online` 发出。
+小程序大厅会多拉一次另一个校区的 `GET /api/orders?status=pending&campus=<另一校区>`，只留线上任务。
+服务端请确认：**另一个校区的跑手接线上任务（`POST /api/orders/:id/accept`）不会因为校区不同被拒绝。**
+
 ## 小程序这边（已改，分支 ui-design）
 
 - 接单大厅：过了订场时间的健身券单不再显示（`utils/gym-coupon.js` `past()`）。

@@ -277,6 +277,17 @@ function setupEnv() {
     await xpOrders.hall();
     assert.ok(getUrls.some((u) => u.includes('/api/orders?status=pending&campus=taicang')), 'hall() must query pending with campus=taicang');
     assert.ok(getUrls.some((u) => u === '/api/orders?status=completed&limit=200'), 'hall() must query combined completed orders across all campuses');
+    // 2026-12-07: the hall also lists the other campus's open ONLINE tasks (e.g. Gym coupon bookings), and nothing else from it
+    {
+      const g0 = api.get, job = (id, extra) => ({ id, campus: 'sip', type: 'other', status: 'pending', payment_status: 'paid', price_cents: 300, publisher_id: 5, ...extra });
+      api.get = async (u) => (u === '/api/orders?status=pending&campus=sip'
+        ? { ok: true, list: [job(701, { task_mode: 'online', title: 'Gym coupon · Badminton · SIP · Fri 11 Dec 16:00–17:00' }), job(702, { task_mode: 'offline', title: 'Carry a box upstairs' }), job(703, { type: 'food', title: '外卖代取' })] }
+        : g0(u));
+      const ids = (await xpOrders.hall()).map((r) => r.id);
+      api.get = g0;
+      assert.ok(ids.includes('xp-701'), 'Taicang hall shows the SIP Gym coupon booking (online)');
+      assert.ok(!ids.includes('xp-702') && !ids.includes('xp-703'), 'other SIP jobs stay in SIP');
+    }
     const myRows = await xpOrders.mine();
     assert.ok(getUrls.some((u) => u === '/api/orders/mine?campus=taicang'), 'mine() must query campus=taicang');
     // Switching to SIP also sends campus=sip on mine()

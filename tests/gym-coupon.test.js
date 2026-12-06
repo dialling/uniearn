@@ -109,7 +109,7 @@ tap('sport','badminton');assert.equal(page.data.gymOneHour,'');hourTap(15);hourT
 (async()=>{
  page.setData({note:'2 players',phone:'13800000001'});await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;
- assert.equal(d.category,'task');assert.equal(d.taskMode,'offline');
+ assert.equal(d.category,'task');assert.equal(d.taskMode,'online','booked online, so both campuses see it (2026-12-07)');
  assert.equal(d.title,'Gym coupon · Badminton · Taicang · '+g.dayLabel(day,false)+' 19:00–21:00');
  assert.equal(d.dueAt,Date.parse(day+'T19:00:00+08:00'),'book it before the session starts');
  assert.equal(d.note,'2 players');assert.deepEqual(d.orderPictures,[]);

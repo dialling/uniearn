@@ -74,6 +74,8 @@ assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.stat
 assert.ok(reqJs.includes(`v.hint=v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
 assert.ok(taskWxml.includes(`<text class="hint" wx:if="{{gymUntil}}">`)&&taskWxml.includes(`<text class="hint" wx:elif="{{request.closesAt}}">`));
 assert.ok(read('docs/gym-coupon-expiry-server.md').includes('task_due_at'),'server note');
+// 2026-12-07: booked online in the XJTLU app, so it is an online task and both campuses' Jobs halls show it
+assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (user request): the booking is done online in the XJTLU app, so it is an online task and every campus's Jobs hall shows it */this.setData({gym:true,taskMode:'online',`));
 {// the server cancels at the booking time and refunds what the student paid; the app shows it as refunded
  global.getApp=()=>({globalData:{}});const xp=require('../utils/xp-orders'),reasons=require('../utils/customer-cancel-reasons');
  const r=xp.toRequest({id:9031,publisher_id:7,type:'other',title,status:'cancelled',payment_status:'refunded',cancel_reason:'超时无人接单',price_cents:300,pay_amount_cents:300,task_due_at:dueAt,created_at:'2026-12-07 10:00:00'});

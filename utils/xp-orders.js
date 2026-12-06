@@ -468,11 +468,15 @@ async function hall() {
     }
     return { list: out };
   }
-  const [openRes, doneRes, accRes, pickRes] = await Promise.all([
+  // 2026-12-07: online tasks (e.g. Gym coupon bookings) can be done from either campus, so the hall also lists the other
+  // campus's open online tasks (pages/jobs inCampus already shows online tasks from every campus)
+  const otherCid = tc.normalizeCampusId(tc.currentCampus(), 'sip') === 'taicang' ? 'sip' : 'taicang';
+  const [openRes, doneRes, accRes, pickRes, otherRes] = await Promise.all([
     api.get('/api/orders?status=pending&campus=' + cid).catch(() => ({})),
     allCompleted(),
     api.get('/api/orders?status=accepted&limit=50&campus=' + cid).catch(() => ({})),
     api.get('/api/orders?status=picked_up&limit=50&campus=' + cid).catch(() => ({})),
+    api.get('/api/orders?status=pending&campus=' + otherCid).catch(() => ({})),
   ]);
   const pick = (r) => (r && (r.list || r.orders)) || [];
   const rows = pick(openRes).map(o => toRequest(o))
@@ -480,6 +484,8 @@ async function hall() {
     // 进行中·公开进度：服务端只给已接单/已取货的公开单
     .concat(pick(accRes).map(o => toRequest(o)))
     .concat(pick(pickRes).map(o => toRequest(o)));
+  const seen = new Set(rows.map(r => r.id));
+  for (const r of pick(otherRes).map(o => toRequest(o))) if (r.category === 'task' && r.taskMode === 'online' && !seen.has(r.id)) { seen.add(r.id); rows.push(r); }
   store.update(s => { s.publicJobs = rows; });
   return rows;
 }
