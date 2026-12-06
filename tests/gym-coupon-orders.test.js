@@ -74,6 +74,12 @@ assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.stat
 assert.ok(reqJs.includes(`v.hint=v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
 assert.ok(taskWxml.includes(`<text class="hint" wx:if="{{gymUntil}}">`)&&taskWxml.includes(`<text class="hint" wx:elif="{{request.closesAt}}">`));
 assert.ok(read('docs/gym-coupon-expiry-server.md').includes('task_due_at'),'server note');
+{// the server cancels at the booking time and refunds what the student paid; the app shows it as refunded
+ global.getApp=()=>({globalData:{}});const xp=require('../utils/xp-orders'),reasons=require('../utils/customer-cancel-reasons');
+ const r=xp.toRequest({id:9031,publisher_id:7,type:'other',title,status:'cancelled',payment_status:'refunded',cancel_reason:'超时无人接单',price_cents:300,pay_amount_cents:300,task_due_at:dueAt,created_at:'2026-12-07 10:00:00'});
+ assert.equal(r.status,'refunded');assert.equal(r.service,'gym');assert.equal(r.refundAmount,'3.00','full refund of what was paid');
+ assert.equal(reasons.label(r.cancelReason,false),'No runner in time · auto-cancelled');
+ assert.ok(read('docs/gym-coupon-expiry-server.md').includes('一定要退款'),'the server note asks for the refund');}
 
 let def,acted=null,confirmed=0,toast='';global.Page=v=>def=v;
 const orders=require('../utils/orders'),ui=require('../utils/ui');

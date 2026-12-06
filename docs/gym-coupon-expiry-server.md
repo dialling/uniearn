@@ -19,7 +19,15 @@
 2. 到期时间 = `task_due_at`：
    - 订单返回 `expires_at_ms = task_due_at`（小程序 `toRequest` 读它作为 `closesAt`）；
    - 到了 `task_due_at` 订单还是 `pending` → 自动取消、全额退款，原因用现有的 `超时无人接单`。
-3. 已被接单的不受影响（跑手完成或取消走原流程）。
+3. **一定要退款**（用户 2026-12-07 特别强调）：走和现在「超时无人接单」一样的退款流程：
+   - 通过微信支付原路退回学生**实际付的钱**（`pay_amount_cents`，含后来加价的部分；用了优惠券就是折后金额）；
+   - 用了平台优惠券的，把券退回给学生（现有超时取消怎么退券就怎么退）；
+   - 订单 `status = cancelled`、`cancel_reason = 超时无人接单`，`payment_status` 先 `refunding`，微信退款成功后 `refunded`，并写 `refunded_at`；
+   - 退款失败要能重试（和现有超时退款一致），不能停在「已取消但没退钱」。
+4. 已被接单的不受影响（跑手完成或取消走原流程）。
+
+小程序收到 `cancelled` + `payment_status = refunded` 会显示「已退款」和退款金额，
+原因显示「超时无人接单，已自动取消」（`utils/xp-orders.js`、`utils/customer-cancel-reasons.js`，`tests/xp-expiry-refund.test.js` 已覆盖）。
 
 > 以后最好给任务加一个正式的 `service` 字段（如 `gym`），不用再靠标题判断。
 
