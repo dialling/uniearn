@@ -143,3 +143,11 @@ const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assi
  acted=null;page.setData({request:{id:'t1',category:'task',isRunner:true,status:'taken',title:'Bring a drink please',reward:3},gymSlip:null,photo:'',note:''});page.id='t1';await page.done();assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'');
  console.log('Gym coupon orders: coupon icon and booking slip in My orders and on the task page, QR code required to finish passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+// 2026-12-07 (full check): booking wording on the status note, take dialog, My orders hint and the posted pop-up; closed reports stop "waiting"
+{const note=read('utils/waiting-ticket.wxml');
+ for(const bit of ["request.status==='taken' && request.service==='gym'","request.status==='delivered' && request.service==='gym'","'Show the QR code at the sports centre, then confirm once it gets you in.'","'QR code sent. Waiting for the student to confirm.'"])assert.ok(note.includes(bit),'status note has '+bit);
+ assert.ok(note.indexOf("request.service==='gym'")<note.indexOf("request.status==='taken' && request.category==='task'"),'the booking note comes before the general task note');
+ assert.ok(read('pages/jobs/index.js').includes("'You earn ¥'+pay+'. Book it in the XJTLU app with your coupon before '+gymBy+', then send the booking QR code.'"),'take dialog says what to book and by when');
+ assert.ok(read('pages/requests/index.js').includes("v.status==='delivered'&&v.gym?"),'My orders hint for a sent QR code');
+ assert.ok(read('pages/task/index.wxml').includes(`<view class="yuni-route">{{gymSlip?(zh?'健身券':'Gym coupon')+' · '+gymSlip.sport+' · '+gymSlip.day:request.title}}</view>`),'posted pop-up uses the short title');
+ assert.ok(read('pages/order-feedback/index.js').includes("&&!!ticket&&ticket.status!=='closed'"),'a closed report is not waiting for the team');}
