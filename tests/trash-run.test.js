@@ -67,9 +67,14 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  const plateAt=view.indexOf('<block wx:if="{{trashPlate && !request.contactWaiting}}">'),doneAt=view.indexOf('class="flow-card tt-done"');
  assert.ok(plateAt>0&&doneAt>plateAt);
  const tv=view.slice(plateAt,view.indexOf('class="flow-card completion-card"'));/* finishing is its own card after the task card */assert.ok(view.includes('class="flow-card tt-done"')&&doneAt>view.indexOf('class="row task-reward"'));assert.ok(tv.includes('class="tt-fyi"')&&tv.includes("'Note for you'"),'the student note has its own box');
- for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','<button class="tt-link" bindtap="giveBack">','data-reason="mismatch" bindtap="giveBack"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
+ for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','bindtap="openCancelJob"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
  assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
+ /* 2026-12-06: Cancel job sheet sends the chosen reason with the same runnerCancel call */
+ require('../pages/task/index');const tk={...def,id:'xp-77',data:{...structuredClone(def.data),zh:false},setData(v){Object.assign(this.data,v);}};
+ tk.openCancelJob();assert.equal(tk.data.cancelJobOpen,true);sent=null;await tk.submitCancelJob();assert.equal(sent,null,'nothing is sent before a reason is chosen');
+ tk.pickCancelJob({currentTarget:{dataset:{value:'personal'}}});await tk.submitCancelJob();assert.deepEqual({a:sent.action,id:sent.id,r:sent.reason},{a:'runnerCancel',id:'xp-77',r:'personal'});assert.equal(tk.data.cancelJobOpen,false);
+ assert.ok(view.includes('bindtap="pickCancelJob"')&&view.includes('data-value="mismatch" bindtap="pickCancelJob"')&&view.includes('bindtap="submitCancelJob"'));
  /* 2026-12-06: offline task cards (Trash run included) show who posted them like takeaway; online help keeps its label */
  const hall=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
  assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.taskOffline}}" class="job-poster"')&&hall.includes("wx:if=\"{{item.category==='task' && !item.taskOffline}}\" class=\"nj-when is-task\""));

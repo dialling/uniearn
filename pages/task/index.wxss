@@ -243,11 +243,9 @@ button.task-icon::after{border:0}
 .tt-press{transform:scale(.97)}
 .tt-memo{flex:1;width:auto;height:160rpx;box-sizing:border-box;padding:20rpx 22rpx;border-radius:22rpx;background:#f6f5f1;font-size:27rpx;line-height:1.45;color:#16181c}
 button.tt-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:96rpx;margin:24rpx 0 0;padding:0 24rpx;border-radius:24rpx;background:#0b7a55;color:#fff;font-size:31rpx;font-weight:800}
-button.tt-go::after,button.tt-link::after{border:none}
+button.tt-go::after,button.tt-cancel::after{border:none}
 button.tt-go[disabled]{background:#e5e9e5;color:#8b958b}
 .tt-go-press{background:#09684a}
-.tt-out{display:flex;justify-content:center;gap:40rpx;margin-top:16rpx}
-button.tt-link{margin:0;padding:12rpx 4rpx;min-height:0;width:auto;background:none;font-size:25rpx;font-weight:600;line-height:1.4;color:#6b6860;text-decoration:underline;text-decoration-color:#cfccc3;text-underline-offset:6rpx}
 .page-dark .tt-kind,.page-dark .tt-pay-num,.page-dark .tt-name,.page-dark .tt-done-title,.page-dark .tt-title{color:#f0f2ee}
 .page-dark .tt-fyi{background:#3a3220;border-color:#5a4a26}
 .page-dark .tt-fyi-label{color:#f0c777}
@@ -255,7 +253,6 @@ button.tt-link{margin:0;padding:12rpx 4rpx;min-height:0;width:auto;background:no
 .page-dark .tt-title,.page-dark .tt-memo{background:#30362f;color:#f0f2ee}
 .page-dark .tt-shot{background:#24382d;border-color:#3f6a52}
 .page-dark .tt-shot-text{color:#9fd9b8}
-.page-dark button.tt-link{color:#b9bcb4}
 
 /* 2026-12-06 Trash run: where to go is a light address row, same wording as the address the student picked */
 .tt-where{display:flex;align-items:center;gap:22rpx;padding:26rpx 28rpx;border-radius:24rpx;background:#f1f7f3;border:2rpx solid #d3e8da}
@@ -265,3 +262,11 @@ button.tt-link{margin:0;padding:12rpx 4rpx;min-height:0;width:auto;background:no
 .page-dark .tt-where{background:#24382d;border-color:#3f6a52}
 .page-dark .tt-place{color:#f0f2ee}
 .page-dark .tt-detail{color:#b8c7bd}
+
+/* 2026-12-06 Trash run: "Cancel job" like the takeaway pickup card; reasons in the same sheet */
+button.tt-cancel{display:flex;align-items:center;justify-content:center;width:100%;min-height:82rpx;margin:14rpx 0 0;padding:0 24rpx;border-radius:20rpx;background:#f9eee7;color:#b45321;border:1rpx solid #efd9cb;font-size:27rpx;font-weight:700;box-sizing:border-box}
+button.tt-cancel[disabled]{background:#eeede8;color:#95998f;border-color:transparent}
+.tt-cancel-press{background:#f3e2d7}
+.page-dark button.tt-cancel{background:#3c2c23;color:#f4b582;border-color:#614434}
+.cancel-sheet .soft{margin-top:16rpx}
+.cancel-sheet .action-row{margin-top:22rpx}
