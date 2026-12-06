@@ -347,11 +347,19 @@ button.tk-confirm::after{border:none}
 .page-dark .confirm-row .btn.report-btn{background:#242522;color:#f4a06e;border-color:#5a3a26}
 .page-dark .confirm-info{background:#2b2d29}
 /* 2026-12-07: Laundry, wash / dry under the door plaque */
-.tt-care{display:flex;align-items:center;flex-wrap:wrap;gap:14rpx;margin-top:18rpx}
-.tt-care-chip{padding:8rpx 22rpx;border-radius:99rpx;background:#e8f0fb;color:#1f5fae;font-size:26rpx;font-weight:800}
-.tt-care-where{font-size:24rpx;color:#6b6860;line-height:1.4}
-.page-dark .tt-care-chip{background:#1f2f44;color:#9cc3f2}
-.page-dark .tt-care-where{color:#a3a09a}
+.tt-care{margin-top:18rpx;padding:20rpx 24rpx;border-radius:24rpx;background:#eef4fb;font-variant-numeric:tabular-nums}
+.tt-care-label{margin-bottom:6rpx;font-size:23rpx;font-weight:700;color:#1f5fae}
+.tt-care-row{display:flex;align-items:baseline;gap:14rpx;padding:8rpx 0}
+.tt-care-name{flex:1;min-width:0;font-size:29rpx;font-weight:800;color:#16181c}
+.tt-care-min{flex:none;font-size:22rpx;color:#6b6860}
+.tt-care-fee{flex:none;min-width:64rpx;text-align:right;font-size:27rpx;font-weight:800;color:#1c2a54}
+.tt-care-sum{margin-top:10rpx;padding-top:14rpx;border-top:3rpx dashed #c8d6ea;font-size:24rpx;font-weight:700;color:#1c2a54}
+.tt-care-where{margin-top:8rpx;font-size:23rpx;color:#6b6860;line-height:1.4}
+.page-dark .tt-care{background:#1f2a38}
+.page-dark .tt-care-label{color:#9cc3f2}
+.page-dark .tt-care-name,.page-dark .tt-care-fee,.page-dark .tt-care-sum{color:#e9eef6}
+.page-dark .tt-care-min,.page-dark .tt-care-where{color:#a3a09a}
+.page-dark .tt-care-sum{border-top-color:#344457}
 /* 2026-12-07: Laundry pickup time under the door plaque */
 .tt-when{display:flex;align-items:center;gap:22rpx;margin-top:16rpx;padding:22rpx 28rpx;border-radius:24rpx;background:#fff7e8;border:2rpx solid #f3dfb5}
 .tt-when-icon{flex:none;width:60rpx;height:60rpx}

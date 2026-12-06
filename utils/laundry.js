@@ -1,44 +1,60 @@
 // 2026-12-07: Laundry post form (Taicang service grid, switch: feature-flags tcLaundryForm).
-// The student picks Wash, Dry or both and one of their saved dorm addresses; the runner collects the basket at the room door,
-// does it and brings it back to the door. The machine fee is part of the reward (user decision, 2026-12-07).
-// Where it is done: drying is at the laundry centre; wash only may also be done by a runner in the same building
+// The student picks the machine programs from the campus laundry app (user screenshots, 2026-12-07) and one of their saved
+// dorm addresses; the runner collects the basket at the room door, runs exactly those programs and brings it back.
+// The runner pays the machines, so the order price = machine fees + what the student offers the runner.
+// Where it is done: drying is at the laundry centre; a wash without drying may also be done by a runner in the same building
 // who has a washer in their room.
 // No new order fields (user OK, 2026-12-07, "like Trash run"): building and room travel as the order's dorm/room,
-// gender as dorm_type, and the title carries the choice and the door: "Laundry · Wash + dry · Building 1 · Room 942".
+// gender as dorm_type, and the title carries the programs and the door:
+// "Laundry · Standard wash + High heat dry · Building 1 · Room 942" / "洗衣服 · 标准洗+高温烘干 · 1号楼 942室".
 const campus = require('./campus');
 const enabled = serviceId => !!require('./feature-flags').tcLaundryForm && serviceId === 'laundry';
-const CARE = ['wash', 'dry'];
-const WORD = { wash: ['洗衣', 'Wash'], dry: ['烘干', 'Dry'] };
-// ['wash','dry'] → "Wash + dry" / "洗衣+烘干"; always in the order wash, dry
-function careLabel(care, zh) {
-  const list = CARE.filter(c => (care || []).includes(c));
-  if (!list.length) return '';
-  if (zh) return list.map(c => WORD[c][0]).join('+');
-  return list.map((c, i) => (i ? WORD[c][1].toLowerCase() : WORD[c][1])).join(' + ');
-}
-// the two tiles on the form
-function options(care, zh) {
-  return CARE.map(id => ({ id, label: WORD[id][zh ? 0 : 1], on: (care || []).includes(id) }));
-}
-function title(care, code, room, zh) {
-  const what = careLabel(care, zh), r = String(room || '').replace(/\s/g, '');
+// [id, zh, en, minutes, fee ¥, hint zh, hint en]; prices and times as shown in the laundry app. Low heat drying has no price yet.
+const WASH = [
+  ['quick', '快洗', 'Quick wash', 15, 5, '适用不太脏的衣物', 'Clothes that arenʼt very dirty'],
+  ['standard', '标准洗', 'Standard wash', 25, 7, '适合常规衣物', 'Everyday clothes'],
+  ['warm', '标准洗+40度', 'Standard wash 40°C', 28, 10, '', ''],
+  ['spin', '单脱', 'Spin only', 3, 2, '只脱水', 'Spins the water out, no washing']
+];
+const DRY = [
+  ['high', '高温烘干', 'High heat dry', 50, 8, '', ''],
+  ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', '']
+];
+const CLEAN = ['clean', '桶自洁', 'Drum clean', 3, 2, '先清洁洗衣桶再洗', 'Cleans the drum before your wash'];
+const ALL = [CLEAN, ...WASH, ...DRY];
+const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
+const norm = sel => ({ wash: WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', dry: DRY.some(p => p[0] === (sel && sel.dry)) ? sel.dry : '', clean: !!(sel && sel.clean && sel.wash) });
+// the chosen programs in the order the runner runs them: drum clean, wash, dry
+function steps(sel) { const v = norm(sel); return [v.clean && CLEAN, WASH.find(p => p[0] === v.wash), DRY.find(p => p[0] === v.dry)].filter(Boolean); }
+const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
+// receipt lines: [{ label: 'Standard wash', min: 25, fee: 7, feeText: '7' }, …]
+const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
+const label = (sel, zh) => steps(sel).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + ');
+// the form's three groups
+function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry === p[0])), clean: row(CLEAN, zh, v.clean) }; }
+function title(sel, code, room, zh) {
+  const what = label(sel, zh), r = String(room || '').replace(/\s/g, '');
   if (!what || !code || !r) return '';
   return zh ? '洗衣服 · ' + what + ' · ' + code + ' ' + r + '室' : 'Laundry · ' + what + ' · ' + campus.buildingLabel(code, 'en') + ' · Room ' + r;
 }
 // Recognised by the title this form writes ("Laundry · …" / "洗衣服 · …"); older free-text posts ("Laundry: …") stay plain tasks.
 const HEAD = /^\s*(Laundry|洗衣服)\s*·\s*/;
-const isLaundry = t => !!require('./feature-flags').tcLaundryForm && HEAD.test(String(t || '')) && care(t).length > 0;
-// the choice read back from the title, in either language
-function care(t) {
-  const what = String(t || '').replace(HEAD, '').split(' · ')[0] || '';
-  return CARE.filter(c => WORD[c].some(w => new RegExp('(^|[+\\s])' + w + '($|[+\\s])', 'i').test(what)));
+// the programs read back from the title, in either language (longest names first: "标准洗+40度" before "标准洗")
+function read(t) {
+  let what = String(t || '').replace(HEAD, '').split(' · ')[0] || '';
+  const names = ALL.flatMap(p => [[p, p[1]], [p, p[2]]]).sort((x, y) => y[1].length - x[1].length), got = [];
+  for (const [p, name] of names) { const i = what.toLowerCase().indexOf(name.toLowerCase()); if (i >= 0 && !got.includes(p)) { got.push(p); what = what.slice(0, i) + '|' + what.slice(i + name.length); } }
+  const w = WASH.find(p => got.includes(p)), d = DRY.find(p => got.includes(p));
+  return norm({ wash: w ? w[0] : '', dry: d ? d[0] : '', clean: got.includes(CLEAN) });
 }
-// what the runner and the student see: { care: ['wash'], label: 'Wash', where: 'Laundry centre, or your own washer' }
-function parse(t, zh) {
+const isLaundry = t => { if (!require('./feature-flags').tcLaundryForm || !HEAD.test(String(t || ''))) return false; const v = read(t); return !!(v.wash || v.dry); };
+// what the runner and the student see; with the order reward, keepText = what the runner keeps after paying the machines
+function parse(t, zh, reward) {
   if (!isLaundry(t)) return null;
-  const c = care(t), dry = c.includes('dry');
+  const sel = read(t), dry = !!sel.dry;
   return {
-    care: c, label: careLabel(c, zh),
+    sel, label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
+    keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel)).toFixed(2) : '',
     // for the runner
     where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '洗衣中心，或同楼跑手自己房间的洗衣机' : 'Laundry centre, or a washer in your own room in the same building'),
     // for the student on the post form
@@ -84,4 +100,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, CARE, careLabel, options, title, isLaundry, care, parse, short, OPEN, CLOSE, days, check, when, past };
+module.exports = { enabled, WASH, DRY, CLEAN, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };

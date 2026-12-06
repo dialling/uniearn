@@ -412,3 +412,4 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jobs-page .nj-task-genders{display:flex;flex-wrap:wrap;gap:8rpx;margin-top:12rpx}
 .jobs-page .nj-task-genders .badge.hall-gender{margin:0!important}
 .nj-laundry-when{margin:12rpx 0 0}
+.nj-laundry-fee{margin:10rpx 0 0;font-size:23rpx;line-height:1.4;color:#6b6860}

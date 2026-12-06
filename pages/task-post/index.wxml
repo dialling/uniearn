@@ -18,16 +18,32 @@
 
  <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
  <block wx:if="{{trash||laundry}}">
-  <!-- 2026-12-07 Laundry: Wash and Dry, either or both (the machine fee is part of the reward) -->
+  <!-- 2026-12-07 Laundry (user screenshots of the campus laundry app): the student picks the exact programs, with the machine
+       prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'要做什么？':'What should the runner do?'}}</text></view>
-   <view class="gy-centres" role="group" aria-label="{{zh?'洗衣或烘干，可以都选':'Wash, dry or both'}}">
-    <view wx:for="{{laundryOptions}}" wx:key="id" class="gy-centre {{item.on?'on':''}}" role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="laundryPick">
-     <text class="gy-centre-name">{{item.label}}</text>
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'选洗衣程序':'Choose the programs'}}</text></view>
+   <view class="lw-group">{{zh?'洗衣':'Wash'}}</view>
+   <view class="lw-list" role="radiogroup" aria-label="{{zh?'洗衣程序':'Wash program'}}">
+    <view wx:for="{{laundryPrograms.wash}}" wx:key="id" class="lw-row {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}} ¥{{item.feeText}}" hover-class="gy-press" data-group="wash" data-value="{{item.id}}" bindtap="laundryPick">
+     <view class="lw-dot"/>
+     <view class="lw-main"><text class="lw-name">{{item.label}}</text><text class="lw-sub">≈{{item.min}} {{zh?'分钟':'min'}}{{item.hint?' · '+item.hint:''}}</text></view>
+     <text class="lw-fee">¥{{item.feeText}}</text>
+    </view>
+    <view wx:if="{{laundrySel.wash}}" class="lw-row lw-extra {{laundryPrograms.clean.on?'on':''}}" role="checkbox" aria-checked="{{laundryPrograms.clean.on}}" aria-label="{{laundryPrograms.clean.label}} ¥{{laundryPrograms.clean.feeText}}" hover-class="gy-press" data-group="clean" data-value="clean" bindtap="laundryPick">
      <view class="tr-check"/>
+     <view class="lw-main"><text class="lw-name">{{zh?'先'+laundryPrograms.clean.label:laundryPrograms.clean.label+' first'}}</text><text class="lw-sub">≈{{laundryPrograms.clean.min}} {{zh?'分钟':'min'}} · {{laundryPrograms.clean.hint}}</text></view>
+     <text class="lw-fee">+¥{{laundryPrograms.clean.feeText}}</text>
     </view>
    </view>
-   <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。':'.'):(zh?'可以只选一项，也可以都选。':'Pick one or both.')}}</view>
+   <view class="lw-group lw-group-dry">{{zh?'烘干':'Dry'}}</view>
+   <view class="lw-list" role="radiogroup" aria-label="{{zh?'烘干程序':'Dry program'}}">
+    <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-row {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}} ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick">
+     <view class="lw-dot"/>
+     <view class="lw-main"><text class="lw-name">{{item.label}}</text><text class="lw-sub">≈{{item.min}} {{zh?'分钟':'min'}}{{item.hint?' · '+item.hint:''}}</text></view>
+     <text class="lw-fee">¥{{item.feeText}}</text>
+    </view>
+   </view>
+   <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、一个烘干程序，或两个都选。价格和洗衣房 App 一样。':'Pick a wash, a dry, or one of each. Prices are the same as in the laundry app.')}}</view>
   </view>
   <view class="flow-card tp-card tr-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/{{laundry?'home':'trash'}}.svg"/><text>{{laundry?(zh?'到哪个门口取送？':'Which door?'):(zh?'垃圾在哪里？':'Where are the bags?')}}</text><text wx:if="{{trashAddrs.length}}" class="tr-change" role="button" bindtap="trashManage">{{zh?'更换':'Change'}}</text></view>
@@ -153,12 +169,19 @@
  <!-- 3 Offer -->
  <view class="flow-card task-fee-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{ui.price}}</text></view>
+  <!-- 2026-12-07 Laundry: the machine fees as a receipt (the runner pays them), then what the student offers the runner -->
+  <view wx:if="{{laundry}}" class="lw-receipt" aria-label="{{zh?'机器费用':'Machine fees'}}">
+   <view wx:for="{{laundryLines}}" wx:key="id" class="lw-line"><text class="lw-line-name">{{item.label}}</text><text class="lw-line-min">≈{{item.min}} {{zh?'分钟':'min'}}</text><text class="lw-line-fee">¥{{item.feeText}}</text></view>
+   <view wx:if="{{!laundryLines.length}}" class="lw-line lw-line-empty"><text class="lw-line-name">{{zh?'还没选程序':'No programs yet'}}</text><text class="lw-line-fee">¥0</text></view>
+   <view class="lw-line lw-line-sum"><text class="lw-line-name">{{zh?'机器费用，跑手代付':'Machines, paid by your runner'}}</text><text class="lw-line-fee">¥{{laundryFee}}</text></view>
+  </view>
+  <view wx:if="{{laundry}}" class="lw-offer-label">{{zh?'给跑手的跑腿费':'For your runner'}}</view>
   <view class="tp-offer">
    <view class="tp-round" role="button" aria-label="{{zh?'减少':'Lower'}}" data-delta="-1" bindtap="changePrice">−</view>
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center">{{laundry?(zh?'赏金里包含洗衣机、烘干机的费用。':'The reward also covers the machine fee.'):ui.typeAny}}</view>
+  <view class="tp-note tp-center">{{laundry?(validPrice?(zh?'共 ¥'+total+'：机器 ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+' for the machines, ¥'+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
  </view>
 
  <view class="flow-bottom task-bottom tp-bottom">
