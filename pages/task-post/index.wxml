@@ -40,8 +40,8 @@
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/gym.svg"/><text>{{zh?'在哪个体育馆？':'Which sports centre?'}}</text></view>
    <view class="gy-centres" role="radiogroup" aria-label="{{zh?'体育馆':'Sports centre'}}">
-    <view wx:for="{{gymCentres}}" wx:key="id" class="gy-centre {{gymCentre===item.id?'on':''}}" role="radio" aria-checked="{{gymCentre===item.id}}" hover-class="gy-press" data-field="centre" data-value="{{item.id}}" bindtap="gymPick">
-     <view class="tp-grow"><view class="gy-centre-name">{{item.label}}</view><view class="gy-centre-addr">{{item.addr}}</view></view>
+    <view wx:for="{{gymCentres}}" wx:key="id" class="gy-centre {{gymCentre===item.id?'on':''}}" role="radio" aria-checked="{{gymCentre===item.id}}" aria-label="{{item.label}}" hover-class="gy-press" data-field="centre" data-value="{{item.id}}" bindtap="gymPick">
+     <text class="gy-centre-name">{{item.code}}</text>
      <view class="tr-check"/>
     </view>
    </view>

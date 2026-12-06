@@ -22,7 +22,8 @@ const CENTRES = [
 ];
 const enabled = serviceId => !!require('./feature-flags').tcGymForm && serviceId === 'gym';
 const L = zh => (zh ? 0 : 1);
-function centres(zh) { return CENTRES.map(c => ({ id: c.id, label: zh ? c.zh : c.en, addr: zh ? c.addrZh : c.addrEn })); }
+// 2026-12-06: the picker shows just SIP / TC side by side (user request); the full name is the screen-reader label
+function centres(zh) { return CENTRES.map(c => ({ id: c.id, code: c.id === 'tc' ? 'TC' : 'SIP', label: zh ? c.zh : c.en, addr: zh ? c.addrZh : c.addrEn })); }
 // each sport has a white line icon (assets/sports/<id>.svg) shown on a round violet tile, like the XJTLU sports app
 function sports(centreId, zh) { const c = CENTRES.find(x => x.id === centreId); return c ? c.sports.map(id => ({ id, label: S[id][L(zh)], icon: '/assets/sports/' + id + '.svg' })) : []; }
 // 8 sports per swipe page (4 across, 2 rows)

@@ -12,6 +12,8 @@ assert.ok(sip.includes('Climbing')&&sip.includes('Rowing machine')&&!sip.include
 assert.ok(tc.includes('Swimming')&&tc.includes('Pickleball')&&!tc.includes('Climbing'));
 assert.deepEqual(g.sports('',false),[],'no sports before a centre is chosen');
 assert.equal(g.sports('tc',true)[1].label,'羽毛球');
+// 2026-12-06: the centre picker shows just SIP and TC, side by side
+assert.deepEqual(g.centres(false).map(c=>c.code),['SIP','TC']);assert.deepEqual(g.centres(true).map(c=>c.code),['SIP','TC']);
 // 2026-12-06: every sport has its own icon file, shown 8 per swipe page (4 × 2) like the XJTLU sports app
 for(const c of ['sip','tc'])for(const x of g.sports(c,false)){assert.equal(x.icon,'/assets/sports/'+x.id+'.svg');assert.ok(fs.existsSync(path.join(root,x.icon)),'icon for '+x.id);}
 assert.deepEqual(g.pages(g.sports('sip',false)).map(p=>p.length),[8,8]);assert.deepEqual(g.pages(g.sports('tc',false)).map(p=>p.length),[8,8,2]);
