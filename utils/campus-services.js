@@ -34,4 +34,12 @@ function loadBanner(page, zh) {
 // day and load 50 at a time, so 1,000 finished jobs stay quick to scroll. Tapping a row opens the same order view as before.
 const compactDone = campusId => !!require('./feature-flags').tcCompactDone && campusId === 'taicang';
 const thousands = n => { const d = String(Math.floor(Number(n) || 0)); let out = ''; for (let i = 0; i < d.length; i++) out += (i && (d.length - i) % 3 === 0 ? ',' : '') + d[i]; return out; };
-module.exports = { SERVICES, tiles, service, enabled, bannerOn, loadBanner, compactDone, thousands };
+// 2026-12-06: no Filter button on Taicang (switch: feature-flags tcNoFilter). Only the type chips choose what shows, so any
+// gender, dorm area, building or time filter left over from before is cleared and cannot hide jobs unseen.
+const noFilter = campusId => !!require('./feature-flags').tcNoFilter && campusId === 'taicang';
+// with no Filter button, the guide's "find jobs" step points at the type chips instead
+function guideSteps(steps, hideFilter, zh) {
+  if (!hideFilter) return steps;
+  return steps.map(s => s.target === '#filter' ? { ...s, target: '#type-chips', text: zh ? '点任务类型，只看外卖、快递或其他任务。' : 'Tap a type to see only takeaway, parcels or other tasks.' } : s);
+}
+module.exports = { SERVICES, tiles, service, enabled, bannerOn, loadBanner, compactDone, thousands, noFilter, guideSteps };
