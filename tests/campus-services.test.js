@@ -11,6 +11,8 @@ for(const zh of [true,false]){const t=svc.tiles(zh);assert.equal(t.length,8);
 assert.deepEqual(svc.tiles(false).map(s=>s.id),['takeout','parcel','trash','gym','laundry','market','carpool','task']);
 for(const id of ['trash','gym','laundry','market','carpool'])for(const zh of [true,false]){const s=svc.service(id,zh);assert.ok(s&&s.start&&s.hint&&s.label,id);}
 assert.equal(svc.service('takeout',false),null);
+// Parcels opens the parcel post form straight away, not the "What do you want to do?" chooser (2026-12-06)
+assert.equal(svc.tiles(false).find(s=>s.id==='parcel').url,'/pages/create/index?mode=request&category=parcel');
 // the Jobs template shows the grid only when there are tiles and taps the real handler
 const wxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
 assert.match(wxml,/wx:if="\{\{services\.length\}\}" class="svc-grid"/);assert.match(wxml,/data-url="\{\{svc\.url\}\}" bindtap="openService"/);
