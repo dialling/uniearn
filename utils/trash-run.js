@@ -27,4 +27,17 @@ function title(code, room, zh) {
 // so a Trash run is recognised by the title this form writes ("Trash run · …" / "扔垃圾 · …"; older posts "Trash run: …").
 // Replace with the server's own field once it exists. Off with tcTrashForm.
 const isTrash = t => !!require('./feature-flags').tcTrashForm && /^\s*(Trash run|扔垃圾)\s*[·:：]/i.test(String(t || ''));
-module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash };
+// 2026-12-06: the runner's door plaque on pages/task: building, room, floor and dorm type from the order's own fields.
+// No room (older title-only posts) → room '' and the page shows the title instead. Not a Trash run → null.
+function plate(r, zh) {
+  if (!r || r.service !== 'trash') return null;
+  const room = validRoom(r.room) ? cleanRoom(r.room) : '';
+  const floor = Number(r.floor) || campus.floorOfRoom(room) || 0;
+  return {
+    building: r.dorm ? campus.buildingLabel(r.dorm, zh ? 'zh' : 'en') : '',
+    room: r.dorm ? room : '',
+    floor: floor ? (zh ? floor + ' 楼' : 'Floor ' + floor) : '',
+    gender: GENDER[r.dormGender] ? GENDER[r.dormGender][zh ? 0 : 1] : ''
+  };
+}
+module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate };

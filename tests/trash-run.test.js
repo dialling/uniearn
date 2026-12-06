@@ -55,5 +55,17 @@ page.setData({note:'2 bags by the door',phone:'13800000001'});
  assert.ok(fs.readFileSync(path.join(root,'utils/runner-trip-card.js'),'utf8').includes(`service:trashTrip?'trash':''`),'runner trip cards carry trash');
  // other tasks are unchanged: no dorm, room or note
  const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({});assert.equal(other.data.trash,false);
+ // 2026-12-06 runner task page: door plaque from the order's own fields, trash-only finish area wired to the real handlers
+ assert.deepEqual(tr.plate({service:'trash',dorm:'3号楼',room:'512',floor:5,dormGender:'male'},false),{building:'Building 3',room:'512',floor:'Floor 5',gender:"Men's dorm"});
+ assert.deepEqual(tr.plate({service:'trash',dorm:'3号楼',room:'1218',dormGender:'female'},true),{building:'3号楼',room:'1218',floor:'12 楼',gender:'女生宿舍'});
+ assert.equal(tr.plate({service:'trash',title:'Trash run: two bags outside room 305'},false).room,'','older title-only posts have no plaque room');
+ assert.equal(tr.plate({service:'',dorm:'3号楼',room:'512'},false),null);
+ assert.ok(fs.readFileSync(path.join(root,'pages/task/index.js'),'utf8').includes("trashPlate:require('../../utils/trash-run').plate(r,zh)"));
+ const plateAt=view.indexOf('<block wx:if="{{trashPlate && !request.contactWaiting}}">'),doneAt=view.indexOf('class="tt-done"');
+ assert.ok(plateAt>0&&doneAt>plateAt);
+ const tv=view.slice(plateAt,view.indexOf('class="task-completion"'));
+ for(const bit of ['{{trashPlate.building}}','{{trashPlate.room}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','<button class="tt-link" bindtap="giveBack">','data-reason="mismatch" bindtap="giveBack"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
+ assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
+ assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
  console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');
 })().catch(e=>{console.error(e);process.exit(1);});
