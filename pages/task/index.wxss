@@ -333,3 +333,16 @@ button.tk-confirm::after{border:none}
 .page-dark .gr-row-press{background:#2e2620}
 .page-dark .gr-paused .gr-time{background:#3a2e1c}
 .page-dark .gr-paused .gr-clock{color:#f0b35e}
+/* 2026-12-07: Gym coupon finished step, same as takeaway's (pages/request/index.wxss) */
+.task-page .gq-done{margin-bottom:24rpx}
+.task-page .confirm-row{display:flex;align-items:center;gap:16rpx;margin-top:16rpx}
+.task-page .confirm-row .btn{flex:1;min-width:0;margin:0}
+.task-page .confirm-row .btn.confirm-main{background:#0b7a55;color:#fff}
+.task-page .confirm-row .btn.report-btn{background:#fff;color:#c2410c;border:2rpx solid #f2c4a8}
+.task-page .confirm-row .btn.report-btn[disabled]{color:#c9b8ab;border-color:#eee3da}
+.task-page .confirm-info{flex:none;display:flex;align-items:center;justify-content:center;width:64rpx;height:64rpx;border-radius:50%;background:#f0efea}
+.task-page .confirm-info image{width:34rpx;height:34rpx}
+.task-page .confirm-info-press{opacity:.6}
+.page-dark .confirm-row .btn.confirm-main{background:#6fd0a8;color:#16181c}
+.page-dark .confirm-row .btn.report-btn{background:#242522;color:#f4a06e;border-color:#5a3a26}
+.page-dark .confirm-info{background:#2b2d29}

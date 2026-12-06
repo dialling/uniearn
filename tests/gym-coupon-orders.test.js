@@ -99,10 +99,17 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.deepEqual(rr.list(order,false,false).map(x=>x.label),['The QR code doesnʼt work','Wrong booking','Something else']);
  assert.equal(rr.label('Task not completed',false,order),'The QR code doesnʼt work');assert.equal(rr.label('Task not completed',false),'Task not completed','other tasks keep their words');
  assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Customer not responding','Something else'],'the runner keeps runner reasons');}
-// 2026-12-07 (redesign): one review card for the student and the runner: a time tile, one sentence, one report row
-{const card=taskWxml.slice(taskWxml.indexOf('class="gr-card'),taskWxml.indexOf('<view class="flow-card tk-details">'));
- assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip && gymAuto.clock && request.status==='delivered' && (request.isMine || request.isRunner)}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">`),'shown to both');
- for(const bit of [`{{request.feedbackOpen?(zh?'暂停':'Paused'):gymAuto.clock}}`,`{{request.feedbackOpen?(zh?'处理中':'On hold'):gymAuto.day}}`,"'Confirms itself when your booking ends'","'Paid when the booking ends'","'Your pay is on hold'",'bindtap="openReport"','aria-disabled="{{!gymCanReport}}"','bindtap="openFeedback"','/assets/icons/flag-orange.svg'])assert.ok(card.includes(bit),'review card has '+bit);
+// 2026-12-07 (user request): the student's finished step is takeaway's (pages/request): total line, green confirm, "Something's wrong", each with an info button
+{const done=taskWxml.slice(taskWxml.indexOf('class="flow-card gq-done"'),taskWxml.indexOf('class="gr-card'));
+ assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');
+ assert.ok(taskWxml.includes(`request.status==='delivered' && !gymSlip}}" class="tk-confirm-wrap"`),'no second blue confirm for a booking');
+ for(const bit of ["'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'",'class="btn confirm-main" bindtap="confirm"','bindtap="gymConfirmInfo"','class="btn outline report-btn" disabled="{{!gymCanReport || request.feedbackOpen}}" bindtap="openReport"',"'Somethingʼs wrong'",'bindtap="gymReportInfo"','/assets/icons/info-muted.svg'])assert.ok(done.includes(bit),'finished card has '+bit);
+ const css=read('pages/task/index.wxss'),ref=read('pages/request/index.wxss');
+ for(const c of ['background:#0b7a55','color:#c2410c;border:2rpx solid #f2c4a8','width:64rpx;height:64rpx;border-radius:50%;background:#f0efea'])assert.ok(css.includes(c)&&ref.includes(c),'same look as takeaway: '+c);
+ const card=taskWxml.slice(taskWxml.indexOf('class="gr-card'),taskWxml.indexOf('<view class="flow-card tk-details">'));
+ assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip && gymAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">`),'the runner keeps the payout card');
+ for(const bit of [`{{request.feedbackOpen?(zh?'暂停':'Paused'):gymAuto.clock}}`,"'Paid when the booking ends'","'Your pay is on hold'",'bindtap="openFeedback"','/assets/icons/flag-orange.svg'])assert.ok(card.includes(bit),'runner card has '+bit);
+ assert.ok(!card.includes('openReport'),'the runner card has no student report row');
  assert.ok(!taskWxml.includes('gq-info'),'no loose info buttons');
  assert.deepEqual(g.tile(Date.parse('2026-12-09T19:00:00+08:00'),false,Date.parse('2026-12-09T10:00:00+08:00')),{clock:'19:00',day:'Today'});
  assert.deepEqual(g.tile(Date.parse('2026-12-10T19:00:00+08:00'),false,Date.parse('2026-12-09T10:00:00+08:00')),{clock:'19:00',day:'Tomorrow'});
@@ -114,7 +121,7 @@ const orders=require('../utils/orders'),ui=require('../utils/ui');
 orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async(t,c,b)=>{confirmed++;buttons=b;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
 let picked=null;ui.photo=async sources=>{picked=sources;return 'qr.png';};
 require('../pages/task/index');
-for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob','openReport','openFeedback'])assert.equal(typeof def[h],'function',h+' is a page handler');
+for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob','openReport','openFeedback','gymConfirmInfo','gymReportInfo'])assert.equal(typeof def[h],'function',h+' is a page handler');
 const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},refresh(){}};
 (async()=>{
  page.setData({zh:false,request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt),photo:'',note:''});
