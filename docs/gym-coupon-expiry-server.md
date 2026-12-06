@@ -36,6 +36,8 @@
 订场是在西浦 App 线上完成的，所以健身券单现在以 `task_mode = online` 发出。
 小程序大厅会多拉一次另一个校区的 `GET /api/orders?status=pending&campus=<另一校区>`，只留线上任务。
 服务端请确认：**另一个校区的跑手接线上任务（`POST /api/orders/:id/accept`）不会因为校区不同被拒绝。**
+小程序接单时带 `{ campus: 跑手当前校区 }`；预览里的模拟服务端对不同校区返回 `CAMPUS_MISMATCH`，所以现在另一个校区能看到但接不了。
+请对 `task_mode = online` 的任务跳过这个校区检查（2026-12-07 走查发现）。
 
 ## 小程序这边（已改，分支 ui-design）
 
