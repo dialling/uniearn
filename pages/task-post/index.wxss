@@ -100,30 +100,23 @@
 .tp-service-name{font-size:30rpx;font-weight:800;line-height:1.3}
 .page-dark .tp-service{background:#242522}
 
-/* 2026-12-06 Trash run: pick a saved dorm address (one row each, green when chosen), then photo and note */
-.tr-list{display:flex;flex-direction:column;gap:14rpx}
-.tr-addr{display:flex;align-items:center;gap:20rpx;padding:22rpx 24rpx;border-radius:26rpx;background:#f6f5f1;border:3rpx solid transparent}
-.tr-addr.on{background:#eef6f1;border-color:#1d6b47}
+/* 2026-12-06 Trash run: one calm address row (place large, dorm type small), Change in the heading; the check only appears when there is a choice */
+.tr-change{margin-left:auto;padding:6rpx 0 6rpx 20rpx;font-size:26rpx;font-weight:700;color:#1d6b47}
+.tr-list{display:flex;flex-direction:column;gap:12rpx}
+.tr-addr{display:flex;align-items:center;gap:20rpx;padding:24rpx 28rpx;border-radius:24rpx;background:#f6f5f1;border:3rpx solid transparent}
+.tr-addr.pickable.on{background:#f1f7f3;border-color:#1d6b47}
 .tr-press{transform:scale(.985)}
-.tr-addr-icon,.tr-empty-icon{flex:none;width:72rpx;height:72rpx;padding:10rpx;box-sizing:border-box;border-radius:22rpx;background:#fff}
-.tr-addr-place{font-size:33rpx;font-weight:800;line-height:1.3;color:#16181c;font-variant-numeric:tabular-nums}
-.tr-addr.on .tr-addr-place{color:#145236}
-.tr-addr-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6rpx 12rpx;margin-top:6rpx;font-size:23rpx;color:#6b6860}
-.tr-gender{padding:2rpx 12rpx;border-radius:10rpx;background:#e6efe9;color:#1d6b47;font-weight:650}
-.tr-default{padding:2rpx 12rpx;border-radius:10rpx;background:#ecebe6;color:#6b6860}
-.tr-radio{flex:none;width:40rpx;height:40rpx;box-sizing:border-box;border-radius:50%;border:3rpx solid #c9c6bd;background:#fff}
-.tr-addr.on .tr-radio{border:12rpx solid #1d6b47}
-.tr-actions{display:flex;align-items:center;justify-content:space-between;margin-top:18rpx}
-.tr-link{padding:6rpx 0;font-size:25rpx;font-weight:700;color:#1d6b47}
-.tr-link-quiet{color:#7a776e;font-weight:600}
-.tr-empty{display:flex;align-items:center;gap:20rpx;padding:24rpx;border-radius:26rpx;border:2rpx dashed #9cc7ae;background:#f2f8f4}
+.tr-addr-place{font-size:34rpx;font-weight:800;line-height:1.3;color:#16181c;font-variant-numeric:tabular-nums}
+.tr-addr-sub{margin-top:4rpx;font-size:24rpx;color:#7a776e}
+.tr-check{flex:none;width:40rpx;height:40rpx;box-sizing:border-box;border-radius:50%;border:3rpx solid #cfccc3}
+.tr-addr.on .tr-check{border:none;background:#1d6b47 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/26rpx no-repeat}
+.tr-empty{padding:26rpx 28rpx;border-radius:24rpx;border:2rpx dashed #9cc7ae;background:#f2f8f4}
 .tr-empty-title{font-size:29rpx;font-weight:800;color:#145236}
-.tr-sees{margin-top:18rpx;color:#3f5c4c;font-weight:600}
+.tr-empty-sub{margin-top:6rpx;font-size:23rpx;color:#6b6860}
 .tr-optional{margin-left:auto;font-size:22rpx;font-weight:600;color:#8a877e}
 .tr-photo-add{margin-top:0}
 .tr-note{min-height:150rpx;margin-top:20rpx}
 .page-dark .tr-addr,.page-dark .tr-empty{background:#30362f}
-.page-dark .tr-addr.on{background:#24382d;border-color:#5fb487}
+.page-dark .tr-addr.pickable.on{background:#24382d;border-color:#5fb487}
 .page-dark .tr-addr-place{color:#f0f2ee}
-.page-dark .tr-addr.on .tr-addr-place,.page-dark .tr-empty-title,.page-dark .tr-link{color:#9fd9b8}
-.page-dark .tr-sees{color:#a9d3bb}
+.page-dark .tr-change,.page-dark .tr-empty-title{color:#9fd9b8}

@@ -19,19 +19,14 @@
  <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
  <block wx:if="{{trash}}">
   <view class="flow-card tp-card tr-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/trash.svg"/><text>{{zh?'垃圾在哪里？':'Where are the bags?'}}</text></view>
-   <view wx:if="{{!trashAddrs.length}}" class="tr-empty" hover-class="tr-press" role="button" bindtap="trashAdd"><image class="tr-empty-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/><view class="tp-grow"><view class="tr-empty-title">{{zh?'添加你的宿舍地址':'Add your dorm address'}}</view><view class="tp-note">{{zh?'楼栋、房间号和男女生宿舍，设置一次以后直接选。':'Building, room and dorm type. Set it once, pick it next time.'}}</view></view></view>
-   <block wx:else>
-    <view class="tr-list" role="radiogroup" aria-label="{{zh?'宿舍地址':'Dorm address'}}">
-     <view wx:for="{{trashAddrs}}" wx:key="id" class="tr-addr {{trashRouteId===item.id?'on':''}}" role="radio" aria-checked="{{trashRouteId===item.id}}" hover-class="tr-press" data-id="{{item.id}}" bindtap="trashPick">
-      <image class="tr-addr-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/>
-      <view class="tp-grow"><view class="tr-addr-place">{{item.place}}</view><view class="tr-addr-meta"><text>{{item.label}}</text><text wx:if="{{item.genderLabel}}" class="tr-gender">{{item.genderLabel}}</text><text wx:if="{{item.default}}" class="tr-default">{{zh?'默认':'Default'}}</text></view></view>
-      <view class="tr-radio"/>
-     </view>
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/trash.svg"/><text>{{zh?'垃圾在哪里？':'Where are the bags?'}}</text><text wx:if="{{trashAddrs.length}}" class="tr-change" role="button" bindtap="trashManage">{{zh?'更换':'Change'}}</text></view>
+   <view wx:if="{{!trashAddrs.length}}" class="tr-empty" hover-class="tr-press" role="button" bindtap="trashAdd"><view class="tr-empty-title">{{zh?'+ 添加你的宿舍地址':'+ Add your dorm address'}}</view><view class="tr-empty-sub">{{zh?'楼栋、房间号和男女生宿舍，设置一次以后直接用。':'Building, room and dorm type. Set it once.'}}</view></view>
+   <view wx:else class="tr-list" role="radiogroup" aria-label="{{zh?'宿舍地址':'Dorm address'}}">
+    <view wx:for="{{trashAddrs}}" wx:key="id" class="tr-addr {{trashRouteId===item.id?'on':''}} {{trashAddrs.length>1?'pickable':''}}" role="radio" aria-checked="{{trashRouteId===item.id}}" hover-class="{{trashAddrs.length>1?'tr-press':'none'}}" data-id="{{item.id}}" bindtap="trashPick">
+     <view class="tp-grow"><view class="tr-addr-place">{{item.place}}</view><view wx:if="{{item.genderLabel}}" class="tr-addr-sub">{{item.genderLabel}}</view></view>
+     <view wx:if="{{trashAddrs.length>1}}" class="tr-check"/>
     </view>
-    <view class="tr-actions"><text class="tr-link" bindtap="trashAdd">+ {{zh?'添加宿舍地址':'Add a dorm address'}}</text><text class="tr-link tr-link-quiet" bindtap="trashManage">{{zh?'管理':'Manage'}}</text></view>
-   </block>
-   <view wx:if="{{trashPreview}}" class="tp-note tr-sees">{{(zh?'跑手在接单大厅看到：':'Runners see: ')+trashPreview}}</view>
+   </view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片和备注':'Photo and note'}}</text><text class="tr-optional">{{zh?'选填':'Optional'}}</text></view>

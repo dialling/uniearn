@@ -12,7 +12,7 @@ assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-c
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
 const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<!-- 1 What -->'));
 assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
-assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
+assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('class="tr-change" role="button" bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
 assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash}}" class="flow-card deadline-card">'),'no deadline on Trash run');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
@@ -32,7 +32,7 @@ require('../pages/task-post/index');
 const page={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};
 page.onLoad({service:'trash'});
 assert.equal(page.data.trash,true);assert.equal(page.data.trashRouteId,'r1');assert.equal(page.data.trashDorm,'2号楼');assert.equal(page.data.trashRoom,'305');assert.equal(page.data.trashGender,'male');assert.equal(page.data.deadlineMode,'none');assert.equal(page.data.deadlineReady,true);
-assert.equal(page.data.trashAddrs.length,2,'the Other place is left out');assert.equal(page.data.trashAddrs[0].place,'Building 2 · Room 305');assert.equal(page.data.trashAddrs[0].genderLabel,"Men's dorm");
+assert.equal(page.data.trashAddrs.length,2,'the Other place is left out');assert.equal(page.data.trashAddrs[0].place,'Building 2, Room 305');assert.equal(page.data.trashAddrs[0].genderLabel,"Men's dorm");
 assert.equal(page.data.title,'Trash run · Building 2 · Room 305');assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post trash run · ¥/);
 page.trashUse(null);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Add your dorm address');
 page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trashRouteId,'r2');

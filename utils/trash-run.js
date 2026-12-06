@@ -15,7 +15,7 @@ function dorms(zh) {
   return list.filter(r => r.destinationType !== 'place' && r.dorm && validRoom(r.room)).map(r => ({
     id: r.id, dorm: r.dorm, room: cleanRoom(r.room), gender: r.dormGender || '', default: !!r.default,
     label: r.name && !['My dorm', '我的宿舍'].includes(r.name) ? r.name : (zh ? '我的宿舍' : 'My dorm'),
-    place: zh ? campus.buildingLabel(r.dorm, 'zh') + ' ' + cleanRoom(r.room) + '室' : campus.buildingLabel(r.dorm, 'en') + ' · Room ' + cleanRoom(r.room),
+    place: zh ? campus.buildingLabel(r.dorm, 'zh') + ' ' + cleanRoom(r.room) + '室' : campus.buildingLabel(r.dorm, 'en') + ', Room ' + cleanRoom(r.room),
     genderLabel: GENDER[r.dormGender] ? GENDER[r.dormGender][zh ? 0 : 1] : ''
   }));
 }
