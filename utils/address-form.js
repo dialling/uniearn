@@ -4,7 +4,7 @@ function activeAreas(){return tc.isTaicang()?(tc.AREAS||[]):campus.AREAS;}
 function activeBuildings(){return tc.isTaicang()?tc.buildings():campus.buildings();}
 function automaticContact(profile={},fallback={}){
  const verification=profile.verification||{},owner=String(profile.name&&profile.name!=='Student'?profile.name:verification.studentName||fallback.owner||'').trim();
- const phone=String(profile.phone||profile.wechatPhone||verification.phone||fallback.phone||'').replace(/\s/g,''),fallbackGender=fallback.destinationType==='place'?fallback.recipientGender:fallback.dormGender;
+ const phone=String(require('./my-phone').get()||verification.phone||fallback.phone||'').replace(/\s/g,''),fallbackGender=fallback.destinationType==='place'?fallback.recipientGender:fallback.dormGender;
  const gender=['male','female'].includes(verification.gender)?verification.gender:['male','female'].includes(fallbackGender)?fallbackGender:'';
  return {owner,phone,gender};
 }
@@ -32,7 +32,7 @@ module.exports=function addressForm(editing=false){return {
  onUnload(){this.contactClosed=true;},
  onShow(){const zh=store.get().language!=='en',areas=activeAreas();const patch={zh,areaLabels:areas.map(a=>zh?a.zh:a.en)};if(areas.length===1&&this.data.form.area<0)patch['form.area']=0;this.setData(patch);if(wx.setNavigationBarTitle)wx.setNavigationBarTitle({title:this.orderMode?(zh?'仅修改本单':'Edit for this order'):editing?(zh?'编辑常用地址':'Edit address'):(this.data.form.destinationType==='place'?(zh?'添加其他地址':'Add another address'):(zh?'新增常用地址':'New address'))});this.syncBuildings();},
  syncBuildings(){const areas=activeAreas(),a=areas[this.data.form.area],b=a?a.buildings:activeBuildings(),lang=this.data.zh?'zh':'en';this.setData({buildings:b,buildingLabels:b.map(x=>campus.buildingLabel(x,lang))});},
- field(e){this.setData({['form.'+e.currentTarget.dataset.field]:e.detail.value});},
+ field(e){if(e.currentTarget.dataset.field==='phone')require('./my-phone').remember(e.detail.value);this.setData({['form.'+e.currentTarget.dataset.field]:e.detail.value});},
  chooseType(e){const value=e.currentTarget.dataset.value;if(this.data.saving||!['dorm','place'].includes(value)||value===this.data.form.destinationType)return;const patch={'form.destinationType':value};if(value==='place'&&!editing){patch['form.owner']=this.autoContact.owner;patch['form.phone']=this.autoContact.phone;patch['form.recipientGender']=this.autoContact.gender;patch.phoneText=routes.formatPhone(this.autoContact.phone);}this.setData(patch);},
  chooseGender(e){const value=e.currentTarget.dataset.value;if(['male','female'].includes(value))this.setData({[this.data.form.destinationType==='place'?'form.recipientGender':'form.dormGender']:value});},
  area(e){this.setData({'form.area':Number(e.detail.value),'form.building':-1});this.syncBuildings();},

@@ -7,7 +7,7 @@ Page({
   data: {zh:true, dark:false, draft:'', initial:'U', canSave:false, saving:false, error:'', avatar:'', avatarBusy:false},
   onLoad() {
     const p = require('../../utils/store').get().profile || {};
-    this.setData({ phoneDraft: String(p.phone || '').replace(/\s/g, '') });
+    this.setData({ phoneDraft: String(p.phone || require('../../utils/my-phone').get() || '').replace(/\s/g, '') });
     const {language, meAppearance, profile} = store.get();
     if (!profile.onboarded || profile.loggedOut) return wx.navigateBack();
     const zh = language !== 'en';
@@ -24,7 +24,7 @@ Page({
       error:''
     });
   },
-  phoneInput(e) { this.setData({phoneDraft:String(e.detail.value||'').replace(/\D/g,'').slice(0,11)}); },
+  phoneInput(e) { const v=String(e.detail.value||'').replace(/\D/g,'').slice(0,11);require('../../utils/my-phone').remember(v);this.setData({phoneDraft:v}); },
   input(e) { this.updateDraft(e.detail.value); },
   // The picture saves on its own, so choosing one never needs the name button.
   async pickAvatar() {
