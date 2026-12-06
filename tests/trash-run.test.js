@@ -1,4 +1,5 @@
-// 2026-12-06: Trash run post form. No Offline/Online choice; the runner gets the building and room (title + dorm/room),
+// 2026-12-06: Trash run post form. No Offline/Online choice and no deadline; the student picks a saved dorm address
+// (gender, building, room), which the runner gets as title + dorm/room + dorm type,
 // and the student's photo and note are optional. The note travels as the order description and shows on the task page.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),tr=require('../utils/trash-run'),flags=require('../utils/feature-flags');
@@ -10,8 +11,9 @@ assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-c
 // template: every handler and field the trash cards use exists, and the help-type switch is only in the other branch
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
 const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<!-- 1 What -->'));
-assert.ok(trash.includes('bindchange="trashBuilding"')&&trash.includes('range="{{trashBuildingLabels}}"'));
-assert.ok(trash.includes('bindinput="trashRoomInput"')&&trash.includes('value="{{trashRoom}}"'));
+assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
+assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
+assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash}}" class="flow-card deadline-card">'),'no deadline on Trash run');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
 assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');
@@ -23,20 +25,21 @@ let def;global.Page=x=>{def=x;};global.getApp=()=>({globalData:{}});
 const storage={};global.wx={getStorageSync:k=>storage[k],setStorageSync:(k,v)=>{storage[k]=v;},removeStorageSync:k=>{delete storage[k];},redirectTo(o){global.wx.last=o.url;},showToast(){},getSystemInfoSync:()=>({})};
 const store=require('../utils/store');store.reset();
 store.update(s=>{s.language='en';s.profile={...s.profile,onboarded:true,loggedOut:false,campusId:'taicang',universityId:'xjtlu',accountId:'a1',phone:'13800000001',name:'Mia'};
- s.routes=[{id:'r1',accountId:'a1',campusId:'taicang',default:true,name:'My dorm',station:'x',dorm:'2号楼',room:'305',destinationType:'dorm'}];});
+ s.routes=[{id:'r1',accountId:'a1',campusId:'taicang',default:true,name:'My dorm',station:'x',dorm:'2号楼',room:'305',dormGender:'male',destinationType:'dorm'},{id:'r2',accountId:'a1',campusId:'taicang',name:'Friend',station:'x',dorm:'3号楼',room:'512',dormGender:'female',destinationType:'dorm'},{id:'r3',accountId:'a1',campusId:'taicang',name:'Library',station:'x',deliveryAddress:'Library gate',destinationType:'place'}];});
 require('../utils/util').getToken=()=>'t';
 const orders=require('../utils/orders');let sent=null;orders.act=async(action,args)=>{sent={action,...args};return {id:'xp-1'};};orders.upload=async p=>p;
 require('../pages/task-post/index');
 const page={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};
 page.onLoad({service:'trash'});
-assert.equal(page.data.trash,true);assert.equal(page.data.trashDorm,'2号楼');assert.equal(page.data.trashRoom,'305');assert.equal(page.data.trashSaved,true);
+assert.equal(page.data.trash,true);assert.equal(page.data.trashRouteId,'r1');assert.equal(page.data.trashDorm,'2号楼');assert.equal(page.data.trashRoom,'305');assert.equal(page.data.trashGender,'male');assert.equal(page.data.deadlineMode,'none');assert.equal(page.data.deadlineReady,true);
+assert.equal(page.data.trashAddrs.length,2,'the Other place is left out');assert.equal(page.data.trashAddrs[0].place,'Building 2 · Room 305');assert.equal(page.data.trashAddrs[0].genderLabel,"Men's dorm");
 assert.equal(page.data.title,'Trash run · Building 2 · Room 305');assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post trash run · ¥/);
-page.trashRoomInput({detail:{value:''}});assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Add your room number');
-const i=page.data.trashBuildings.findIndex(b=>b.code==='3号楼');page.trashBuilding({detail:{value:i}});page.trashRoomInput({detail:{value:'512'}});
+page.trashUse(null);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Add your dorm address');
+page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trashRouteId,'r2');
 page.setData({note:'2 bags by the door',phone:'13800000001'});
 (async()=>{await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;
- assert.equal(d.title,'Trash run · Building 3 · Room 512');assert.equal(d.dorm,'3号楼');assert.equal(d.room,'512');assert.equal(d.note,'2 bags by the door');assert.equal(d.taskMode,'offline');
+ assert.equal(d.title,'Trash run · Building 3 · Room 512');assert.equal(d.dorm,'3号楼');assert.equal(d.room,'512');assert.equal(d.note,'2 bags by the door');assert.equal(d.dormGender,'female');assert.equal(d.taskMode,'offline');
  // 2026-12-06 icon: a Trash run (guessed from its title until the server stores the kind) shows the trash icon everywhere
  assert.deepEqual(['Trash run · Building 3 · Room 512','扔垃圾 · 3号楼 512室','Trash run: two bags','Bring a drink','My trash run'].map(tr.isTrash),[true,true,true,false,false]);
  const xp=require('../utils/xp-orders');

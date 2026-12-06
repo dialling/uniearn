@@ -20,13 +20,18 @@
  <block wx:if="{{trash}}">
   <view class="flow-card tp-card tr-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/trash.svg"/><text>{{zh?'垃圾在哪里？':'Where are the bags?'}}</text></view>
-   <view class="tr-plate">
-    <picker class="tr-cell" range="{{trashBuildingLabels}}" value="{{trashBuildingIndex<0?0:trashBuildingIndex}}" bindchange="trashBuilding"><view class="tr-hit" role="button" aria-label="{{zh?'选择楼栋':'Choose building'}}"><text class="tr-cap">{{zh?'楼栋':'Building'}}</text><view class="tr-big-row"><text class="tr-big {{trashDorm?'':'tr-empty'}}">{{trashDorm?trashBuildings[trashBuildingIndex].num:(zh?'选择':'Pick')}}</text><view class="tr-chev"/></view></view></picker>
-    <view class="tr-rule"/>
-    <view class="tr-cell"><text class="tr-cap">{{zh?'房间号':'Room'}}</text><input always-embed class="tr-big tr-input" type="text" value="{{trashRoom}}" bindinput="trashRoomInput" maxlength="6" placeholder="305" placeholder-class="tr-ph" aria-label="{{zh?'房间号':'Room number'}}"/></view>
-   </view>
-   <view class="tp-note tr-sees">{{trashPreview?((zh?'跑手在接单大厅看到：':'Runners see: ')+trashPreview):(zh?'选择楼栋，再填写房间号。':'Pick your building, then type your room number.')}}</view>
-   <view wx:if="{{trashSaved}}" class="tp-note">{{zh?'已从你的常用宿舍地址带入。':'Filled from your saved dorm.'}}</view>
+   <view wx:if="{{!trashAddrs.length}}" class="tr-empty" hover-class="tr-press" role="button" bindtap="trashAdd"><image class="tr-empty-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/><view class="tp-grow"><view class="tr-empty-title">{{zh?'添加你的宿舍地址':'Add your dorm address'}}</view><view class="tp-note">{{zh?'楼栋、房间号和男女生宿舍，设置一次以后直接选。':'Building, room and dorm type. Set it once, pick it next time.'}}</view></view></view>
+   <block wx:else>
+    <view class="tr-list" role="radiogroup" aria-label="{{zh?'宿舍地址':'Dorm address'}}">
+     <view wx:for="{{trashAddrs}}" wx:key="id" class="tr-addr {{trashRouteId===item.id?'on':''}}" role="radio" aria-checked="{{trashRouteId===item.id}}" hover-class="tr-press" data-id="{{item.id}}" bindtap="trashPick">
+      <image class="tr-addr-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/>
+      <view class="tp-grow"><view class="tr-addr-place">{{item.place}}</view><view class="tr-addr-meta"><text>{{item.label}}</text><text wx:if="{{item.genderLabel}}" class="tr-gender">{{item.genderLabel}}</text><text wx:if="{{item.default}}" class="tr-default">{{zh?'默认':'Default'}}</text></view></view>
+      <view class="tr-radio"/>
+     </view>
+    </view>
+    <view class="tr-actions"><text class="tr-link" bindtap="trashAdd">+ {{zh?'添加宿舍地址':'Add a dorm address'}}</text><text class="tr-link tr-link-quiet" bindtap="trashManage">{{zh?'管理':'Manage'}}</text></view>
+   </block>
+   <view wx:if="{{trashPreview}}" class="tp-note tr-sees">{{(zh?'跑手在接单大厅看到：':'Runners see: ')+trashPreview}}</view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片和备注':'Photo and note'}}</text><text class="tr-optional">{{zh?'选填':'Optional'}}</text></view>
@@ -52,7 +57,7 @@
  </view>
 
  <!-- 2 When -->
- <view wx:if="{{!tripId}}" class="flow-card deadline-card">
+ <view wx:if="{{!tripId && !trash}}" class="flow-card deadline-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{ui.doneBy}}</text></view>
   <view class="tp-seg" role="radiogroup">
    <view class="tp-seg-item {{deadlineMode==='none'?'on':''}}" role="radio" aria-checked="{{deadlineMode==='none'}}" data-mode="none" bindtap="setDeadlineMode">{{ui.noDeadline}}</view>
