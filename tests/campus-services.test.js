@@ -15,7 +15,7 @@ assert.equal(svc.service('takeout',false),null);
 const wxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
 assert.match(wxml,/wx:if="\{\{services\.length\}\}" class="svc-grid"/);assert.match(wxml,/data-url="\{\{svc\.url\}\}" bindtap="openService"/);
 let def;global.Page=x=>{def=x;};global.wx={getStorageSync:()=>null,setStorageSync(){},removeStorageSync(){}};global.getApp=()=>({globalData:{}});
-require('../pages/jobs/index');assert.equal(typeof def.openService,'function');
+require('../pages/jobs/index');const jobs=def;assert.equal(typeof jobs.openService,'function');
 // the service name alone is not enough text to post
 const store=require('../utils/store');store.reset();store.update(s=>{s.language='en';});
 delete require.cache[require.resolve('../pages/task-post/index')];require('../pages/task-post/index');
@@ -23,4 +23,15 @@ const form={...def,data:structuredClone(def.data),setData(v){Object.assign(this.
 form.onLoad({service:'trash'});
 assert.equal(form.data.title,'Trash run: ');assert.equal(form.data.validTitle,false);
 form.setData({title:'Trash run: two bags at 305'});form.handleTotal();assert.equal(form.data.validTitle,true);
+// banner space: Taicang only, shows the server's News banner, falls back to the Uniearn card when none is set
+assert.equal(flags.tcBanner,true);assert.equal(svc.bannerOn('taicang'),true);assert.equal(svc.bannerOn('sip'),false);
+assert.match(wxml,/wx:if="{{tcBanner&&banner}}" class="tc-banner"[^>]*bindtap="openBanner"/);assert.match(wxml,/binderror="bannerImageError"/);assert.match(wxml,/wx:elif="{{tcBanner}}" class="tc-banner tc-banner-own"/);
+assert.equal(typeof jobs.openBanner,'function');assert.equal(typeof jobs.bannerImageError,'function');
+assert.ok(fs.existsSync(path.join(root,'assets/yuni-deliver.png')));
+(async()=>{const news=require('../utils/news'),real=news.call,page={data:{},setData(v){Object.assign(this.data,v);}};
+ news.call=async()=>({banner:{id:'b1',image:'https://pararouter.cn/u/ad.png',titleZh:'广告',titleEn:'Ad'},bannerConfigured:true});
+ await svc.loadBanner(page,false);assert.equal(page.data.banner.imageURL,'https://pararouter.cn/u/ad.png');assert.equal(page.data.banner.title,'Ad');
+ news.call=async()=>({banner:null,bannerConfigured:false});await svc.loadBanner(page,false);assert.equal(page.data.banner,null);
+ news.call=async()=>{throw Error('offline');};page.data.banner={imageURL:'x'};await svc.loadBanner(page,false);
+ news.call=real;console.log('Taicang banner: server banner shows, none set shows the Uniearn card, offline keeps what was there.');})();
 console.log('Taicang service grid: 8 tiles open real pages, Taicang only, service text still needs the student\'s words.');

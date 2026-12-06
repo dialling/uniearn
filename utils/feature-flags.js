@@ -1,4 +1,5 @@
 // 外卖/夜市的「可接受送至宿舍一楼大厅」保留代码但关闭；未经用户明确要求不得打开 lobbyDelivery。
 // 快递代取按用户要求开放这个选项（parcelLobbyDelivery）。
 // 2026-12-06: Taicang Jobs page service grid (utils/campus-services.js). Set false to go back to the old Jobs page.
-module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true};
+// 2026-12-06: tcBanner = banner space at the top of the Taicang Jobs page. Set false to hide it.
+module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true};

@@ -18,4 +18,16 @@ function service(id, zh) {
   const s = SERVICES.find(x => x.id === id && x.startZh);
   return s ? { id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, start: zh ? s.startZh : s.startEn, hint: zh ? s.hintZh : s.hintEn } : null;
 }
-module.exports = { SERVICES, tiles, service, enabled };
+// 2026-12-06: banner space at the top of the Taicang Jobs page (switch: feature-flags tcBanner). It shows the banner set on the
+// server for News (/api/news), so one upload appears on News and here. With no banner set it shows a Uniearn card instead.
+const bannerOn = campusId => !!require('./feature-flags').tcBanner && campusId === 'taicang';
+function loadBanner(page, zh) {
+  const news = require('./news');
+  page.setData({ banner: news.readCachedBanner(zh) });
+  return news.call('newsList', { limit: 1 }).then(r => {
+    const b = news.displayBanner(r.banner, zh), old = page.data.banner;
+    news.writeCachedBanner(b);
+    if (!(b && old && old.imageURL === b.imageURL)) page.setData({ banner: b });
+  }).catch(() => {});
+}
+module.exports = { SERVICES, tiles, service, enabled, bannerOn, loadBanner };
