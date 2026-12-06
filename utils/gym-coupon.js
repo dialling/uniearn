@@ -32,14 +32,13 @@ const WEEK = { zh: ['周日', '周一', '周二', '周三', '周四', '周五', 
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayStart = key => Date.parse(key + 'T00:00:00+08:00');
 function dayLabel(key, zh) { const p = time.parts(dayStart(key)); return zh ? p.month + '月' + p.day + '日 ' + WEEK.zh[p.weekday] : WEEK.en[p.weekday] + ' ' + p.day + ' ' + MONTH[p.month - 1]; }
-// the next 7 days in China time; a day with no bookable hour left is skipped
+// 2026-12-06: today and the next 6 days in China time, all 7 in one row (no sideways scroll, like the XJTLU app).
+// Today is always listed; once it has no bookable hour left it is shown greyed out (open: false).
 function days(zh, now = Date.now()) {
   const out = [];
-  for (let i = 0; out.length < 7 && i < 8; i++) {
-    const key = time.dayKey(now + i * time.DAY);
-    if (!slots(key, 1, now).some(s => s.open)) continue;
-    const p = time.parts(dayStart(key));
-    out.push({ key, top: i === 0 ? (zh ? '今天' : 'Today') : i === 1 ? (zh ? '明天' : 'Tomorrow') : WEEK[zh ? 'zh' : 'en'][p.weekday], num: zh ? p.month + '/' + p.day : String(p.day) });
+  for (let i = 0; i < 7; i++) {
+    const key = time.dayKey(now + i * time.DAY), p = time.parts(dayStart(key));
+    out.push({ key, top: i === 0 ? (zh ? '今天' : 'Today') : WEEK[zh ? 'zh' : 'en'][p.weekday], num: String(p.day), open: slots(key, 1, now).some(s => s.open) });
   }
   return out;
 }
@@ -47,7 +46,7 @@ const pad = n => String(n).padStart(2, '0');
 // hourly start times; a slot needs 30 minutes' notice so the runner has time to book it, and must end by 21:00
 function slots(key, hours = 1, now = Date.now()) {
   const out = [];
-  for (let h = OPEN; h < CLOSE; h++) { const at = dayStart(key) + h * 3600000; out.push({ time: pad(h) + ':00', hour: h, at, open: at - now >= 30 * 60000 && h + hours <= CLOSE }); }
+  for (let h = OPEN; h < CLOSE; h++) { const at = dayStart(key) + h * 3600000; out.push({ time: pad(h) + ':00', end: pad(h + 1) + ':00', hour: h, at, open: at - now >= 30 * 60000 && h + hours <= CLOSE }); }
   return out;
 }
 const range = (hour, hours) => pad(hour) + ':00–' + pad(hour + hours) + ':00';

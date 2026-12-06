@@ -63,18 +63,15 @@
   </view>
   <view wx:if="{{gymSport}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候？':'When?'}}</text></view>
-   <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
-    <view wx:for="{{gymDays}}" wx:key="key" class="gy-day {{gymDay===item.key?'on':''}}" role="radio" aria-checked="{{gymDay===item.key}}" hover-class="gy-press" data-field="day" data-value="{{item.key}}" bindtap="gymPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
-   </scroll-view>
+   <!-- 2026-12-06: all 7 days in one row (today first, greyed out once it has no hours left); one row per bookable hour, like the XJTLU booking screen -->
+   <view class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
+    <view wx:for="{{gymDays}}" wx:key="key" class="gy-day {{gymDay===item.key?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{gymDay===item.key}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-field="day" data-value="{{item.key}}" bindtap="gymPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
+   </view>
    <block wx:if="{{gymDay}}">
-    <view class="tp-seg gy-length" role="radiogroup" aria-label="{{zh?'时长':'How long'}}">
-     <view class="tp-seg-item {{gymHours===1?'on':''}}" role="radio" aria-checked="{{gymHours===1}}" data-field="hours" data-value="1" bindtap="gymPick">{{zh?'1 小时':'1 hour'}}</view>
-     <view class="tp-seg-item {{gymHours===2?'on':''}}" role="radio" aria-checked="{{gymHours===2}}" data-field="hours" data-value="2" bindtap="gymPick">{{zh?'2 小时':'2 hours'}}</view>
+    <view class="gy-hours" aria-label="{{zh?'时间':'Time'}}">
+     <view wx:for="{{gymSlots}}" wx:key="hour" class="gy-hour {{item.on?'on':''}} {{item.lead?'lead':''}} {{item.join?'join':''}} {{item.plus?'plus':''}}" role="checkbox" aria-checked="{{item.on}}" hover-class="gy-press" data-hour="{{item.hour}}" bindtap="gymPickTime"><text class="gy-hour-time">{{item.time}}</text><text class="gy-hour-end">– {{item.end}}</text><text wx:if="{{item.plus}}" class="gy-hour-add">{{zh?'+1 小时':'+1 hour'}}</text><view wx:if="{{item.on && !item.join}}" class="gy-hour-tick"/></view>
     </view>
-    <view class="gy-times" role="radiogroup" aria-label="{{zh?'开始时间':'Start time'}}">
-     <view wx:for="{{gymSlots}}" wx:key="hour" class="gy-time {{gymHour===item.hour?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{gymHour===item.hour}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-hour="{{item.hour}}" bindtap="gymPickTime">{{item.time}}</view>
-    </view>
-    <view class="tp-note">{{zh?'体育馆开放 10:00–21:00。至少提前 30 分钟，跑手才来得及订。':'Open 10:00–21:00. Pick a slot at least 30 minutes ahead so your runner can book it.'}}</view>
+    <view class="tp-note">{{gymHour?(gymHours===2?(zh?'已选 2 小时。点其中一小时可改回 1 小时。':'2 hours chosen. Tap one of them to go back to 1 hour.'):(zh?'想订 2 小时？再点下一个小时。':'Need 2 hours? Tap the next hour too.')):(zh?'选一个开始时间。体育馆 10:00–21:00 开放，30 分钟内的时段已隐藏。':'Tap a start time. Open 10:00–21:00; times less than 30 minutes away are hidden.')}}</view>
    </block>
   </view>
   <view wx:if="{{gymCentre}}" class="gy-slip" aria-label="{{zh?'预约单':'Booking slip'}}">
