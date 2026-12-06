@@ -73,8 +73,8 @@ assert.equal(g.past({service:'',dueAt:Date.now()-1}),false,'other tasks are not 
  assert.equal(gone(at('2026-12-07T17:00')),false,'same clock time on another day does not count');
  assert.equal(gone(at('2026-12-11T15:59')),false);assert.equal(gone(at('2026-12-11T16:00')),true,'booked day, booked time');assert.equal(gone(at('2026-12-12T09:00')),true);}
 assert.equal(g.until(g.parse(title,false,dueAt)),'Mon 7 Dec 18:00');assert.equal(g.until(null),'');
-assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.status==='waiting'&&inCampus(r)&&!require('../../utils/gym-coupon').past(r))`));
-assert.ok(reqJs.includes(`v.hint=v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
+assert.ok(read('pages/jobs/index.js').includes(`open=mergedRows.filter(r=>r.status==='waiting'&&inCampus(r)&&!require('../../utils/gym-coupon').past(r)`));
+assert.ok(reqJs.includes(`:v.status==='waiting'&&gymUntil?`)&&reqJs.includes(`const gymUntil=v.gym&&v.dueAt&&!(v.closesAt&&v.closesAt<v.dueAt)`),'poster card: until the booking time, unless the server says earlier');
 assert.ok(taskWxml.includes(`<text class="hint" wx:if="{{gymUntil}}">`)&&taskWxml.includes(`<text class="hint" wx:elif="{{request.closesAt}}">`));
 assert.ok(read('docs/gym-coupon-expiry-server.md').includes('task_due_at'),'server note');
 // 2026-12-07: booked online in the XJTLU app, so it is an online task and both campuses' Jobs halls show it

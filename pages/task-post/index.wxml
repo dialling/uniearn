@@ -39,6 +39,17 @@
     </view>
    </view>
   </view>
+  <!-- 2026-12-07 (user request): Laundry, when the runner comes to the door: a day, then a one-hour window -->
+  <view wx:if="{{laundry}}" class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候来取？':'When should the runner come?'}}</text></view>
+   <view class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
+    <view wx:for="{{laundryDays}}" wx:key="key" class="gy-day {{laundryDay===item.key?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{laundryDay===item.key}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-value="{{item.key}}" bindtap="laundryDayPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
+   </view>
+   <view wx:if="{{laundryDay}}" class="gy-hours" role="radiogroup" aria-label="{{zh?'时间':'Time'}}">
+    <view wx:for="{{laundrySlots}}" wx:key="hour" class="gy-hour {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-hour="{{item.hour}}" bindtap="laundryHourPick"><text class="gy-hour-time">{{item.time}}</text><text class="gy-hour-end">– {{item.end}}</text><view wx:if="{{item.on}}" class="gy-hour-tick"/></view>
+   </view>
+   <view class="tp-note">{{laundryWhen?(zh?'跑手会在 '+laundryWhen+' 到你门口取走洗衣篮。':'Pickup '+laundryWhen+'. Your runner comes to your door to take the basket.'):(zh?'选一个小时，跑手在这段时间内上门取。30 分钟内的时段已隐藏。':'Pick an hour; your runner comes to your door within it. Times less than 30 minutes away are hidden.')}}</view>
+  </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片或备注':'Photo or note'}}</text><text class="tr-need {{photos.length||note||laundry?'ok':''}}">{{photos.length||note?(zh?'已填写':'Added'):laundry?(zh?'选填':'Optional'):(zh?'至少填一项':'Add one')}}</text></view>
    <view wx:if="{{!photos.length}}" class="tp-photo-add tr-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{laundry?(zh?'拍一下洗衣篮':'Add a photo of the basket'):(zh?'拍一下垃圾袋':'Add a photo of the bags')}}</text><text class="tp-photo-count">0/3</text></view>

@@ -352,3 +352,11 @@ button.tk-confirm::after{border:none}
 .tt-care-where{font-size:24rpx;color:#6b6860;line-height:1.4}
 .page-dark .tt-care-chip{background:#1f2f44;color:#9cc3f2}
 .page-dark .tt-care-where{color:#a3a09a}
+/* 2026-12-07: Laundry pickup time under the door plaque */
+.tt-when{display:flex;align-items:center;gap:22rpx;margin-top:16rpx;padding:22rpx 28rpx;border-radius:24rpx;background:#fff7e8;border:2rpx solid #f3dfb5}
+.tt-when-icon{flex:none;width:60rpx;height:60rpx}
+.tt-when-label{font-size:23rpx;color:#8a6a2c;font-weight:700}
+.tt-when-time{font-size:34rpx;font-weight:850;color:#16181c;margin-top:4rpx}
+.page-dark .tt-when{background:#3a2f1c;border-color:#5c4a28}
+.page-dark .tt-when-label{color:#e0c48a}
+.page-dark .tt-when-time{color:#f4f2ec}

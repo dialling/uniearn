@@ -9,7 +9,7 @@
 <view class="flow-sub">{{laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'健身券 · 帮订场':'Gym coupon · Help book'):ui.badge+' · '+(request.taskMode==='online'?(zh?'线上帮助':'Online help'):(zh?'线下帮助':'Offline help'))}}</view>
 <view wx:if="{{request.feedbackOpen}}" class="flow-card"><view class="strong" style="color:#b33838">{{zh?'问题反馈处理中':'Feedback in progress'}}</view><view class="hint">{{zh?'该订单的问题尚未解决，请跟进处理。':'This order has an unresolved issue. Please follow up.'}}</view></view>
 <view wx:if="{{request.status!=='waiting' && !request.feedbackOpen}}" class="progress-row task-progress-row"><view class="progress-step active">{{request.status==='waiting'?(zh?'1 · 待接单':'1 · Waiting'):(zh?'1 · 完成任务':'1 · Do task')}}</view><view class="progress-step {{request.status==='delivered'||request.status==='confirmed'?'active':''}}">{{zh?'2 · 提交凭证':'2 · Submit proof'}}</view><view class="progress-step {{request.status==='confirmed'?'active':''}}">{{zh?'3 · 完成':'3 · Done'}}</view></view>
-<view wx:if="{{request.dueAt && request.status!=='waiting'}}" class="flow-sub">{{ui.doneBy}}{{request.due}}</view>
+<view wx:if="{{request.dueAt && (laundryWhen?request.contactWaiting:request.status!=='waiting')}}" class="flow-sub">{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}</view>
 <view wx:if="{{request.status==='waiting' && !request.feedbackOpen}}" class="journey-ticket task-waiting-ticket">
  <view class="journey-ticket-band"><text class="journey-brand">Uniearn</text><text class="journey-band-divider">|</text><text class="journey-band-title">{{zh?'任务旅程':'Task journey'}}</text><image class="journey-anchor" src="/assets/journey-anchor.svg" mode="aspectFit"/></view>
  <view class="journey-ticket-body"><view class="journey-hero"><image class="journey-mascot" src="/assets/yuni-journey-ticket.png" mode="aspectFit"/><view class="journey-status"><view class="journey-status-title">{{zh?'等待跑手接单':'Waiting for a runner'}}</view><view class="journey-status-note">{{request.cancellation?(zh?'任务已退回大厅，正在等待新的跑手。':'Your task is back on the board, waiting for another runner.'):(zh?'任务已发布，正在等待跑手。':'Your task is on the job board.')}}</view></view></view>
@@ -33,6 +33,7 @@
   <view class="tt-who"><view class="tt-place" user-select="{{true}}">{{trashPlate.place}}</view><view wx:if="{{trashPlate.detail}}" class="tt-detail">{{trashPlate.detail}}</view></view>
  </view>
  <view wx:else class="tt-title">{{request.title}}</view>
+ <view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when"><image class="tt-when-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><view class="tt-who"><view class="tt-when-label">{{request.isMine?(zh?'跑手上门取':'Your runner comes'):(zh?'上门取洗衣篮':'Pick up the basket')}}</view><view class="tt-when-time">{{laundryWhen}}</view></view></view>
  <view wx:if="{{laundryInfo}}" class="tt-care"><text class="tt-care-chip">{{laundryInfo.label}}</text><text wx:if="{{!request.isMine}}" class="tt-care-where">{{laundryInfo.where}}</text></view>
  <view wx:if="{{request.note || request.pictures.length}}" class="tt-fyi">
   <image class="tt-fyi-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/>
