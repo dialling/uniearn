@@ -115,6 +115,6 @@ tap('sport','badminton');assert.equal(page.data.gymOneHour,'');hourTap(15);hourT
  assert.equal(d.note,'2 players');assert.deepEqual(d.orderPictures,[]);
  assert.equal(require('../utils/xp-orders').bodyOf(d).task_due_at,d.dueAt,'the start time goes to the server as task_due_at');
  // the plain task form is unchanged
- const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({service:'laundry'});assert.equal(other.data.gym,false);assert.equal(other.data.minPrice,2,'other Taicang tasks still start from ¥2');
+ const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({service:'market'});/* 2026-12-07: not Laundry, which has its own ¥8 floor for the runner */assert.equal(other.data.gym,false);assert.equal(other.data.minPrice,2,'other Taicang tasks still start from ¥2');
  console.log('Gym coupon form: centre first, its own sports, 10:00–21:00 slots, title + deadline + note on the order passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
