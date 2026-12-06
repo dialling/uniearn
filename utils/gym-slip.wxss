@@ -1,16 +1,22 @@
 /* 2026-12-06 Gym coupon booking slip (utils/gym-slip.wxml): a small violet slip, same violet as the post form's slip, so the booking reads at a glance */
-.gj-slip{border-radius:24rpx;background:#f4f1ff;overflow:hidden}
-.gj-head{display:flex;align-items:center;gap:18rpx;padding:20rpx 24rpx 18rpx}
+/* Ticket edges: two half-circle notches cut in at the tear line and the dashed line runs between them, like the post form's slip.
+   The notches are painted in the colour behind the slip: --gj-cut (white cards by default; pages override it where the slip sits on another colour) */
+.gj-slip{--gj-cut:#fff;position:relative;border-radius:28rpx;background:#f4f1ff;box-shadow:inset 0 0 0 2rpx #e9e2ff;overflow:hidden}
+.gj-head{display:flex;align-items:center;gap:18rpx;margin:0 34rpx;padding:22rpx 0 22rpx;background:linear-gradient(90deg,#cbbefa 0 12rpx,transparent 12rpx) 0 100%/22rpx 3rpx repeat-x}
 .gj-ball{flex:none;display:flex;align-items:center;justify-content:center;width:72rpx;height:72rpx;border-radius:50%;background:#5b3fd6}
 .gj-ball-icon{width:46rpx;height:46rpx}
 .gj-what{flex:1;min-width:0;display:flex;flex-direction:column}
 .gj-sport{font-size:34rpx;font-weight:800;line-height:1.2;color:#16181c}
 .gj-centre{margin-top:2rpx;font-size:23rpx;color:#6b6780}
-.gj-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4rpx 16rpx;padding:16rpx 24rpx 20rpx;border-top:3rpx dashed #d9d1fb}
+.gj-when{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:4rpx 16rpx;padding:18rpx 34rpx 22rpx}
+.gj-when::before,.gj-when::after{content:'';position:absolute;top:-21rpx;width:40rpx;height:40rpx;border-radius:50%;background:var(--gj-cut);box-shadow:inset 0 0 0 2rpx #e9e2ff}
+.gj-when::before{left:-20rpx}
+.gj-when::after{right:-20rpx}
 .gj-day{font-size:26rpx;font-weight:700;color:#5b3fd6}
 .gj-time{font-size:40rpx;font-weight:800;line-height:1.15;letter-spacing:-.5rpx;color:#16181c;font-variant-numeric:tabular-nums}
-.page-dark .gj-slip{background:#2c2840}
+.page-dark .gj-slip{--gj-cut:#242522;background:#2c2840;box-shadow:inset 0 0 0 2rpx #3a3458}
 .page-dark .gj-sport,.page-dark .gj-time{color:#f0eefa}
 .page-dark .gj-centre{color:#b5afcc}
 .page-dark .gj-day{color:#b9a8ff}
-.page-dark .gj-when{border-top-color:#4a4270}
+.page-dark .gj-head{background-image:linear-gradient(90deg,#4f4680 0 12rpx,transparent 12rpx)}
+.page-dark .gj-when::before,.page-dark .gj-when::after{box-shadow:inset 0 0 0 2rpx #3a3458}

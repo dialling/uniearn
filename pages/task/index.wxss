@@ -300,3 +300,6 @@ button.tk-confirm::after{border:none}
 .page-dark .gq-add{color:#c3b6ff}
 /* the whole QR code must stay visible so it scans: no cropping */
 .task-page .completion-photo.gq-proof{height:560rpx;background:#fff}
+/* the booking slip sits on the grey details block here, so its ticket notches use that grey (utils/gym-slip.wxss) */
+.task-page .task-info-block .gj-slip{--gj-cut:#f6f5f1}
+.page-dark .task-info-block .gj-slip{--gj-cut:#30312c}
