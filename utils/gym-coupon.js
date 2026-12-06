@@ -99,4 +99,21 @@ function parse(t, zh, dueAt) {
 const past = (r, now = Date.now()) => !!r && r.service === 'gym' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // "Fri 11 Dec 16:00": the day and start of the first booked hour, read from a parse() result
 const until = g => (g && g.day && g.time ? g.day + ' ' + g.time.slice(0, 5) : '');
-module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse, past, until };
+// 2026-12-07 (user request): a finished booking confirms itself once the booked session is over (end of the last booked
+// hour, on the booked day), not 2 hours after the QR code is sent; until then the student can report a problem.
+// If the QR code somehow arrives after the session, the usual 2 hours apply. The server does the real confirming
+// (docs/gym-coupon-expiry-server.md); the app shows the same time.
+function endAt(r) {
+  const g = r && r.service === 'gym' ? parse(r.title, false, r.dueAt) : null;
+  if (!g || !(Number(r.dueAt) > 0)) return 0;
+  const ends = [...g.time.matchAll(/–(\d{2}):00/g)].map(m => Number(m[1]));
+  return ends.length ? dayStart(time.dayKey(Number(r.dueAt))) + Math.max(...ends) * 3600000 : 0;
+}
+function autoAt(r) {
+  const end = endAt(r), at = Number(r && r.deliveredAt) || 0;
+  if (!end || !at) return 0;
+  return end > at ? end : at + 2 * 3600000;
+}
+// "Mon 7 Dec 17:00" / "12月7日 周一 17:00"
+const at = (ms, zh) => { if (!ms) return ''; const p = time.parts(ms); return dayLabel(time.dayKey(ms), zh) + ' ' + pad(p.hour) + ':' + pad(p.minute); };
+module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse, past, until, endAt, autoAt, at };

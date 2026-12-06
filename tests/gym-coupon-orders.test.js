@@ -86,12 +86,29 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.equal(reasons.label(r.cancelReason,false),'No runner in time · auto-cancelled');
  assert.ok(read('docs/gym-coupon-expiry-server.md').includes('一定要退款'),'the server note asks for the refund');}
 
+// 2026-12-07: a finished booking confirms itself when the booked session ends (not 2 hours after the QR code)
+{const b={centre:'sip',sport:'badminton',day:'2026-12-09',times:[11,12,16]},t=g.title(b,false),due=g.startAt(b),at=s=>Date.parse(s+'+08:00');
+ assert.equal(g.endAt({service:'gym',title:t,dueAt:due}),at('2026-12-09T17:00'),'end of the last booked hour, on the booked day');
+ assert.equal(g.autoAt({service:'gym',title:t,dueAt:due,deliveredAt:at('2026-12-08T20:00')}),at('2026-12-09T17:00'));
+ assert.equal(g.autoAt({service:'gym',title:t,dueAt:due,deliveredAt:at('2026-12-09T18:00')}),at('2026-12-09T20:00'),'QR code after the session: the usual 2 hours');
+ assert.equal(g.autoAt({service:'',title:'Bring a drink',dueAt:due,deliveredAt:at('2026-12-09T18:00')}),0,'other tasks keep their own rule');
+ assert.equal(g.at(at('2026-12-09T17:00'),false),'Wed 9 Dec 17:00');assert.equal(g.at(at('2026-12-09T17:00'),true),'12月9日 周三 17:00');}
+// "Something's wrong", like takeaway: reasons named for a booking (same server ids)
+{const rr=require('../utils/report-reasons'),order={category:'task',service:'gym',status:'delivered'};
+ assert.deepEqual(rr.list(order,false,false).map(x=>x.id),['Task not completed','Result differs','Something else'],'server ids unchanged');
+ assert.deepEqual(rr.list(order,false,false).map(x=>x.label),['The QR code doesnʼt work','Wrong booking','Something else']);
+ assert.equal(rr.label('Task not completed',false,order),'The QR code doesnʼt work');assert.equal(rr.label('Task not completed',false),'Task not completed','other tasks keep their words');
+ assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Customer not responding','Something else'],'the runner keeps runner reasons');}
+{const after=taskWxml.slice(taskWxml.indexOf('<view wx:if="{{gymSlip && request.isMine && (request.status===\'delivered\'||request.status===\'disputed\')}}" class="gq-after">'));
+ for(const bit of ['bindtap="gymConfirmInfo"','disabled="{{!gymCanReport}}" bindtap="openReport"','bindtap="gymReportInfo"',`wx:if="{{request.status==='delivered' && !request.feedbackOpen}}" class="gq-report-row"`,'bindtap="openFeedback"'])assert.ok(after.includes(bit),'gym finished step has '+bit);
+ assert.ok(read('pages/order-feedback/index.wxml').includes('{{gymLine?gymLine:request.category===\'task\'?request.title:'),'the report chat names the booking briefly');}
+
 let def,acted=null,confirmed=0,toast='',buttons=null;global.Page=v=>def=v;
 const orders=require('../utils/orders'),ui=require('../utils/ui');
 orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async(t,c,b)=>{confirmed++;buttons=b;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
 let picked=null;ui.photo=async sources=>{picked=sources;return 'qr.png';};
 require('../pages/task/index');
-for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob'])assert.equal(typeof def[h],'function',h+' is a page handler');
+for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob','openReport','openFeedback','gymConfirmInfo','gymReportInfo'])assert.equal(typeof def[h],'function',h+' is a page handler');
 const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assign(this.data,v);},refresh(){}};
 (async()=>{
  page.setData({zh:false,request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt),photo:'',note:''});
@@ -105,6 +122,10 @@ const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assi
  page.openCancelJob();assert.equal(page.data.cancelJobOpen,true);page.pickCancelJob({currentTarget:{dataset:{value:'coupon'}}});await page.submitCancelJob();
  assert.deepEqual(acted,{action:'runnerCancel',id:'g1',reason:'coupon'});assert.equal(page.data.cancelJobOpen,false);assert.equal(back,1);assert.match(toast,/job board/);
  acted=null;page.setData({gymSlip:null,cancelJobReason:'coupon'});await page.submitCancelJob();assert.equal(acted,null,'"Not enough coupons" is only for Gym coupon');
+ // "Something's wrong" opens the chat with the Uniearn team, only while it can still be reported
+ {const nav=require('../utils/nav'),go=nav.navigateTo;let url='';nav.navigateTo=o=>{url=o.url;};
+  page.id='g1';page.setData({gymCanReport:true});page.openReport();assert.equal(url,'/pages/order-feedback/index?id=g1');
+  url='';page.setData({gymCanReport:false});page.openReport();assert.equal(url,'','closed once the booking is over');nav.navigateTo=go;}
  // other tasks still finish without a photo
  acted=null;page.setData({request:{id:'t1',category:'task',isRunner:true,status:'taken',title:'Bring a drink please',reward:3},gymSlip:null,photo:'',note:''});page.id='t1';await page.done();assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'');
  console.log('Gym coupon orders: coupon icon and booking slip in My orders and on the task page, QR code required to finish passed');

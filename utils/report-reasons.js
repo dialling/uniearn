@@ -39,13 +39,19 @@ function baseIds(order = {}, isRunner = false) {
   return afterDelivery ? ['Not received', 'Wrong bag', 'Spilled or damaged', 'Something else'] : ['Runner not responding', 'Runner very late', 'Something else'];
 }
 
+// 2026-12-07: a Gym coupon booking keeps the server's task ids but names them for a booking (the QR code is the result)
+const GYM = {
+  'Task not completed': ['二维码用不了', 'The QR code doesnʼt work', '入场扫不了，或西浦 App 里查不到这个预约', 'It didnʼt get you in, or the booking isnʼt in the XJTLU app'],
+  'Result differs': ['订错了', 'Wrong booking', '场馆、项目、日期或时间和你要的不一样', 'Different centre, sport, day or time from what you asked']
+};
+
 function list(order, isRunner, zh) {
   return ids(order, isRunner).map(id => {
-    const c = COPY[id];
+    const c = (!isRunner && order && order.service === 'gym' && GYM[id]) || COPY[id];
     return { id, label: zh ? c[0] : c[1], hint: zh ? c[2] : c[3], photo: PHOTO_REQUIRED.includes(id) };
   });
 }
 
-function label(id, zh) { const c = COPY[id]; return c ? (zh ? c[0] : c[1]) : ''; }
+function label(id, zh, order) { const c = (order && order.service === 'gym' && GYM[id]) || COPY[id]; return c ? (zh ? c[0] : c[1]) : ''; }
 
 module.exports = { ids, list, label, PHOTO_REQUIRED };

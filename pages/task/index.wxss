@@ -303,3 +303,17 @@ button.tk-confirm::after{border:none}
 /* the booking slip sits on the grey details block here, so its ticket notches use that grey (utils/gym-slip.wxss) */
 .task-page .task-info-block .gj-slip{--gj-cut:#f6f5f1}
 .page-dark .task-info-block .gj-slip{--gj-cut:#30312c}
+/* 2026-12-07 Gym coupon, like takeaway: auto-confirm time and "Something's wrong" under the confirm button */
+.task-page .gq-after{display:flex;flex-direction:column;gap:18rpx;margin:0 0 24rpx}
+.task-page .gq-auto-row,.task-page .gq-report-row{display:flex;align-items:center;gap:16rpx}
+.task-page .gq-auto{flex:1;min-width:0;padding-left:8rpx;font-size:24rpx;line-height:1.4;color:#6b6f66}
+.task-page .gq-report{flex:1;margin:0;height:92rpx;line-height:88rpx;border-radius:26rpx;background:#fff;color:#c2410c;border:2rpx solid #f2c4a8;font-size:30rpx;font-weight:700}
+.task-page .gq-report::after{border:0}
+.task-page .gq-report[disabled]{opacity:.45}
+.task-page .gq-report-press{background:#fff4ec}
+.task-page .gq-info{flex:none;display:flex;align-items:center;justify-content:center;width:64rpx;height:64rpx;border-radius:50%;background:#f0efea}
+.task-page .gq-info-press{background:#e4e2db}
+.task-page .gq-info image{width:34rpx;height:34rpx}
+.page-dark .gq-auto{color:#a9aba2}
+.page-dark .gq-report{background:#242522;color:#f4a06e;border-color:#5a3a26}
+.page-dark .gq-info{background:#2b2d29}
