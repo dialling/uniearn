@@ -401,3 +401,6 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .dn-more{display:flex;flex-direction:column;align-items:center;gap:14rpx;padding:18rpx 0 8rpx}
 .dn-count{font-size:22rpx;color:#7a776e}
 .dn-more-btn{width:100%}
+/* the Taicang Open/Done switch grows with its numbers (1,000 or 123,456), both halves stay equal, text never wraps */
+.svc-hall + .final-tabs{display:grid;grid-template-columns:1fr 1fr;width:max-content;min-width:330rpx;max-width:calc(100% - 170rpx)}
+.svc-hall + .final-tabs view{padding:16rpx 22rpx;white-space:nowrap}
