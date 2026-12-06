@@ -33,6 +33,9 @@ const reqJs=read('pages/requests/index.js'),reqWxml=read('pages/requests/index.w
 assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.gym?'gym':'task')`));
 assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
+// 2026-12-07: the Completed card uses the short title too, with Help book on its sub line
+assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon')+' · '+item.gym.sport+' · '+item.gym.day:item.category==='task'?item.title:`));
+assert.ok(reqWxml.includes(`<view class="hint">{{item.gym?(zh?'帮订场 · ':'Help book · '):''}}{{item.boxes}}`));
 
 // 2026-12-06 (user request, like the Jobs hall): short title "Gym coupon", and "Help book" on the status or sub line,
 // so nobody reads it as coupons for sale
@@ -83,9 +86,9 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.equal(reasons.label(r.cancelReason,false),'No runner in time · auto-cancelled');
  assert.ok(read('docs/gym-coupon-expiry-server.md').includes('一定要退款'),'the server note asks for the refund');}
 
-let def,acted=null,confirmed=0,toast='';global.Page=v=>def=v;
+let def,acted=null,confirmed=0,toast='',buttons=null;global.Page=v=>def=v;
 const orders=require('../utils/orders'),ui=require('../utils/ui');
-orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async()=>{confirmed++;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
+orders.act=async(action,args)=>{acted={action,...args};};orders.upload=async p=>'cloud://qr/'+p;ui.confirm=async(t,c,b)=>{confirmed++;buttons=b;return true;};ui.toast=e=>{toast=String(e&&e.message||e);};
 let picked=null;ui.photo=async sources=>{picked=sources;return 'qr.png';};
 require('../pages/task/index');
 for(const h of ['handleQr','done','openCancelJob','pickCancelJob','submitCancelJob'])assert.equal(typeof def[h],'function',h+' is a page handler');
@@ -95,7 +98,7 @@ const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assi
  await page.done();assert.equal(acted,null,'no QR code, no finish');assert.equal(confirmed,0);assert.match(toast,/QR code/);
  await page.handleQr();assert.deepEqual(picked,['album','camera'],'the screenshot is in the album');assert.equal(page.data.photo,'qr.png');
  page.setData({note:'Court 3'});await page.done();
- assert.equal(confirmed,1);assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'cloud://qr/qr.png');assert.equal(acted.note,'Court 3');
+ assert.equal(confirmed,1);assert.deepEqual(buttons,{confirmText:'Send',cancelText:'Not now'},'buttons in English, not WeChat\'s 取消/确定');assert.equal(acted.action,'taskDone');assert.equal(acted.photo,'cloud://qr/qr.png');assert.equal(acted.note,'Court 3');
  // Cancel job → "Not enough coupons" → back to the job hall
  let back=0;global.wx.navigateBack=()=>{back++;};acted=null;
  page.setData({request:{id:'g1',category:'task',service:'gym',isRunner:true,status:'taken',title,reward:3},gymSlip:g.parse(title,false,dueAt)});page.id='g1';
