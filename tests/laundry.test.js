@@ -26,17 +26,20 @@ assert.equal(dry.where, 'Dry it at the laundry centre', 'drying is at the laundr
 assert.equal(wash.note, 'Your runner can use the laundry centre, or their own washer if they live in your building', 'the student reads it from their side');
 assert.equal(l.parse('洗衣服 · 烘干 · 3号楼 512室', true).label, '烘干');
 assert.equal(l.short('Laundry · Wash · Building 3 · Room 512'), 'Wash · Building 3 · Room 512');
-// 2026-12-07 pickup time: 08:00–22:00 hour windows, 30 minutes' notice, 7 days; hidden from the hall once the hour is over
+// 2026-12-07 pickup time, typed like takeaway's ETA: 08:00–22:00, 30 minutes' notice, 7 days; hidden from the hall once it has passed
 { const now = Date.parse('2026-12-07T14:40:00+08:00');
-  assert.deepEqual(l.slots('2026-12-07', now).map(x => x.time), ['16:00', '17:00', '18:00', '19:00', '20:00', '21:00'], '15:00 is only 20 minutes away');
-  assert.equal(l.slots('2026-12-08', now).length, 14); assert.equal(l.slots('2026-12-08', now)[0].time, '08:00');
   assert.deepEqual(l.days(false, now).map(d => d.top), ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-  assert.equal(l.days(false, Date.parse('2026-12-07T21:40:00+08:00'))[0].open, false, 'today greys out after the last hour');
-  assert.equal(l.pickupAt('2026-12-09', 15), Date.parse('2026-12-09T15:00:00+08:00')); assert.equal(l.pickupAt('2026-12-09', 22), 0);
-  assert.equal(l.when(l.pickupAt('2026-12-07', 16), false, now), 'Today 16:00–17:00'); assert.equal(l.when(l.pickupAt('2026-12-08', 9), true, now), '明天 09:00–10:00');
-  assert.equal(l.when(l.pickupAt('2026-12-10', 21), false, now), 'Thu 10 Dec 21:00–22:00');
-  assert.equal(l.past({ service: 'laundry', dueAt: l.pickupAt('2026-12-07', 13) }, now), true); assert.equal(l.past({ service: 'laundry', dueAt: l.pickupAt('2026-12-07', 14) }, now), false, 'still inside the hour');
-  assert.equal(l.past({ service: 'trash', dueAt: 1 }, now), false); } assert.equal(l.short('Buy milk'), 'Buy milk');
+  assert.equal(l.days(false, Date.parse('2026-12-07T21:40:00+08:00'))[0].open, false, 'today greys out once 22:00 is under 30 minutes away'); assert.equal(l.days(false, Date.parse('2026-12-07T21:20:00+08:00'))[0].open, true);
+  assert.deepEqual(l.check('2026-12-07', '1530', false, now), { at: Date.parse('2026-12-07T15:30:00+08:00') });
+  assert.deepEqual(l.check('2026-12-09', '15:30', false, now), { at: Date.parse('2026-12-09T15:30:00+08:00') }, 'only the digits count');
+  assert.equal(l.check('2026-12-07', '1500', false, now).error, 'Make it at least 30 minutes from now so a runner can get there');
+  assert.equal(l.check('2026-12-08', '0730', false, now).error, 'Choose a time between 08:00 and 22:00'); assert.equal(l.check('2026-12-08', '2201', false, now).error, 'Choose a time between 08:00 and 22:00');
+  assert.ok(l.check('2026-12-08', '2200', false, now).at && l.check('2026-12-08', '0800', false, now).at, '08:00 and 22:00 are fine');
+  assert.equal(l.check('2026-12-08', '2575', false, now).error, 'Enter a real time, like 15:30'); assert.deepEqual(l.check('2026-12-08', '15', false, now), {}, 'not finished typing');
+  assert.equal(l.when(Date.parse('2026-12-07T16:05:00+08:00'), false, now), 'Today 16:05'); assert.equal(l.when(Date.parse('2026-12-08T09:00:00+08:00'), true, now), '明天 09:00');
+  assert.equal(l.when(Date.parse('2026-12-10T21:45:00+08:00'), false, now), 'Thu 10 Dec 21:45');
+  assert.equal(l.past({ service: 'laundry', dueAt: Date.parse('2026-12-07T14:30:00+08:00') }, now), true); assert.equal(l.past({ service: 'laundry', dueAt: Date.parse('2026-12-07T14:50:00+08:00') }, now), false);
+  assert.equal(l.past({ service: 'trash', dueAt: 1 }, now), false); }
 
 // the order kind, the shared door plaque and the runner trip card
 const xp = require('../utils/xp-orders');
@@ -65,13 +68,18 @@ page.onLoad({ service: 'laundry' });
 assert.equal(page.data.laundry, true); assert.equal(page.data.trash, false); assert.equal(page.data.taskMode, 'offline'); assert.equal(page.data.deadlineMode, 'none');
 assert.equal(page.data.trashDorm, '2号楼'); assert.equal(page.data.validTitle, false); assert.equal(page.data.postLabel, 'Choose wash, dry or both');
 const tap = id => page.laundryPick({ currentTarget: { dataset: { value: id } } });
-tap('dry'); assert.equal(page.data.title, '', 'no pickup time yet'); assert.equal(page.data.postLabel, 'Choose a pickup time');
-// 2026-12-07 (user request): the student picks when the runner comes; the first open day is chosen, no hour yet
-assert.ok(page.data.laundryDays.length === 7 && page.data.laundryDay && page.data.laundrySlots.length > 0); assert.equal(page.data.laundryHour, -1);
-const hour = page.data.laundrySlots[0].hour, pickHour = h => page.laundryHourPick({ currentTarget: { dataset: { hour: h } } });
-pickHour(hour); assert.equal(page.data.laundryHour, hour); assert.equal(page.data.laundryWhen, l.when(l.pickupAt(page.data.laundryDay, hour), false)); assert.deepEqual(page.data.laundrySlots.filter(x => x.on).map(x => x.hour), [hour]);
-pickHour(hour); assert.equal(page.data.laundryHour, -1, 'tap again to take it off'); pickHour(hour);
-pickHour(99); assert.equal(page.data.laundryHour, hour, 'only listed hours');
+tap('dry'); assert.equal(page.data.title, '', 'no pickup time yet'); assert.equal(page.data.postLabel, 'Enter a pickup time');
+// 2026-12-07 (user request): the student picks the day, then types the exact time (four digits, like takeaway's ETA)
+assert.ok(page.data.laundryDays.length === 7 && page.data.laundryDay); assert.equal(page.data.laundryAt, 0);
+const day = page.data.laundryDays[2].key; page.laundryDayPick({ currentTarget: { dataset: { value: day } } }); assert.equal(page.data.laundryDay, day);
+const typeTime = v => page.inputLaundryTime({ detail: { value: v } });
+page.startLaundryTime(); assert.equal(page.data.laundryTimeFocus, true); assert.equal(page.data.laundryD1, '0');
+typeTime('22'); assert.equal(page.data.laundryD1 + page.data.laundryD2 + ':' + page.data.laundryD3 + page.data.laundryD4, '22:00'); assert.equal(page.data.laundryAt, 0);
+typeTime('2230'); assert.equal(page.data.laundryTimeInvalid, true); assert.equal(page.data.laundryTimeError, 'Choose a time between 08:00 and 22:00'); assert.equal(page.data.laundryAt, 0); assert.equal(page.data.postLabel, 'Enter a pickup time');
+page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '', 'a rejected time is not kept');
+page.startLaundryTime(); typeTime('1530'); const want = l.check(day, '1530', false).at; assert.equal(page.data.laundryAt, want); assert.equal(page.data.laundryTimeText, '1530'); assert.equal(page.data.laundryWhen, l.when(want, false)); assert.equal(page.data.laundryTimeError, '');
+page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '1530', 'kept after leaving the box');
+page.startLaundryTime(); typeTime('09'); page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '1530', 'half-typed goes back to the last time'); assert.equal(page.data.laundryAt, want);
 assert.equal(page.data.title, 'Laundry · Dry · Building 2 · Room 305'); assert.equal(page.data.laundryWhere, 'Dried at the laundry centre'); assert.match(page.data.postLabel, /^Post laundry · ¥/);
 tap('wash'); assert.equal(page.data.title, 'Laundry · Wash + dry · Building 2 · Room 305'); assert.deepEqual(page.data.laundryOptions.map(o => o.on), [true, true]);
 tap('dry'); assert.equal(page.data.title, 'Laundry · Wash · Building 2 · Room 305', 'tap again to take it off');
@@ -80,20 +88,20 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
 (async () => {
   page.setData({ note: '', photos: [], phone: '13800000001' }); await page.post();
   assert.ok(sent, 'a photo or note is optional for laundry'); const d = sent.data;
-  assert.equal(d.title, 'Laundry · Wash · Building 2 · Room 305'); assert.equal(d.dorm, '2号楼'); assert.equal(d.room, '305'); assert.equal(d.dormGender, 'male'); assert.equal(d.taskMode, 'offline'); assert.equal(d.category, 'task'); assert.equal(d.dueAt, l.pickupAt(page.data.laundryDay, hour), 'the pickup hour is the order deadline');
+  assert.equal(d.title, 'Laundry · Wash · Building 2 · Room 305'); assert.equal(d.dorm, '2号楼'); assert.equal(d.room, '305'); assert.equal(d.dormGender, 'male'); assert.equal(d.taskMode, 'offline'); assert.equal(d.category, 'task'); assert.equal(d.dueAt, want, 'the pickup time is the order deadline');
   sent = null; page.setData({ note: 'Blue basket by the door' }); await page.post(); assert.equal(sent.data.note, 'Blue basket by the door');
 
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');
   assert.ok(jobs.includes("laundry=task&&rs.length===1&&rs[0].service==='laundry'?require('../../utils/laundry').parse(rs[0].title,zh):null") && jobs.includes('gym,laundry,'));
   // pickup time everywhere: hall card and filter, Take dialog, task page, My orders; the server note
-  assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("'You earn ¥'+pay+' (it covers the machine fee). Go to the studentʼs door '+laundryAt+' for the basket, and bring it back when itʼs done.'"));
+  assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("'You earn ¥'+pay+' (it covers the machine fee). Pickup '+laundryAt+': go to the studentʼs door for the basket, and bring it back when itʼs done.'"));
   assert.ok(jobsWxml.includes(`<view wx:if="{{item.laundryWhen}}" class="nj-when nj-laundry-when"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`));
   assert.ok(task.includes(`<view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
   const form2 = read('pages/task-post/index.wxml');
-  for (const bit of ['wx:for="{{laundryDays}}"', 'bindtap="laundryDayPick"', 'wx:for="{{laundrySlots}}"', 'data-hour="{{item.hour}}" bindtap="laundryHourPick"', "'When should the runner come?'"]) assert.ok(form2.includes(bit), 'form has ' + bit);
-  assert.ok(read('docs/laundry-server.md').includes('task_due_at + 1 小时'), 'server note');
+  for (const bit of ['wx:for="{{laundryDays}}"', 'bindtap="laundryDayPick"', 'bindfocus="startLaundryTime" bindinput="inputLaundryTime" bindblur="blurLaundryTime"', '{{laundryD1}}', '{{laundryTimeError?laundryTimeError:', "'When should the runner come?'"]) assert.ok(form2.includes(bit), 'form has ' + bit);
+  assert.ok(read('docs/laundry-server.md').includes('expires_at_ms = task_due_at'), 'server note');
   assert.ok(jobsWxml.includes(`item.laundry?(zh?'洗衣服':'Laundry')`) && (jobsWxml.match(/item\.laundry\?'laundry'/g) || []).length === 2, 'job card and Done row show the laundry icon and name');
   assert.ok(read('pages/requests/index.js').includes(`v.service==='laundry'?'laundry'`)); assert.ok(read('pages/requests/runner-card.wxml').includes(`item.service==='laundry'?'laundry'`));
   assert.ok(read('pages/task/index.js').includes("laundryInfo:r.service==='laundry'?require('../../utils/laundry').parse(r.title,zh):null"));

@@ -190,3 +190,16 @@
 .page-dark .gy-sport.on .gy-ball{box-shadow:0 0 0 6rpx #252a28,0 0 0 11rpx #8f7af0}
 .page-dark .gy-tick{border-color:#252a28}
 .page-dark .gy-dot{background:#3a3f39}
+/* 2026-12-07: Laundry pickup time, typed like takeaway's "Food delivery app ETA" (pages/takeaway/index.wxss .arrival-manual-time) */
+.lt-time{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:84rpx;margin-top:18rpx;border:2rpx solid #e2e0d9;border-radius:22rpx;background:#fff;overflow:hidden;transition:var(--ue-transition,border-color .14s ease,box-shadow .14s ease)}
+.lt-time:focus-within{border-color:#c2410c;box-shadow:0 0 0 5rpx rgba(194,65,12,.08)}
+.lt-time.invalid{border-color:#c2410c;animation:var(--ue-animation,lt-shake .2s ease)}
+.lt-seq{display:flex;align-items:center;justify-content:center;gap:4rpx;font-family:monospace;font-size:38rpx;font-weight:850;color:#b5b1a7;pointer-events:none}
+.lt-seq text{width:28rpx;text-align:center}
+.lt-seq text.filled{color:#c2410c}
+.lt-seq .lt-colon{width:22rpx;color:#c2410c}
+.lt-input{position:absolute;inset:0;width:100%;height:100%;opacity:.01;color:transparent;background:transparent;caret-color:transparent}
+.lt-error{color:#c2410c}
+.page-dark .lt-time{background:#242522;border-color:#3a3b37}
+.page-dark .lt-seq text.filled,.page-dark .lt-seq .lt-colon,.page-dark .lt-error{color:#f4a06e}
+@keyframes lt-shake{0%,100%{transform:translateX(0)}35%{transform:translateX(-7rpx)}70%{transform:translateX(7rpx)}}
