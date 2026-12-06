@@ -346,3 +346,9 @@ button.tk-confirm::after{border:none}
 .page-dark .confirm-row .btn.confirm-main{background:#6fd0a8;color:#16181c}
 .page-dark .confirm-row .btn.report-btn{background:#242522;color:#f4a06e;border-color:#5a3a26}
 .page-dark .confirm-info{background:#2b2d29}
+/* 2026-12-07: Laundry, wash / dry under the door plaque */
+.tt-care{display:flex;align-items:center;flex-wrap:wrap;gap:14rpx;margin-top:18rpx}
+.tt-care-chip{padding:8rpx 22rpx;border-radius:99rpx;background:#e8f0fb;color:#1f5fae;font-size:26rpx;font-weight:800}
+.tt-care-where{font-size:24rpx;color:#6b6860;line-height:1.4}
+.page-dark .tt-care-chip{background:#1f2f44;color:#9cc3f2}
+.page-dark .tt-care-where{color:#a3a09a}

@@ -10,10 +10,10 @@ assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-c
 
 // template: every handler and field the trash cards use exists, and the help-type switch is only in the other branch
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
-const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
+const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash||laundry}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
 assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
 assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('class="tr-change" role="button" bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
-assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon)');
+assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym && !laundry}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon, Laundry)');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
 assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');
@@ -50,7 +50,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.equal(xp.toRequest({id:10,type:'other',title:'Bring a drink please',status:'pending'}).service,'');
  assert.equal(xp.toRequest({id:11,type:'food',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'','only tasks');
  const jobsWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
- assert.equal((jobsWxml.match(/item\.trash\?'trash':(item\.gym\?'gym':)?item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');/* 2026-12-06: Gym coupon sits between Trash run and plain tasks */
+ assert.equal((jobsWxml.match(/item\.trash\?'trash':(item\.laundry\?'laundry':)?(item\.gym\?'gym':)?item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');/* 2026-12-06: Gym coupon sits between Trash run and plain tasks */
  assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):`)&&jobsWxml.includes(`:item.type}}</text>`));
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes('now),trash,items:'),'the job card carries trash');
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/runner-card.wxml'),'utf8').includes(`item.service==='trash'?'trash'`));
@@ -72,7 +72,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
  /* 2026-12-06: cards already say Trash run as the type, so the shown title drops it */
  assert.equal(tr.short('Trash run · Building 1 · Room 942'),'Building 1 · Room 942');assert.equal(tr.short('扔垃圾 · 1号楼 942室'),'1号楼 942室');assert.equal(tr.short('Buy milk'),'Buy milk');
- assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(trash?require('../../utils/trash-run').short(rs[0].title):rs[0].title):"));
+ assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(trash?require('../../utils/trash-run').short(rs[0].title):laundry?require('../../utils/laundry').short(rs[0].title):rs[0].title):"));
  const tc=require('../utils/runner-trip-card').card({id:'t1',category:'task',station:'',dorm:'1号楼'},[{id:'xp-5',category:'task',service:'trash',title:'Trash run · Building 1 · Room 942',status:'taken',dorm:'1号楼',room:'942',reward:2}],'en');
  assert.equal(tc.items[0].title,'Building 1 · Room 942','runner trip card drops the repeated Trash run');
  /* 2026-12-06: the student confirm is one full-width button outside an empty card */
@@ -89,7 +89,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  /* 2026-12-06: a Gym coupon slip comes first in the same chain, so the task block may be a wx:elif */
  {const at=Math.max(hall.indexOf(`<block wx:if="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`),hall.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">{{item.route}}</text>`)),end=hall.indexOf('</view></block><block wx:else><view class="nj-a">',at);
   assert.ok(at>0&&end>at&&!hall.slice(at,end).includes('wx:else'),'task title and tag stay inside one block, before the route lines');}
- assert.ok(hall.includes('<view wx:if="{{item.trash && item.location.genders.length}}" class="nj-task-genders"><text wx:for="{{item.location.genders}}" wx:for-item="genderBadge" wx:key="key" class="badge hall-gender dorm-{{genderBadge.key}}">{{genderBadge.label}}</text></view>'));
+ assert.ok(hall.includes('<view wx:if="{{(item.trash||item.laundry) && item.location.genders.length}}" class="nj-task-genders"><text wx:for="{{item.location.genders}}" wx:for-item="genderBadge" wx:key="key" class="badge hall-gender dorm-{{genderBadge.key}}">{{genderBadge.label}}</text></view>'));
  assert.deepEqual(require('../utils/hall-location').group([{category:'task',dormGender:'male',dorm:'1号楼',room:'942'}],'en').genders,[{key:'male',label:'Menʼs dorm'}]);
  assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.taskOffline}}" class="job-poster"')&&hall.includes("wx:if=\"{{item.category==='task' && !item.taskOffline}}\" class=\"nj-when is-task\""));
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("taskOffline:task&&rs[0].taskMode!=='online'"));

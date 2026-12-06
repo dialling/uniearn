@@ -30,7 +30,7 @@ assert.ok(runnerWxml.includes('<text wx:if="{{!order.gym}}" class="runner-destin
 
 // My orders, poster card
 const reqJs=read('pages/requests/index.js'),reqWxml=read('pages/requests/index.wxml');
-assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.gym?'gym':'task')`));
+assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.service==='laundry'?'laundry':v.gym?'gym':'task')`));
 assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
 // 2026-12-07: the Completed card uses the short title too, with Help book on its sub line
@@ -44,13 +44,13 @@ assert.ok(reqWxml.includes(`<text wx:if="{{item.gym}}" class="hint">{{zh?'帮订
 assert.ok(runnerWxml.includes(`<text>{{order.gym?(zh?'帮订场 · ':'Help book · '):''}}{{order.status}}</text>`),'runner card: Help book · status');
 const taskX=read('pages/task/index.wxml'),postX=read('pages/task-post/index.wxml');
 assert.ok(taskX.includes(`gymSlip?(zh?'健身券 · 帮订场':'Gym coupon · Help book')`),'task page head, like "Task · Offline help"');
-assert.ok(taskX.includes(`<view class="task-ticket-type">{{trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'帮订场':'Help book')`));
+assert.ok(taskX.includes(`<view class="task-ticket-type">{{laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'帮订场':'Help book')`));
 assert.ok(taskX.includes(`gymSlip?(zh?'健身券':'Gym coupon'):ui.badge`));
 assert.ok(postX.includes(`gym?(zh?'健身券':'Gym coupon'):ui.title`)&&postX.includes(`'Help book · Out of coupons?`),'post form: short title, Help book in the line under it');
 // task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
 const taskWxml=read('pages/task/index.wxml');
 assert.equal(taskWxml.split('<template is="gym-slip" data="{{gym:gymSlip}}"/>').length-1,2,'waiting ticket and task details');
-assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waiting' && !gymSlip}}" class="tk-brief-edit"`));
+assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waiting' && !gymSlip && !laundryInfo}}" class="tk-brief-edit"`));
 assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && gymSlip}}" class="task-completion gq">`));
 assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip}}" class="task-completion">`),'the plain finish step is not shown for a booking');
 const qr=taskWxml.slice(taskWxml.indexOf('class="task-completion gq"'),taskWxml.indexOf('class="task-completion">'));
