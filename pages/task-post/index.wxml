@@ -4,8 +4,8 @@
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
-  <view class="tp-title">{{ui.title}}</view>
-  <view class="tp-lead">{{ui.sub}}</view>
+  <view class="tp-title">{{trash?(zh?'扔垃圾':'Trash run'):ui.title}}</view>
+  <view class="tp-lead">{{trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -14,10 +14,29 @@
  </view>
  <view wx:if="{{tripId && !tripReady}}" class="tp-error">{{tripError}}</view>
 
- <view wx:if="{{service}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
+ <view wx:if="{{service && !trash}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
 
+ <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
+ <block wx:if="{{trash}}">
+  <view class="flow-card tp-card tr-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/trash.svg"/><text>{{zh?'垃圾在哪里？':'Where are the bags?'}}</text></view>
+   <view class="tr-plate">
+    <picker class="tr-cell" range="{{trashBuildingLabels}}" value="{{trashBuildingIndex<0?0:trashBuildingIndex}}" bindchange="trashBuilding"><view class="tr-hit" role="button" aria-label="{{zh?'选择楼栋':'Choose building'}}"><text class="tr-cap">{{zh?'楼栋':'Building'}}</text><view class="tr-big-row"><text class="tr-big {{trashDorm?'':'tr-empty'}}">{{trashDorm?trashBuildings[trashBuildingIndex].num:(zh?'选择':'Pick')}}</text><view class="tr-chev"/></view></view></picker>
+    <view class="tr-rule"/>
+    <view class="tr-cell"><text class="tr-cap">{{zh?'房间号':'Room'}}</text><input always-embed class="tr-big tr-input" type="text" value="{{trashRoom}}" bindinput="trashRoomInput" maxlength="6" placeholder="305" placeholder-class="tr-ph" aria-label="{{zh?'房间号':'Room number'}}"/></view>
+   </view>
+   <view class="tp-note tr-sees">{{trashPreview?((zh?'跑手在接单大厅看到：':'Runners see: ')+trashPreview):(zh?'选择楼栋，再填写房间号。':'Pick your building, then type your room number.')}}</view>
+   <view wx:if="{{trashSaved}}" class="tp-note">{{zh?'已从你的常用宿舍地址带入。':'Filled from your saved dorm.'}}</view>
+  </view>
+  <view class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片和备注':'Photo and note'}}</text><text class="tr-optional">{{zh?'选填':'Optional'}}</text></view>
+   <view wx:if="{{!photos.length}}" class="tp-photo-add tr-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{zh?'拍一下垃圾袋':'Add a photo of the bags'}}</text><text class="tp-photo-count">0/3</text></view>
+   <block wx:else><view class="pg-grid tp-photos"><view wx:for="{{photos}}" wx:key="*this" class="pg-tile" data-index="{{index}}" bindtap="previewPhoto"><image class="pg-img" src="{{item}}" mode="aspectFill"/><view class="pg-x" data-index="{{index}}" catchtap="removePhoto">×</view></view><view wx:if="{{photos.length<3}}" class="pg-add-square" hover-class="pg-add-press" aria-label="{{zh?'继续添加图片':'Add another photo'}}" bindtap="handlePhoto"><text class="pg-add-plus">+</text></view></view></block>
+   <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：门口 2 袋，蓝色袋是可回收':'e.g. 2 bags by the door, recycling in the blue one'}}" placeholder-class="tp-placeholder"/>
+  </view>
+ </block>
  <!-- 1 What -->
- <view class="flow-card tp-card">
+ <view wx:else class="flow-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/task.svg"/><text>{{ui.need}}</text></view>
   <view wx:if="{{!tripId}}" class="tp-modes" role="radiogroup" aria-label="{{ui.helpMode}}">
    <view class="tp-mode {{taskMode==='offline'?'on':''}}" role="radio" aria-checked="{{taskMode==='offline'}}" data-mode="offline" bindtap="setTaskMode"><image src="/assets/icons3d/offline.svg" mode="aspectFit"/><text>{{ui.offlineHelp}}</text></view>

@@ -1,0 +1,43 @@
+// 2026-12-06: Trash run post form. No Offline/Online choice; the runner gets the building and room (title + dorm/room),
+// and the student's photo and note are optional. The note travels as the order description and shows on the task page.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),tr=require('../utils/trash-run'),flags=require('../utils/feature-flags');
+assert.equal(flags.tcTrashForm,true);assert.equal(tr.enabled('trash'),true);assert.equal(tr.enabled('laundry'),false);
+assert.equal(tr.validRoom('512'),true);assert.equal(tr.validRoom(' 5 12 '),true);assert.equal(tr.validRoom(''),false);assert.equal(tr.validRoom('房间'),false);
+assert.equal(tr.title('3号楼','512',false),'Trash run · Building 3 · Room 512');assert.equal(tr.title('3号楼','512',true),'扔垃圾 · 3号楼 512室');
+assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-character order title');
+
+// template: every handler and field the trash cards use exists, and the help-type switch is only in the other branch
+const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
+const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<!-- 1 What -->'));
+assert.ok(trash.includes('bindchange="trashBuilding"')&&trash.includes('range="{{trashBuildingLabels}}"'));
+assert.ok(trash.includes('bindinput="trashRoomInput"')&&trash.includes('value="{{trashRoom}}"'));
+assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
+assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
+assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');
+const view=fs.readFileSync(path.join(root,'pages/task/index.wxml'),'utf8');
+assert.equal((view.match(/wx:if="\{\{request\.note\}\}" class="tk-brief-note"/g)||[]).length,2,'the runner and the poster see the note');
+
+// page: prefilled from the saved dorm, building/room required, and the order carries dorm, room, note and the title
+let def;global.Page=x=>{def=x;};global.getApp=()=>({globalData:{}});
+const storage={};global.wx={getStorageSync:k=>storage[k],setStorageSync:(k,v)=>{storage[k]=v;},removeStorageSync:k=>{delete storage[k];},redirectTo(o){global.wx.last=o.url;},showToast(){},getSystemInfoSync:()=>({})};
+const store=require('../utils/store');store.reset();
+store.update(s=>{s.language='en';s.profile={...s.profile,onboarded:true,loggedOut:false,campusId:'taicang',universityId:'xjtlu',accountId:'a1',phone:'13800000001',name:'Mia'};
+ s.routes=[{id:'r1',accountId:'a1',campusId:'taicang',default:true,name:'My dorm',station:'x',dorm:'2号楼',room:'305',destinationType:'dorm'}];});
+require('../utils/util').getToken=()=>'t';
+const orders=require('../utils/orders');let sent=null;orders.act=async(action,args)=>{sent={action,...args};return {id:'xp-1'};};orders.upload=async p=>p;
+require('../pages/task-post/index');
+const page={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};
+page.onLoad({service:'trash'});
+assert.equal(page.data.trash,true);assert.equal(page.data.trashDorm,'2号楼');assert.equal(page.data.trashRoom,'305');assert.equal(page.data.trashSaved,true);
+assert.equal(page.data.title,'Trash run · Building 2 · Room 305');assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post trash run · ¥/);
+page.trashRoomInput({detail:{value:''}});assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Add your room number');
+const i=page.data.trashBuildings.findIndex(b=>b.code==='3号楼');page.trashBuilding({detail:{value:i}});page.trashRoomInput({detail:{value:'512'}});
+page.setData({note:'2 bags by the door',phone:'13800000001'});
+(async()=>{await page.post();
+ assert.ok(sent,'the order was created');const d=sent.data;
+ assert.equal(d.title,'Trash run · Building 3 · Room 512');assert.equal(d.dorm,'3号楼');assert.equal(d.room,'512');assert.equal(d.note,'2 bags by the door');assert.equal(d.taskMode,'offline');
+ // other tasks are unchanged: no dorm, room or note
+ const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({});assert.equal(other.data.trash,false);
+ console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');
+})().catch(e=>{console.error(e);process.exit(1);});

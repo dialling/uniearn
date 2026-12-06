@@ -208,3 +208,7 @@ button.task-icon::after{border:0}
 .page-dark .tk-edit-sheet,.tk-edit-sheet.page-dark{background:#242522}
 .tk-edit-sheet.page-dark .tk-edit-field{background:#1b1c1a;color:#edf2e8}
 .tk-edit-sheet.page-dark .tk-edit-cancel{background:#33342f;color:#d8d6ce}
+
+/* 2026-12-06: the poster's note (order description), e.g. Trash run details */
+.tk-brief-note{display:block;margin-top:12rpx;font-size:26rpx;line-height:1.5;color:#5d5a52;white-space:pre-wrap}
+.page-dark .tk-brief-note{color:#c9c6bd}

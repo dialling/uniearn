@@ -4,4 +4,5 @@
 // 2026-12-06: tcBanner = banner space at the top of the Taicang Jobs page. Set false to hide it.
 // 2026-12-06: tcCompactDone = Done tab on Taicang as one-line rows by day, 50 at a time. Set false for the full Done cards.
 // 2026-12-06: tcNoFilter = no Filter button on Taicang Jobs; the type chips (All/Takeaway/Parcels/Any task) stay. Set false to bring Filter back.
-module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true};
+// 2026-12-06: tcTrashForm = Trash run post page asks only building + room (door plate), optional photo and note; no Offline/Online. Set false for the plain task form.
+module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true};
