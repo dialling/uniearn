@@ -22,29 +22,27 @@
        prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'选洗衣程序':'Choose the programs'}}</text></view>
-   <!-- 2026-12-07 (user): two rows of three plain tiles, no icons (none fitted); price first so the prices line up, then name and time. Wash is one choice,
-        dry can be several; the "completely dry" suggestion is one line under the dry row -->
-   <view class="lw-group">{{zh?'洗衣 · 选一个':'Wash · pick one'}}</view>
+   <!-- 2026-12-07 (user): Wash and Dry headings with a 3D icon; small tiles, three to a row (price and time, then the name);
+        the "completely dry" suggestion comes first in the Dry group -->
+   <view class="lw-head"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/wash.svg"/><text class="lw-head-name">{{zh?'洗衣':'Wash'}}</text><text class="lw-head-rule">{{zh?'选一个':'Pick one'}}</text></view>
    <view class="lw-grid" role="radiogroup" aria-label="{{zh?'洗衣程序':'Wash program'}}">
     <view wx:for="{{laundryPrograms.wash}}" wx:key="id" class="lw-tile {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="wash" data-value="{{item.id}}" bindtap="laundryPick">
-     <text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>
+     <view class="lw-line1"><text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text><text class="lw-min">{{item.min}}{{zh?' 分钟':' min'}}</text></view>
      <text class="lw-name">{{item.tile}}</text>
-     <text class="lw-min">{{item.min}} {{zh?'分钟':'min'}}</text>
      <view wx:if="{{item.on}}" class="lw-tick"/>
     </view>
    </view>
-   <view class="lw-group lw-group-dry">{{zh?'烘干 · 可以多选':'Dry · pick any'}}</view>
+   <view class="lw-head lw-head-dry"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/dry.svg"/><text class="lw-head-name">{{zh?'烘干':'Dry'}}</text><text class="lw-head-rule">{{zh?'可以多选':'Pick any'}}</text></view>
+   <view class="lw-full {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" hover-class="gy-press" bindtap="laundryFullDry">
+    <text class="lw-full-text">{{zh?'想完全烘干：高温 + 中温':'Fully dry? High + Medium'}}</text>
+    <text class="lw-full-btn">{{laundryFull?(zh?'已选 ✓':'Added ✓'):(zh?'都选上 ¥'+laundryFullFee:'Add both ¥'+laundryFullFee)}}</text>
+   </view>
    <view class="lw-grid" role="group" aria-label="{{zh?'烘干程序，可以多选':'Dry programs, pick any'}}">
     <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-tile {{item.on?'on':''}}" role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick">
-     <text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>
+     <view class="lw-line1"><text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text><text class="lw-min">{{item.min}}{{zh?' 分钟':' min'}}</text></view>
      <text class="lw-name">{{item.tile}}</text>
-     <text class="lw-min">{{item.min}} {{zh?'分钟':'min'}}</text>
      <view wx:if="{{item.on}}" class="lw-tick"/>
     </view>
-   </view>
-   <view class="lw-full {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" hover-class="gy-press" bindtap="laundryFullDry">
-    <text class="lw-full-text">{{zh?'想完全烘干？建议高温 + 中温，¥'+laundryFullFee:'Completely dry? High + Medium, ¥'+laundryFullFee}}</text>
-    <text class="lw-full-btn">{{laundryFull?(zh?'已选 ✓':'Added ✓'):(zh?'都选上':'Add both')}}</text>
    </view>
    <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、烘干程序，或都选。价格和洗衣房 App 一样。':'Pick a wash, dry programs, or both. Prices are the same as in the laundry app.')}}</view>
   </view>
