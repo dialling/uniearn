@@ -20,6 +20,9 @@ const CENTRES = [
   { id: 'tc', zh: '太仓体育馆', en: 'Taicang Sports Centre', shortZh: '太仓', shortEn: 'Taicang', addrZh: '太仓市江南路北侧', addrEn: 'Jiangnan Rd, Taicang campus',
     sports: ['basketball', 'badminton', 'tennis', 'swimming', 'squash', 'tabletennis', 'fitness', 'football', 'dance', 'billiards', 'golf', 'fencing', 'archery', 'volleyball', 'room', 'freestyle', 'breaststroke', 'pickleball'] }
 ];
+// 2026-12-06 (user request): a basketball court or golf bay costs too much for one person's coupon, so these book 1 hour only
+const ONE_HOUR = ['basketball', 'golf'];
+const maxHours = sport => (ONE_HOUR.includes(sport) ? 1 : 0); // 0 = no limit
 const enabled = serviceId => !!require('./feature-flags').tcGymForm && serviceId === 'gym';
 const L = zh => (zh ? 0 : 1);
 // 2026-12-06: the picker shows just SIP / TC side by side (user request); the full name is the screen-reader label
@@ -90,4 +93,4 @@ function parse(t, zh, dueAt) {
   const day = Number(dueAt) > 0 ? dayLabel(time.dayKey(Number(dueAt)), zh) : rest.replace(/[\d:–、,\s]+$/, '').trim();
   return { sport: S[sport][L(zh)], icon: '/assets/sports/' + sport + '.svg', centre: zh ? centre.zh : centre.en, code: centre.id === 'tc' ? 'TC' : 'SIP', day, time: times({ times: hrs }, zh), hours: hrs.length };
 }
-module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse };
+module.exports = { OPEN, CLOSE, CENTRES, ONE_HOUR, maxHours, enabled, centres, sports, pages, days, slots, hoursOf, times, title, slip, startAt, dayLabel, isGym, parse };

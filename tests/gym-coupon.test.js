@@ -100,6 +100,12 @@ hourTap(19);hourTap(20);
 const before=page.data.gymDay;tap('day',page.data.gymDays.find(d=>!d.open)?.key||'none');assert.equal(page.data.gymDay,before,'a greyed-out day cannot be chosen');
 tap('centre','tc');assert.equal(page.data.gymSportPage,0,'a new centre starts on page 1');assert.equal(page.data.gymSportPages.length,3);assert.equal(page.data.gymSport,'','Climbing is not at Taicang, so the sport is cleared');assert.equal(page.data.validTitle,false);
 tap('sport','badminton');assert.deepEqual(page.data.gymTimes,[19,20],'day and time stay when only the sport changes');
+// 2026-12-06: basketball and golf cost too much for one person, so they book 1 hour only
+assert.ok(wxml.includes('<view class="tp-note">{{gymOneHour?gymOneHour:'),'the note says why');assert.equal(g.maxHours('basketball'),1);assert.equal(g.maxHours('golf'),1);assert.equal(g.maxHours('badminton'),0);assert.equal(page.data.gymOneHour,'');
+tap('sport','basketball');assert.deepEqual(page.data.gymTimes,[19],'switching to basketball keeps only the first hour');assert.equal(page.data.gymOneHour,'Basketball is 1 hour only, as it costs too much for one person. Tap another hour to switch.');assert.match(page.data.title,/19:00–20:00$/);
+hourTap(12);assert.deepEqual(page.data.gymTimes,[12],'a new tap switches the hour instead of adding one');hourTap(12);assert.deepEqual(page.data.gymTimes,[],'tapping it again still cancels');
+tap('sport','golf');hourTap(14);hourTap(15);assert.deepEqual(page.data.gymTimes,[15]);assert.match(page.data.gymOneHour,/^Golf is 1 hour only/);
+tap('sport','badminton');assert.equal(page.data.gymOneHour,'');hourTap(15);hourTap(19);hourTap(20);assert.deepEqual(page.data.gymTimes,[19,20],'badminton can take several hours again');
 (async()=>{
  page.setData({note:'2 players',phone:'13800000001'});await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;
