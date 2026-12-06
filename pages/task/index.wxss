@@ -270,3 +270,10 @@ button.tt-cancel[disabled]{background:#eeede8;color:#95998f;border-color:transpa
 .page-dark button.tt-cancel{background:#3c2c23;color:#f4b582;border-color:#614434}
 .cancel-sheet .soft{margin-top:16rpx}
 .cancel-sheet .action-row{margin-top:22rpx}
+
+/* 2026-12-06 student confirm: full width, one line, same size as the other main buttons */
+.tk-confirm-wrap{margin:24rpx 0}
+button.tk-confirm{display:flex;align-items:center;justify-content:center;width:100%;min-height:100rpx;margin:0;padding:0 28rpx;border-radius:26rpx;background:#1d4ed8;color:#fff;font-size:31rpx;font-weight:800;line-height:1.3;white-space:nowrap;box-shadow:0 8rpx 20rpx rgba(29,78,216,.22)}
+button.tk-confirm::after{border:none}
+.tk-confirm-press{background:#1a43bd;transform:scale(.99)}
+.page-dark button.tk-confirm{box-shadow:none}

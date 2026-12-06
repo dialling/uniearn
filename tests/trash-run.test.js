@@ -70,6 +70,8 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','bindtap="openCancelJob"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
  assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
+ /* 2026-12-06: the student confirm is one full-width button outside an empty card */
+ assert.ok(view.includes('class="tk-confirm-wrap"><button class="tk-confirm" hover-class="tk-confirm-press" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button>'));
  /* 2026-12-06: Cancel job sheet sends the chosen reason with the same runnerCancel call */
  require('../pages/task/index');const tk={...def,id:'xp-77',data:{...structuredClone(def.data),zh:false},setData(v){Object.assign(this.data,v);}};
  tk.openCancelJob();assert.equal(tk.data.cancelJobOpen,true);sent=null;await tk.submitCancelJob();assert.equal(sent,null,'nothing is sent before a reason is chosen');
