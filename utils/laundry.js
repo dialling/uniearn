@@ -26,12 +26,14 @@ const DRY = [
 const MIN_REWARD = 8;
 // the suggested pair for clothes that should come back completely dry
 const FULL = ['high', 'medium'];
-const CLEAN = ['clean', '桶自洁', 'Drum clean', 3, 2, '先清洁洗衣桶再洗', 'Cleans the drum before your wash'];
-const ALL = [CLEAN, ...WASH, ...DRY];
-const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
-const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)), clean: !!(sel && sel.clean && w) }; };
-// the chosen programs in the order the runner runs them: drum clean, wash, then the dry programs (High, Medium, Low)
-function steps(sel) { const v = norm(sel); return [v.clean && CLEAN, WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
+// Drum clean (桶自洁) was taken off the form (user, 2026-12-07)
+const ALL = [...WASH, ...DRY];
+// form tiles: an icon per program (assets/laundry/*.svg); dry tiles drop the word "dry" because they sit under the Dry heading
+const tile = (p, zh) => (DRY.includes(p) ? (zh ? p[1].replace('烘干', '') : p[2].replace(/ dry$/, '')) : (zh ? p[1] : p[2]));
+const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), icon: '/assets/laundry/' + p[0] + '.svg', min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
+const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)) }; };
+// the chosen programs in the order the runner runs them: the wash, then the dry programs (High, Medium, Low)
+function steps(sel) { const v = norm(sel); return [WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
 // High + Medium both chosen: the "completely dry" suggestion is on
 const full = sel => { const d = norm(sel).dry; return FULL.every(id => d.includes(id)); };
 const fullFee = FULL.reduce((n, id) => n + DRY.find(p => p[0] === id)[4], 0);
@@ -39,8 +41,8 @@ const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
 // receipt lines: [{ label: 'Standard wash', min: 25, fee: 7, feeText: '7' }, …]
 const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
 const label = (sel, zh) => steps(sel).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + ');
-// the form's three groups
-function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry.includes(p[0]))), clean: row(CLEAN, zh, v.clean) }; }
+// the form's two groups
+function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry.includes(p[0]))) }; }
 function title(sel, code, room, zh) {
   const what = label(sel, zh), r = String(room || '').replace(/\s/g, '');
   if (!what || !code || !r) return '';
@@ -54,7 +56,7 @@ function read(t) {
   const names = ALL.flatMap(p => [[p, p[1]], [p, p[2]]]).sort((x, y) => y[1].length - x[1].length), got = [];
   for (const [p, name] of names) { const i = what.toLowerCase().indexOf(name.toLowerCase()); if (i >= 0 && !got.includes(p)) { got.push(p); what = what.slice(0, i) + '|' + what.slice(i + name.length); } }
   const w = WASH.find(p => got.includes(p));
-  return norm({ wash: w ? w[0] : '', dry: DRY.filter(p => got.includes(p)).map(p => p[0]), clean: got.includes(CLEAN) });
+  return norm({ wash: w ? w[0] : '', dry: DRY.filter(p => got.includes(p)).map(p => p[0]) });
 }
 const isLaundry = t => { if (!require('./feature-flags').tcLaundryForm || !HEAD.test(String(t || ''))) return false; const v = read(t); return !!(v.wash || v.dry.length); };
 // what the runner and the student see; with the order reward, keepText = what the runner keeps after paying the machines
@@ -109,4 +111,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, MIN_REWARD, WASH, DRY, CLEAN, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };
+module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };

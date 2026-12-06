@@ -17,25 +17,28 @@ assert.deepEqual(l.FULL, ['high', 'medium']); assert.equal(l.fullFee, 12);
 assert.equal(l.full({ dry: ['medium', 'high'] }), true); assert.equal(l.full({ dry: ['high', 'low'] }), false);
 assert.equal(l.fee({ wash: 'standard', dry: ['high', 'medium'] }), 19); assert.equal(l.fee({ dry: ['high', 'medium', 'low'] }), 17);
 assert.equal(l.title({ dry: ['medium', 'high'] }, '3号楼', '512', false), 'Laundry · High heat dry + Medium heat dry · Building 3 · Room 512', 'dry programs in the order High, Medium, Low');
-assert.deepEqual([l.CLEAN[1], l.CLEAN[3], l.CLEAN[4]], ['桶自洁', 3, 2]);
-// fee and title, in the order the runner runs them: drum clean, wash, dry
-assert.equal(l.fee({ wash: 'standard', dry: 'high' }), 15); assert.equal(l.fee({ wash: 'warm', dry: 'medium', clean: true }), 16); assert.equal(l.fee({}), 0);
-assert.equal(l.fee({ dry: 'high', clean: true }), 8, 'drum clean only goes with a wash');
+assert.equal(l.CLEAN, undefined, 'Drum clean is off the form (user, 2026-12-07)');
+// fee and title, in the order the runner runs them: wash, then dry
+assert.equal(l.fee({ wash: 'standard', dry: 'high' }), 15); assert.equal(l.fee({ wash: 'warm', dry: 'medium' }), 14); assert.equal(l.fee({}), 0);
 assert.equal(l.fee({ wash: 'soap', dry: ['warm', 'x'] }), 0, 'only listed programs');
 assert.equal(l.title({ wash: 'standard', dry: 'high' }, '3号楼', '512', false), 'Laundry · Standard wash + High heat dry · Building 3 · Room 512');
-assert.equal(l.title({ wash: 'warm', clean: true }, '3号楼', '512', true), '洗衣服 · 桶自洁+标准洗+40度 · 3号楼 512室');
+assert.equal(l.title({ wash: 'warm' }, '3号楼', '512', true), '洗衣服 · 标准洗+40度 · 3号楼 512室');
 assert.equal(l.title({}, '3号楼', '512', false), '', 'nothing chosen → no title');
 assert.equal(l.title({ dry: 'high' }, '', '512', false), '', 'no door → no title');
 assert.deepEqual(l.lines({ wash: 'quick', dry: 'medium' }, false).map(x => x.label + ' ¥' + x.feeText), ['Quick wash ¥5', 'Medium heat dry ¥4']);
-const progs = l.programs({ wash: 'spin' }, false); assert.deepEqual(progs.wash.map(x => x.on), [false, false, false, true]); assert.equal(progs.wash[1].hint, 'Everyday clothes'); assert.equal(progs.clean.on, false);
+const progs = l.programs({ wash: 'spin' }, false); assert.deepEqual(progs.wash.map(x => x.on), [false, false, false, true]); assert.equal(progs.wash[1].hint, 'Everyday clothes'); assert.equal(progs.clean, undefined);
+// tiles: an icon per program; dry tiles drop "dry" because they sit under the Dry heading
+assert.deepEqual(progs.wash.map(x => x.icon), ['/assets/laundry/quick.svg', '/assets/laundry/standard.svg', '/assets/laundry/warm.svg', '/assets/laundry/spin.svg']);
+assert.deepEqual(progs.dry.map(x => x.tile), ['High heat', 'Medium heat', 'Low heat']); assert.deepEqual(l.programs({}, true).dry.map(x => x.tile), ['高温', '中温', '低温']);
+for (const id of ['quick', 'standard', 'warm', 'spin', 'high', 'medium', 'low']) assert.ok(fs.existsSync(path.join(root, 'assets/laundry', id + '.svg')), id + ' icon');
 
 // read back in either language ("标准洗+40度" is not "标准洗"); older free-text "Laundry: …" posts stay plain tasks
 assert.deepEqual(['Laundry · Standard wash + High heat dry · Building 3 · Room 512', '洗衣服 · 中温烘干 · 3号楼 512室', 'Laundry: one bag', 'Laundry · · Building 3', 'Laundry · Wash · Building 3', 'Trash run · Building 3 · Room 512'].map(l.isLaundry), [true, true, false, false, false, false]);
-assert.deepEqual(l.read('洗衣服 · 桶自洁+标准洗+40度+高温烘干 · 3号楼 512室'), { wash: 'warm', dry: ['high'], clean: true });
-assert.deepEqual(l.read('洗衣服 · 高温烘干+中温烘干 · 3号楼 512室'), { wash: '', dry: ['high', 'medium'], clean: false });
-assert.deepEqual(l.read('Laundry · Quick wash + Low heat dry · Building 3 · Room 512'), { wash: 'quick', dry: ['low'], clean: false });
-assert.deepEqual(l.read('洗衣服 · 标准洗 · 3号楼 512室'), { wash: 'standard', dry: [], clean: false });
-assert.deepEqual(l.read('Laundry · Drum clean + Standard wash 40°C + Medium heat dry · Building 3 · Room 512'), { wash: 'warm', dry: ['medium'], clean: true });
+assert.deepEqual(l.read('洗衣服 · 标准洗+40度+高温烘干 · 3号楼 512室'), { wash: 'warm', dry: ['high'] });
+assert.deepEqual(l.read('洗衣服 · 高温烘干+中温烘干 · 3号楼 512室'), { wash: '', dry: ['high', 'medium'] });
+assert.deepEqual(l.read('Laundry · Quick wash + Low heat dry · Building 3 · Room 512'), { wash: 'quick', dry: ['low'] });
+assert.deepEqual(l.read('洗衣服 · 标准洗 · 3号楼 512室'), { wash: 'standard', dry: [] });
+assert.deepEqual(l.read('Laundry · Standard wash 40°C + Medium heat dry · Building 3 · Room 512'), { wash: 'warm', dry: ['medium'] });
 const wash = l.parse('Laundry · Quick wash · Building 3 · Room 512', false, 9), dry = l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', false, '18.5');
 assert.equal(wash.label, 'Quick wash'); assert.equal(wash.feeText, '5'); assert.equal(wash.keepText, '4.00', 'the runner keeps the reward minus the machines');
 assert.equal(dry.fee, 15); assert.equal(dry.keepText, '3.50'); assert.equal(l.parse('Laundry · Quick wash · Building 3 · Room 512', false).keepText, '', 'no reward given');
@@ -70,7 +73,7 @@ assert.equal(tc.items[0].title, 'Quick wash · Building 1 · Room 942'); assert.
 // post form markup
 const form = read('pages/task-post/index.wxml');
 const block = form.slice(form.indexOf('<block wx:if="{{trash||laundry}}">'), form.indexOf('<block wx:elif="{{gym}}">'));
-for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="clean" data-value="clean" bindtap="laundryPick"', '<view wx:if="{{laundrySel.wash}}" class="lw-row lw-extra', '<text class="lw-fee">¥{{item.feeText}}</text>', 'role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}} ¥{{item.feeText}}" hover-class="gy-press" data-group="dry"', 'bindtap="laundryFullDry"', "'Want it completely dry?'", "'We suggest High heat + Medium heat, ¥8 + ¥4'", '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
+for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<image class="lw-ic-img" src="{{item.icon}}" mode="aspectFit"/>', '<text class="lw-name">{{item.tile}}</text>', '<text class="lw-fee">¥{{item.feeText}}</text>', 'class="lw-grid lw-grid-3" role="group"', 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', "'Completely dry? High + Medium, ¥'+laundryFullFee", '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
 assert.ok(form.includes(`<view wx:if="{{service && !trash && !gym && !laundry}}" class="tp-service">`));
 // the price card: a receipt of the machine fees, then what the student offers the runner
 for (const bit of ['<view wx:if="{{laundry}}" class="lw-receipt"', 'wx:for="{{laundryLines}}"', '¥{{laundryFee}}', "'For your runner'", "' for the machines, ¥'+priceLabel+' for your runner.'"]) assert.ok(form.includes(bit), 'price card has ' + bit);
@@ -87,7 +90,6 @@ page.onLoad({ service: 'laundry' });
 assert.equal(page.data.laundry, true); assert.equal(page.data.trash, false); assert.equal(page.data.taskMode, 'offline'); assert.equal(page.data.deadlineMode, 'none');
 assert.equal(page.data.trashDorm, '2号楼'); assert.equal(page.data.validTitle, false); assert.equal(page.data.postLabel, 'Choose a wash or dry program');
 const tap = (group, value) => page.laundryPick({ currentTarget: { dataset: { group, value } } });
-tap('clean', 'clean'); assert.equal(page.data.laundrySel.clean, false, 'drum clean needs a wash');
 tap('dry', 'high'); assert.equal(page.data.laundryFee, 8); assert.equal(page.data.title, '', 'no pickup time yet'); assert.equal(page.data.postLabel, 'Enter a pickup time');
 // 2026-12-07 (user request): the student picks the day, then types the exact time (four digits, like takeaway's ETA)
 assert.ok(page.data.laundryDays.length === 7 && page.data.laundryDay); assert.equal(page.data.laundryAt, 0);
@@ -104,10 +106,10 @@ assert.equal(page.data.title, 'Laundry · High heat dry · Building 2 · Room 30
 // total = machines + the runner's part; the button shows the total
 const offer = page.data.price; assert.equal(offer, 8, 'the runnerʼs part starts at ¥8 (user, 2026-12-07)'); assert.equal(page.data.minPrice, 8); assert.equal(page.data.total, (offer + 8).toFixed(2)); assert.equal(page.data.postLabel, 'Post laundry · ¥' + (offer + 8).toFixed(2));
 tap('wash', 'standard'); tap('wash', 'warm'); assert.equal(page.data.laundrySel.wash, 'warm', 'one wash program at a time');
-tap('clean', 'clean'); assert.equal(page.data.title, 'Laundry · Drum clean + Standard wash 40°C + High heat dry · Building 2 · Room 305'); assert.deepEqual(page.data.laundryLines.map(x => x.feeText), ['2', '10', '8']); assert.equal(page.data.laundryFee, 20);
-assert.deepEqual(page.data.laundryPrograms.wash.map(x => x.on), [false, false, true, false]); assert.equal(page.data.laundryPrograms.clean.on, true);
-tap('dry', 'high'); assert.equal(page.data.title, 'Laundry · Drum clean + Standard wash 40°C · Building 2 · Room 305', 'tap again to take it off');
-tap('wash', 'warm'); assert.equal(page.data.laundrySel.clean, false, 'no wash → no drum clean'); assert.equal(page.data.postLabel, 'Choose a wash or dry program'); assert.equal(page.data.total, offer.toFixed(2));
+tap('clean', 'clean'); assert.equal(page.data.title, 'Laundry · Standard wash 40°C + High heat dry · Building 2 · Room 305', 'no Drum clean any more'); assert.deepEqual(page.data.laundryLines.map(x => x.feeText), ['10', '8']); assert.equal(page.data.laundryFee, 18);
+assert.deepEqual(page.data.laundryPrograms.wash.map(x => x.on), [false, false, true, false]);
+tap('dry', 'high'); assert.equal(page.data.title, 'Laundry · Standard wash 40°C · Building 2 · Room 305', 'tap again to take it off');
+tap('wash', 'warm'); assert.equal(page.data.postLabel, 'Choose a wash or dry program'); assert.equal(page.data.total, offer.toFixed(2));
 tap('wash', 'quick'); tap('soap', 'x'); tap('dry', 'warm'); assert.equal(page.data.title, 'Laundry · Quick wash · Building 2 · Room 305', 'only listed programs');
 // several dry programs; the "completely dry" suggestion adds High + Medium and takes them off again
 tap('dry', 'low'); tap('dry', 'medium'); assert.deepEqual(page.data.laundrySel.dry, ['low', 'medium']); assert.equal(page.data.laundryFull, false);
