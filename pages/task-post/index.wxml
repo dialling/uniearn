@@ -35,15 +35,20 @@
      <text class="lw-fee">+¥{{laundryPrograms.clean.feeText}}</text>
     </view>
    </view>
-   <view class="lw-group lw-group-dry">{{zh?'烘干':'Dry'}}</view>
-   <view class="lw-list" role="radiogroup" aria-label="{{zh?'烘干程序':'Dry program'}}">
-    <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-row {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}} ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick">
-     <view class="lw-dot"/>
+   <view class="lw-group lw-group-dry">{{zh?'烘干 · 可以多选':'Dry · pick one or more'}}</view>
+   <!-- 2026-12-07 (user): the suggestion for clothes that should come back completely dry, High heat + Medium heat (8 + 4) -->
+   <view class="lw-tip {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" hover-class="gy-press" bindtap="laundryFullDry">
+    <view class="lw-tip-main"><text class="lw-tip-title">{{zh?'想完全烘干？':'Want it completely dry?'}}</text><text class="lw-tip-sub">{{zh?'建议高温 + 中温，¥8 + ¥4':'We suggest High heat + Medium heat, ¥8 + ¥4'}}</text></view>
+    <text class="lw-tip-btn">{{laundryFull?(zh?'已选 ✓':'Added ✓'):(zh?'选这两个 · ¥'+laundryFullFee:'Add both · ¥'+laundryFullFee)}}</text>
+   </view>
+   <view class="lw-list" role="group" aria-label="{{zh?'烘干程序，可以多选':'Dry programs, pick one or more'}}">
+    <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-row {{item.on?'on':''}}" role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}} ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick">
+     <view class="tr-check"/>
      <view class="lw-main"><text class="lw-name">{{item.label}}</text><text class="lw-sub">≈{{item.min}} {{zh?'分钟':'min'}}{{item.hint?' · '+item.hint:''}}</text></view>
      <text class="lw-fee">¥{{item.feeText}}</text>
     </view>
    </view>
-   <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、一个烘干程序，或两个都选。价格和洗衣房 App 一样。':'Pick a wash, a dry, or one of each. Prices are the same as in the laundry app.')}}</view>
+   <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、烘干程序，或都选。价格和洗衣房 App 一样。':'Pick a wash, dry programs, or both. Prices are the same as in the laundry app.')}}</view>
   </view>
   <view class="flow-card tp-card tr-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/{{laundry?'home':'trash'}}.svg"/><text>{{laundry?(zh?'到哪个门口取送？':'Which door?'):(zh?'垃圾在哪里？':'Where are the bags?')}}</text><text wx:if="{{trashAddrs.length}}" class="tr-change" role="button" bindtap="trashManage">{{zh?'更换':'Change'}}</text></view>

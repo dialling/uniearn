@@ -238,3 +238,18 @@
 .page-dark .lw-line{color:#d8dcd5}
 .page-dark .lw-sub,.page-dark .lw-group,.page-dark .lw-line-min,.page-dark .lw-offer-label{color:#a3a89f}
 .page-dark .lw-line-sum{border-top-color:#4a5047}
+/* 2026-12-07: the "completely dry" suggestion above the dry programs (High + Medium heat) */
+.lw-tip{display:flex;align-items:center;gap:18rpx;margin:0 0 12rpx;padding:20rpx 22rpx;border-radius:24rpx;background:#fff7e8;border:3rpx dashed #efc979}
+.lw-tip.on{background:#f1f7f3;border:3rpx solid #1d6b47}
+.lw-tip-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4rpx}
+.lw-tip-title{font-size:27rpx;font-weight:800;color:#6b4300}
+.lw-tip-sub{font-size:22rpx;line-height:1.4;color:#8a6a2e}
+.lw-tip-btn{flex:none;padding:12rpx 20rpx;border-radius:99rpx;background:#c27a00;color:#fff;font-size:23rpx;font-weight:800;font-variant-numeric:tabular-nums}
+.lw-tip.on .lw-tip-title{color:#1d6b47}
+.lw-tip.on .lw-tip-sub{color:#4c6b58}
+.lw-tip.on .lw-tip-btn{background:#1d6b47}
+.page-dark .lw-tip{background:#3a3220;border-color:#7a6230}
+.page-dark .lw-tip-title{color:#f3d28f}
+.page-dark .lw-tip-sub{color:#d8c08e}
+.page-dark .lw-tip.on{background:#24382d;border-color:#5fb487}
+.page-dark .lw-tip.on .lw-tip-title{color:#bfe6cf}

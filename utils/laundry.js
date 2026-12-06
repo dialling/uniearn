@@ -9,7 +9,8 @@
 // "Laundry · Standard wash + High heat dry · Building 1 · Room 942" / "洗衣服 · 标准洗+高温烘干 · 1号楼 942室".
 const campus = require('./campus');
 const enabled = serviceId => !!require('./feature-flags').tcLaundryForm && serviceId === 'laundry';
-// [id, zh, en, minutes, fee ¥, hint zh, hint en]; prices and times as shown in the laundry app. Low heat drying has no price yet.
+// [id, zh, en, minutes, fee ¥, hint zh, hint en]; prices and times as shown in the laundry app (Low heat from the user, 2026-12-07).
+// One wash program; dry programs can be stacked (user, 2026-12-07: "to dry completely, 8 + 4" = High heat then Medium heat).
 const WASH = [
   ['quick', '快洗', 'Quick wash', 15, 5, '适用不太脏的衣物', 'Clothes that arenʼt very dirty'],
   ['standard', '标准洗', 'Standard wash', 25, 7, '适合常规衣物', 'Everyday clothes'],
@@ -18,20 +19,26 @@ const WASH = [
 ];
 const DRY = [
   ['high', '高温烘干', 'High heat dry', 50, 8, '', ''],
-  ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', '']
+  ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', ''],
+  ['low', '低温烘干', 'Low heat dry', 30, 5, '', '']
 ];
+// the suggested pair for clothes that should come back completely dry
+const FULL = ['high', 'medium'];
 const CLEAN = ['clean', '桶自洁', 'Drum clean', 3, 2, '先清洁洗衣桶再洗', 'Cleans the drum before your wash'];
 const ALL = [CLEAN, ...WASH, ...DRY];
 const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
-const norm = sel => ({ wash: WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', dry: DRY.some(p => p[0] === (sel && sel.dry)) ? sel.dry : '', clean: !!(sel && sel.clean && sel.wash) });
-// the chosen programs in the order the runner runs them: drum clean, wash, dry
-function steps(sel) { const v = norm(sel); return [v.clean && CLEAN, WASH.find(p => p[0] === v.wash), DRY.find(p => p[0] === v.dry)].filter(Boolean); }
+const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)), clean: !!(sel && sel.clean && w) }; };
+// the chosen programs in the order the runner runs them: drum clean, wash, then the dry programs (High, Medium, Low)
+function steps(sel) { const v = norm(sel); return [v.clean && CLEAN, WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
+// High + Medium both chosen: the "completely dry" suggestion is on
+const full = sel => { const d = norm(sel).dry; return FULL.every(id => d.includes(id)); };
+const fullFee = FULL.reduce((n, id) => n + DRY.find(p => p[0] === id)[4], 0);
 const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
 // receipt lines: [{ label: 'Standard wash', min: 25, fee: 7, feeText: '7' }, …]
 const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
 const label = (sel, zh) => steps(sel).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + ');
 // the form's three groups
-function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry === p[0])), clean: row(CLEAN, zh, v.clean) }; }
+function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry.includes(p[0]))), clean: row(CLEAN, zh, v.clean) }; }
 function title(sel, code, room, zh) {
   const what = label(sel, zh), r = String(room || '').replace(/\s/g, '');
   if (!what || !code || !r) return '';
@@ -44,14 +51,14 @@ function read(t) {
   let what = String(t || '').replace(HEAD, '').split(' · ')[0] || '';
   const names = ALL.flatMap(p => [[p, p[1]], [p, p[2]]]).sort((x, y) => y[1].length - x[1].length), got = [];
   for (const [p, name] of names) { const i = what.toLowerCase().indexOf(name.toLowerCase()); if (i >= 0 && !got.includes(p)) { got.push(p); what = what.slice(0, i) + '|' + what.slice(i + name.length); } }
-  const w = WASH.find(p => got.includes(p)), d = DRY.find(p => got.includes(p));
-  return norm({ wash: w ? w[0] : '', dry: d ? d[0] : '', clean: got.includes(CLEAN) });
+  const w = WASH.find(p => got.includes(p));
+  return norm({ wash: w ? w[0] : '', dry: DRY.filter(p => got.includes(p)).map(p => p[0]), clean: got.includes(CLEAN) });
 }
-const isLaundry = t => { if (!require('./feature-flags').tcLaundryForm || !HEAD.test(String(t || ''))) return false; const v = read(t); return !!(v.wash || v.dry); };
+const isLaundry = t => { if (!require('./feature-flags').tcLaundryForm || !HEAD.test(String(t || ''))) return false; const v = read(t); return !!(v.wash || v.dry.length); };
 // what the runner and the student see; with the order reward, keepText = what the runner keeps after paying the machines
 function parse(t, zh, reward) {
   if (!isLaundry(t)) return null;
-  const sel = read(t), dry = !!sel.dry;
+  const sel = read(t), dry = sel.dry.length > 0;
   return {
     sel, label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
     keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel)).toFixed(2) : '',
@@ -100,4 +107,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, WASH, DRY, CLEAN, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };
+module.exports = { enabled, WASH, DRY, CLEAN, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };
