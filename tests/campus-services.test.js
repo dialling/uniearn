@@ -34,4 +34,10 @@ assert.ok(fs.existsSync(path.join(root,'assets/yuni-deliver.png')));
  news.call=async()=>({banner:null,bannerConfigured:false});await svc.loadBanner(page,false);assert.equal(page.data.banner,null);
  news.call=async()=>{throw Error('offline');};page.data.banner={imageURL:'x'};await svc.loadBanner(page,false);
  news.call=real;console.log('Taicang banner: server banner shows, none set shows the Uniearn card, offline keeps what was there.');})();
+// compact Done: Taicang only; one-line rows open the same order view; 50 at a time with a count
+assert.equal(flags.tcCompactDone,true);assert.equal(svc.compactDone('taicang'),true);assert.equal(svc.compactDone('sip'),false);
+assert.match(wxml,/wx:elif="\{\{compactDone && tab==='done'\}\}" class="dn-row[^>]*data-ids="\{\{item\.ids\}\}" bindtap="completedOrder"/);
+assert.ok(wxml.includes(`bindtap="earlier">{{zh?'再显示 50 个':'Show 50 more'}}`));assert.equal(typeof jobs.completedOrder,'function');
+{const p={data:{compactDone:true,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){}};jobs.earlier.call(p);assert.equal(p.data.historyLimit,100);jobs.earlier.call(p);assert.equal(p.data.historyLimit,150);
+ const q={data:{compactDone:false,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){}};jobs.earlier.call(q);assert.equal(q.data.historyLimit,40);}
 console.log('Taicang service grid: 8 tiles open real pages, Taicang only, service text still needs the student\'s words.');

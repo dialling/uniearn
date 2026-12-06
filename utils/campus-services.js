@@ -30,4 +30,8 @@ function loadBanner(page, zh) {
     if (!(b && old && old.imageURL === b.imageURL)) page.setData({ banner: b });
   }).catch(() => {});
 }
-module.exports = { SERVICES, tiles, service, enabled, bannerOn, loadBanner };
+// 2026-12-06: compact Done list on Taicang (switch: feature-flags tcCompactDone). Done jobs show as one-line rows grouped by
+// day and load 50 at a time, so 1,000 finished jobs stay quick to scroll. Tapping a row opens the same order view as before.
+const compactDone = campusId => !!require('./feature-flags').tcCompactDone && campusId === 'taicang';
+const thousands = n => { const d = String(Math.floor(Number(n) || 0)); let out = ''; for (let i = 0; i < d.length; i++) out += (i && (d.length - i) % 3 === 0 ? ',' : '') + d[i]; return out; };
+module.exports = { SERVICES, tiles, service, enabled, bannerOn, loadBanner, compactDone, thousands };

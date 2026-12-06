@@ -2,4 +2,5 @@
 // 快递代取按用户要求开放这个选项（parcelLobbyDelivery）。
 // 2026-12-06: Taicang Jobs page service grid (utils/campus-services.js). Set false to go back to the old Jobs page.
 // 2026-12-06: tcBanner = banner space at the top of the Taicang Jobs page. Set false to hide it.
-module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true};
+// 2026-12-06: tcCompactDone = Done tab on Taicang as one-line rows by day, 50 at a time. Set false for the full Done cards.
+module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true};
