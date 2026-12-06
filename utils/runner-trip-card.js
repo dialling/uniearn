@@ -35,7 +35,7 @@ function card(trip,requests,language='zh',now=Date.now()){
  // 2026-12-06: a task trip whose orders are all Trash runs shows the trash icon and name (service guessed from the title, utils/trash-run.js)
  const trashTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='trash');
  const gymTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='gym');
- return {...trip,taskId,taskFinished,done,hasDispute,items,genders,service:trashTrip?'trash':gymTrip?'gym':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):gymTrip?(zh?'帮订场 · 健身券':'Help book · Gym coupon'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
+ return {...trip,taskId,taskFinished,done,hasDispute,items,genders,service:trashTrip?'trash':gymTrip?'gym':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):gymTrip?(zh?'健身券':'Gym coupon'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
   route:trip.category==='task'?(items[0]?.title||(zh?'任务':'Task')):(trip.category==='takeout'?(routeLabel.group(requests,language)||stationText(trip,language,routeLabel.place)):stationText(trip,language,name))+' → '+(trip.destinationType==='place'?name(trip.dorm):require('./trip-dorms').label(trip,language)),
   total:requests.reduce((sum,r)=>sum+Number(r.reward||0),0).toFixed(2),quantity:items.reduce((sum,r)=>sum+r.quantity,0),
   waiting:!requests.length&&!trip.cancelled&&trip.phase==='collect'&&Number(trip.joinUntil||0)>now,
