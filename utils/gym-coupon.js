@@ -1,0 +1,61 @@
+// 2026-12-06: Gym coupon post form (Taicang service grid, switch: feature-flags tcGymForm).
+// Every XJTLU student gets about ¥100 of sports coupons in the XJTLU app. A student who has run out posts the sports centre,
+// sport, day and time; a runner with coupons left books it in the XJTLU app and sends the booking QR code.
+// No new order fields: centre, sport, day and time travel in the title (runners see them on the job card), the session start
+// is the task deadline (task_due_at: book it before it starts), and the note goes in description.
+const time = require('./china-time');
+const OPEN = 10, CLOSE = 21; // both sports centres: 10:00–21:00
+// sports as listed in the XJTLU sports app for each centre (user screenshots, 2026-12-06)
+const S = {
+  basketball: ['篮球', 'Basketball'], badminton: ['羽毛球', 'Badminton'], tennis: ['网球', 'Tennis'], squash: ['壁球', 'Squash'],
+  tabletennis: ['乒乓球', 'Table tennis'], fitness: ['健身', 'Fitness'], football: ['足球', 'Football'], wushu: ['武术', 'Martial arts'],
+  billiards: ['桌球', 'Billiards'], golf: ['高尔夫', 'Golf'], climbing: ['攀岩', 'Climbing'], fencing: ['击剑', 'Fencing'],
+  archery: ['射箭', 'Archery'], volleyball: ['排球', 'Volleyball'], room: ['活动室', 'Activity room'], rowing: ['划船机', 'Rowing machine'],
+  swimming: ['游泳', 'Swimming'], dance: ['舞蹈', 'Dance'], freestyle: ['自由泳', 'Freestyle swim'], breaststroke: ['蛙泳', 'Breaststroke'],
+  pickleball: ['匹克球', 'Pickleball']
+};
+const CENTRES = [
+  { id: 'sip', zh: 'SIP 体育馆', en: 'SIP Sports Centre', shortZh: 'SIP', shortEn: 'SIP', addrZh: '崇文路与雪堂街交汇处', addrEn: 'Chongwen Rd at Xuetang St',
+    sports: ['basketball', 'badminton', 'tennis', 'squash', 'tabletennis', 'fitness', 'football', 'wushu', 'billiards', 'golf', 'climbing', 'fencing', 'archery', 'volleyball', 'room', 'rowing'] },
+  { id: 'tc', zh: '太仓体育馆', en: 'Taicang Sports Centre', shortZh: '太仓', shortEn: 'Taicang', addrZh: '太仓市江南路北侧', addrEn: 'Jiangnan Rd, Taicang campus',
+    sports: ['basketball', 'badminton', 'tennis', 'swimming', 'squash', 'tabletennis', 'fitness', 'football', 'dance', 'billiards', 'golf', 'fencing', 'archery', 'volleyball', 'room', 'freestyle', 'breaststroke', 'pickleball'] }
+];
+const enabled = serviceId => !!require('./feature-flags').tcGymForm && serviceId === 'gym';
+const L = zh => (zh ? 0 : 1);
+function centres(zh) { return CENTRES.map(c => ({ id: c.id, label: zh ? c.zh : c.en, addr: zh ? c.addrZh : c.addrEn })); }
+function sports(centreId, zh) { const c = CENTRES.find(x => x.id === centreId); return c ? c.sports.map(id => ({ id, label: S[id][L(zh)] })) : []; }
+const WEEK = { zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayStart = key => Date.parse(key + 'T00:00:00+08:00');
+function dayLabel(key, zh) { const p = time.parts(dayStart(key)); return zh ? p.month + '月' + p.day + '日 ' + WEEK.zh[p.weekday] : WEEK.en[p.weekday] + ' ' + p.day + ' ' + MONTH[p.month - 1]; }
+// the next 7 days in China time; a day with no bookable hour left is skipped
+function days(zh, now = Date.now()) {
+  const out = [];
+  for (let i = 0; out.length < 7 && i < 8; i++) {
+    const key = time.dayKey(now + i * time.DAY);
+    if (!slots(key, 1, now).some(s => s.open)) continue;
+    const p = time.parts(dayStart(key));
+    out.push({ key, top: i === 0 ? (zh ? '今天' : 'Today') : i === 1 ? (zh ? '明天' : 'Tomorrow') : WEEK[zh ? 'zh' : 'en'][p.weekday], num: zh ? p.month + '/' + p.day : String(p.day) });
+  }
+  return out;
+}
+const pad = n => String(n).padStart(2, '0');
+// hourly start times; a slot needs 30 minutes' notice so the runner has time to book it, and must end by 21:00
+function slots(key, hours = 1, now = Date.now()) {
+  const out = [];
+  for (let h = OPEN; h < CLOSE; h++) { const at = dayStart(key) + h * 3600000; out.push({ time: pad(h) + ':00', hour: h, at, open: at - now >= 30 * 60000 && h + hours <= CLOSE }); }
+  return out;
+}
+const range = (hour, hours) => pad(hour) + ':00–' + pad(hour + hours) + ':00';
+function title(o, zh) {
+  const c = CENTRES.find(x => x.id === o.centre), s = S[o.sport];
+  if (!c || !s || !o.day || !(o.hour >= OPEN)) return '';
+  return (zh ? '健身券 · ' : 'Gym coupon · ') + s[L(zh)] + ' · ' + (zh ? c.shortZh : c.shortEn) + ' · ' + dayLabel(o.day, zh) + ' ' + range(o.hour, o.hours || 1);
+}
+// the booking slip on the form: exactly what the runner books
+function slip(o, zh) {
+  const c = CENTRES.find(x => x.id === o.centre), s = S[o.sport];
+  return { sport: s ? s[L(zh)] : '', centre: c ? (zh ? c.zh : c.en) : '', day: o.day ? dayLabel(o.day, zh) : '', time: o.day && o.hour >= OPEN ? range(o.hour, o.hours || 1) : '' };
+}
+const startAt = o => (o.day && o.hour >= OPEN ? dayStart(o.day) + o.hour * 3600000 : 0);
+module.exports = { OPEN, CLOSE, CENTRES, enabled, centres, sports, days, slots, title, slip, startAt, dayLabel };

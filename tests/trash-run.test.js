@@ -10,10 +10,10 @@ assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-c
 
 // template: every handler and field the trash cards use exists, and the help-type switch is only in the other branch
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
-const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<!-- 1 What -->'));
+const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
 assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
 assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('class="tr-change" role="button" bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
-assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash}}" class="flow-card deadline-card">'),'no deadline on Trash run');
+assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon)');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
 assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');

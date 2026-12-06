@@ -1,0 +1,73 @@
+// 2026-12-06: Gym coupon post form. The student picks the sports centre first (SIP or Taicang, each with its own sports),
+// then sport, day and time. No new order fields: the title carries centre, sport, day and time, the session start is the
+// task deadline (task_due_at), and the note is the description. The runner books it in the XJTLU app with their coupon.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),g=require('../utils/gym-coupon'),flags=require('../utils/feature-flags');
+assert.equal(flags.tcGymForm,true);assert.equal(g.enabled('gym'),true);assert.equal(g.enabled('trash'),false);
+
+// each centre has its own sports, as in the XJTLU sports app
+const sip=g.sports('sip',false).map(s=>s.label),tc=g.sports('tc',false).map(s=>s.label);
+assert.equal(sip.length,16);assert.equal(tc.length,18);
+assert.ok(sip.includes('Climbing')&&sip.includes('Rowing machine')&&!sip.includes('Swimming'));
+assert.ok(tc.includes('Swimming')&&tc.includes('Pickleball')&&!tc.includes('Climbing'));
+assert.deepEqual(g.sports('',false),[],'no sports before a centre is chosen');
+assert.equal(g.sports('tc',true)[1].label,'羽毛球');
+
+// days and slots in China time: 10:00–21:00, 30 minutes' notice, a 2-hour booking must end by 21:00
+const now=Date.parse('2026-12-06T22:59:00+08:00');
+const days=g.days(false,now);assert.equal(days.length,7);assert.equal(days[0].key,'2026-12-07','tonight has no slot left, so it is skipped');assert.equal(days[0].top,'Tomorrow');
+const morning=Date.parse('2026-12-07T09:45:00+08:00');
+assert.deepEqual(g.slots('2026-12-07',1,morning).filter(s=>s.open).map(s=>s.hour)[0],11,'10:00 is only 15 minutes away');
+assert.equal(g.slots('2026-12-07',2,now).find(s=>s.hour===20).open,false,'20:00 + 2 hours runs past closing');
+assert.equal(g.slots('2026-12-07',1,now).find(s=>s.hour===20).open,true);
+
+// title, slip and start time
+const o={centre:'tc',sport:'badminton',day:'2026-12-07',hour:18,hours:1};
+assert.equal(g.title(o,false),'Gym coupon · Badminton · Taicang · Mon 7 Dec 18:00–19:00');
+assert.equal(g.title({...o,centre:'sip',hours:2},true),'健身券 · 羽毛球 · SIP · 12月7日 周一 18:00–20:00');
+assert.equal(g.title({...o,sport:''},false),'','nothing until every choice is made');
+assert.deepEqual(g.slip(o,false),{sport:'Badminton',centre:'Taicang Sports Centre',day:'Mon 7 Dec',time:'18:00–19:00'});
+assert.equal(g.startAt(o),Date.parse('2026-12-07T18:00:00+08:00'));
+
+// template: every Gym handler exists on the page and every tap carries its data
+const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
+const gym=wxml.slice(wxml.indexOf('<block wx:elif="{{gym}}">'),wxml.indexOf('<!-- 1 What -->'));
+assert.ok(gym.length>0&&wxml.indexOf('<block wx:if="{{trash}}">')<wxml.indexOf('<block wx:elif="{{gym}}">'),'Gym follows the Trash run block in one if/elif/else chain');
+for(const bit of ['wx:for="{{gymCentres}}"','data-field="centre" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymCentre}}"','wx:for="{{gymSports}}"','data-field="sport" data-value="{{item.id}}" bindtap="gymPick"','wx:if="{{gymSport}}"','data-field="day" data-value="{{item.key}}" bindtap="gymPick"','data-field="hours" data-value="1" bindtap="gymPick"','data-field="hours" data-value="2" bindtap="gymPick"','data-hour="{{item.hour}}" bindtap="gymPickTime"','class="gy-slip"','{{gymSlip.time','data-field="note" bindinput="text"'])assert.ok(gym.includes(bit),'gym form has '+bit);
+assert.ok(!gym.includes('setTaskMode')&&!gym.includes('handlePhoto'),'no Offline/Online switch and no photos on the gym form');
+assert.ok(wxml.indexOf('wx:if="{{gymCentre}}" class="flow-card')<wxml.indexOf('wx:if="{{gymSport}}"'),'the centre comes before the sport');
+
+// page: centre first, then sport, day and time; the order carries the title, the session start as deadline, and the note
+let def;global.Page=x=>{def=x;};global.getApp=()=>({globalData:{}});
+const storage={};global.wx={getStorageSync:k=>storage[k],setStorageSync:(k,v)=>{storage[k]=v;},removeStorageSync:k=>{delete storage[k];},redirectTo(o){global.wx.last=o.url;},showToast(){},getSystemInfoSync:()=>({})};
+const store=require('../utils/store');store.reset();
+store.update(s=>{s.language='en';s.profile={...s.profile,onboarded:true,loggedOut:false,campusId:'taicang',universityId:'xjtlu',accountId:'a1',phone:'13800000001',name:'Mia'};});
+require('../utils/util').getToken=()=>'t';
+const orders=require('../utils/orders');let sent=null;orders.act=async(action,args)=>{sent={action,...args};return {id:'xp-1'};};orders.upload=async p=>p;
+require('../pages/task-post/index');
+for(const h of ['gymPick','gymPickTime'])assert.equal(typeof def[h],'function',h+' is a page handler');
+const page={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};
+page.onLoad({service:'gym'});
+assert.equal(page.data.gym,true);assert.equal(page.data.trash,false);assert.equal(page.data.gymCentre,'','no centre is chosen for the student');
+assert.equal(page.data.gymCentres.length,2);assert.equal(page.data.validTitle,false);assert.equal(page.data.postLabel,'Choose a sports centre');
+const tap=(field,value)=>page.gymPick({currentTarget:{dataset:{field,value}}});
+tap('centre','sip');assert.equal(page.data.gymSports.length,16);assert.equal(page.data.postLabel,'Choose a sport');
+tap('sport','climbing');assert.equal(page.data.postLabel,'Choose a day');
+const day=page.data.gymDays[1].key;tap('day',day);assert.equal(page.data.postLabel,'Choose a start time');
+page.gymPickTime({currentTarget:{dataset:{hour:19}}});assert.equal(page.data.validTitle,true);assert.match(page.data.postLabel,/^Post booking · ¥/);
+tap('hours','2');assert.equal(page.data.gymHour,19,'19:00 + 2 hours still ends by 21:00');assert.match(page.data.title,/19:00–21:00$/);
+page.gymPickTime({currentTarget:{dataset:{hour:20}}});assert.equal(page.data.gymHour,19,'a crossed-out slot cannot be chosen');
+tap('centre','tc');assert.equal(page.data.gymSport,'','Climbing is not at Taicang, so the sport is cleared');assert.equal(page.data.validTitle,false);
+tap('sport','badminton');assert.equal(page.data.gymHour,19,'day and time stay when only the sport changes');
+(async()=>{
+ page.setData({note:'2 players',phone:'13800000001'});await page.post();
+ assert.ok(sent,'the order was created');const d=sent.data;
+ assert.equal(d.category,'task');assert.equal(d.taskMode,'offline');
+ assert.equal(d.title,'Gym coupon · Badminton · Taicang · '+g.dayLabel(day,false)+' 19:00–21:00');
+ assert.equal(d.dueAt,Date.parse(day+'T19:00:00+08:00'),'book it before the session starts');
+ assert.equal(d.note,'2 players');assert.deepEqual(d.orderPictures,[]);
+ assert.equal(require('../utils/xp-orders').bodyOf(d).task_due_at,d.dueAt,'the start time goes to the server as task_due_at');
+ // the plain task form is unchanged
+ const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({service:'laundry'});assert.equal(other.data.gym,false);
+ console.log('Gym coupon form: centre first, its own sports, 10:00–21:00 slots, title + deadline + note on the order passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

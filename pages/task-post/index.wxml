@@ -4,8 +4,8 @@
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
-  <view class="tp-title">{{trash?(zh?'扔垃圾':'Trash run'):ui.title}}</view>
-  <view class="tp-lead">{{trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):ui.sub}}</view>
+  <view class="tp-title">{{trash?(zh?'扔垃圾':'Trash run'):gym?(zh?'健身券订场':'Gym coupon'):ui.title}}</view>
+  <view class="tp-lead">{{trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):gym?(zh?'券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -14,7 +14,7 @@
  </view>
  <view wx:if="{{tripId && !tripReady}}" class="tp-error">{{tripError}}</view>
 
- <view wx:if="{{service && !trash}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
+ <view wx:if="{{service && !trash && !gym}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
 
  <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
  <block wx:if="{{trash}}">
@@ -35,6 +35,53 @@
    <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：门口 2 袋，蓝色袋是可回收':'e.g. 2 bags by the door, recycling in the blue one'}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
+ <!-- 2026-12-06 Gym coupon: sports centre first, then sport, day and time; the slip shows exactly what the runner books -->
+ <block wx:elif="{{gym}}">
+  <view class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/gym.svg"/><text>{{zh?'在哪个体育馆？':'Which sports centre?'}}</text></view>
+   <view class="gy-centres" role="radiogroup" aria-label="{{zh?'体育馆':'Sports centre'}}">
+    <view wx:for="{{gymCentres}}" wx:key="id" class="gy-centre {{gymCentre===item.id?'on':''}}" role="radio" aria-checked="{{gymCentre===item.id}}" hover-class="gy-press" data-field="centre" data-value="{{item.id}}" bindtap="gymPick">
+     <view class="tp-grow"><view class="gy-centre-name">{{item.label}}</view><view class="gy-centre-addr">{{item.addr}}</view></view>
+     <view class="tr-check"/>
+    </view>
+   </view>
+  </view>
+  <view wx:if="{{gymCentre}}" class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><text>{{zh?'运动':'Sport'}}</text></view>
+   <view class="gy-sports" role="radiogroup" aria-label="{{zh?'运动':'Sport'}}">
+    <view wx:for="{{gymSports}}" wx:key="id" class="gy-chip {{gymSport===item.id?'on':''}}" role="radio" aria-checked="{{gymSport===item.id}}" hover-class="gy-press" data-field="sport" data-value="{{item.id}}" bindtap="gymPick">{{item.label}}</view>
+   </view>
+  </view>
+  <view wx:if="{{gymSport}}" class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候？':'When?'}}</text></view>
+   <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
+    <view wx:for="{{gymDays}}" wx:key="key" class="gy-day {{gymDay===item.key?'on':''}}" role="radio" aria-checked="{{gymDay===item.key}}" hover-class="gy-press" data-field="day" data-value="{{item.key}}" bindtap="gymPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
+   </scroll-view>
+   <block wx:if="{{gymDay}}">
+    <view class="tp-seg gy-length" role="radiogroup" aria-label="{{zh?'时长':'How long'}}">
+     <view class="tp-seg-item {{gymHours===1?'on':''}}" role="radio" aria-checked="{{gymHours===1}}" data-field="hours" data-value="1" bindtap="gymPick">{{zh?'1 小时':'1 hour'}}</view>
+     <view class="tp-seg-item {{gymHours===2?'on':''}}" role="radio" aria-checked="{{gymHours===2}}" data-field="hours" data-value="2" bindtap="gymPick">{{zh?'2 小时':'2 hours'}}</view>
+    </view>
+    <view class="gy-times" role="radiogroup" aria-label="{{zh?'开始时间':'Start time'}}">
+     <view wx:for="{{gymSlots}}" wx:key="hour" class="gy-time {{gymHour===item.hour?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{gymHour===item.hour}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-hour="{{item.hour}}" bindtap="gymPickTime">{{item.time}}</view>
+    </view>
+    <view class="tp-note">{{zh?'体育馆开放 10:00–21:00。至少提前 30 分钟，跑手才来得及订。':'Open 10:00–21:00. Pick a slot at least 30 minutes ahead so your runner can book it.'}}</view>
+   </block>
+  </view>
+  <view wx:if="{{gymCentre}}" class="gy-slip" aria-label="{{zh?'预约单':'Booking slip'}}">
+   <view class="gy-slip-main">
+    <view class="gy-slip-sport {{gymSlip.sport?'':'gy-empty'}}">{{gymSlip.sport||(zh?'选一个运动':'Pick a sport')}}</view>
+    <view class="gy-slip-centre">{{gymSlip.centre}}</view>
+    <view class="gy-slip-time {{gymSlip.time?'':'gy-empty'}}">{{gymSlip.time||'--:--'}}</view>
+    <view class="gy-slip-day {{gymSlip.day?'':'gy-empty'}}">{{gymSlip.day||(zh?'选日期和时间':'Pick a day and time')}}</view>
+   </view>
+   <view class="gy-slip-stub"><view class="gy-qr"/><text>{{zh?'跑手订好后发你二维码':'Your runner sends the QR code'}}</text></view>
+  </view>
+  <view wx:if="{{gymSlip.time}}" class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'给跑手的备注（选填）':'Note for your runner (optional)'}}</text></view>
+   <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：靠窗的场地，2 个人':'e.g. a court by the window, 2 players'}}" placeholder-class="tp-placeholder"/>
+  </view>
+ </block>
  <!-- 1 What -->
  <view wx:else class="flow-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/task.svg"/><text>{{ui.need}}</text></view>
@@ -52,7 +99,7 @@
  </view>
 
  <!-- 2 When -->
- <view wx:if="{{!tripId && !trash}}" class="flow-card deadline-card">
+ <view wx:if="{{!tripId && !trash && !gym}}" class="flow-card deadline-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{ui.doneBy}}</text></view>
   <view class="tp-seg" role="radiogroup">
    <view class="tp-seg-item {{deadlineMode==='none'?'on':''}}" role="radio" aria-checked="{{deadlineMode==='none'}}" data-mode="none" bindtap="setDeadlineMode">{{ui.noDeadline}}</view>
