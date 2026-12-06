@@ -70,5 +70,9 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  for(const bit of ['{{trashPlate.place}}','{{trashPlate.detail}}','{{request.note}}','bindtap="chat"','bindtap="phone"','bindtap="handlePhoto"','data-field="note" bindinput="field"','bindtap="done"','<button class="tt-link" bindtap="giveBack">','data-reason="mismatch" bindtap="giveBack"','data-photo="{{item}}" bindtap="preview"'])assert.ok(tv.includes(bit),'trash task view has '+bit);
  assert.ok(view.includes(`wx:if="{{request.isRunner && request.status==='taken' && !trashPlate}}" class="task-completion"`),'the general finish area stays for other tasks');
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
+ /* 2026-12-06: offline task cards (Trash run included) show who posted them like takeaway; online help keeps its label */
+ const hall=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
+ assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.taskOffline}}" class="job-poster"')&&hall.includes("wx:if=\"{{item.category==='task' && !item.taskOffline}}\" class=\"nj-when is-task\""));
+ assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("taskOffline:task&&rs[0].taskMode!=='online'"));
  console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');
 })().catch(e=>{console.error(e);process.exit(1);});
