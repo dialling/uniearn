@@ -22,4 +22,8 @@ function title(code, room, zh) {
   const r = cleanRoom(room);
   return zh ? '扔垃圾 · ' + code + ' ' + r + '室' : 'Trash run · ' + campus.buildingLabel(code, 'en') + ' · Room ' + r;
 }
-module.exports = { enabled, buildings, savedSpot, cleanRoom, validRoom, title };
+// 2026-12-06 (user chose "use title for now"): the server has no service field yet (order type is 'other' for every task),
+// so a Trash run is recognised by the title this form writes ("Trash run · …" / "扔垃圾 · …"; older posts "Trash run: …").
+// Replace with the server's own field once it exists. Off with tcTrashForm.
+const isTrash = t => !!require('./feature-flags').tcTrashForm && /^\s*(Trash run|扔垃圾)\s*[·:：]/i.test(String(t || ''));
+module.exports = { enabled, buildings, savedSpot, cleanRoom, validRoom, title, isTrash };

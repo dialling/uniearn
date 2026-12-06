@@ -37,6 +37,19 @@ page.setData({note:'2 bags by the door',phone:'13800000001'});
 (async()=>{await page.post();
  assert.ok(sent,'the order was created');const d=sent.data;
  assert.equal(d.title,'Trash run · Building 3 · Room 512');assert.equal(d.dorm,'3号楼');assert.equal(d.room,'512');assert.equal(d.note,'2 bags by the door');assert.equal(d.taskMode,'offline');
+ // 2026-12-06 icon: a Trash run (guessed from its title until the server stores the kind) shows the trash icon everywhere
+ assert.deepEqual(['Trash run · Building 3 · Room 512','扔垃圾 · 3号楼 512室','Trash run: two bags','Bring a drink','My trash run'].map(tr.isTrash),[true,true,true,false,false]);
+ const xp=require('../utils/xp-orders');
+ assert.equal(xp.toRequest({id:9,type:'other',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'trash');
+ assert.equal(xp.toRequest({id:10,type:'other',title:'Bring a drink please',status:'pending'}).service,'');
+ assert.equal(xp.toRequest({id:11,type:'food',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'','only tasks');
+ const jobsWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
+ assert.equal((jobsWxml.match(/item\.trash\?'trash':item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');
+ assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):item.type}}`));
+ assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes('now),trash,items:'),'the job card carries trash');
+ assert.ok(fs.readFileSync(path.join(root,'pages/requests/runner-card.wxml'),'utf8').includes(`item.service==='trash'?'trash'`));
+ assert.ok(fs.readFileSync(path.join(root,'pages/requests/index.js'),'utf8').includes(`v.service==='trash'?'trash':'task'`));
+ assert.ok(fs.readFileSync(path.join(root,'utils/runner-trip-card.js'),'utf8').includes(`service:trashTrip?'trash':''`),'runner trip cards carry trash');
  // other tasks are unchanged: no dorm, room or note
  const other={...def,data:structuredClone(def.data),setData(v,cb){Object.assign(this.data,v);if(cb)cb();}};other.onLoad({});assert.equal(other.data.trash,false);
  console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');

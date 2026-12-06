@@ -27,7 +27,9 @@ function card(trip,requests,language='zh',now=Date.now()){
  const hasDispute=items.some(r=>r.disputed),done=!hasDispute&&(trip.phase==='done'||trip.phase==='ended'||requests.length>0&&requests.every(r=>['confirmed','cancelled','refunded'].includes(r.status)));
  const genders=items.filter((r,i)=>r.genderKey&&items.findIndex(x=>x.genderKey===r.genderKey)===i).map(r=>({key:r.genderKey,label:r.gender}));
  const taskId=trip.category==='task'&&requests[0]?requests[0].id:'';
- return {...trip,taskId,done,hasDispute,items,genders,type:trip.category==='task'?(zh?'任务':'Task'):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
+ // 2026-12-06: a task trip whose orders are all Trash runs shows the trash icon and name (service guessed from the title, utils/trash-run.js)
+ const trashTrip=trip.category==='task'&&requests.length>0&&requests.every(r=>r.service==='trash');
+ return {...trip,taskId,done,hasDispute,items,genders,service:trashTrip?'trash':'',type:trip.category==='task'?(trashTrip?(zh?'扔垃圾':'Trash run'):(zh?'任务':'Task')):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
   route:trip.category==='task'?(items[0]?.title||(zh?'任务':'Task')):(trip.category==='takeout'?(routeLabel.group(requests,language)||stationText(trip,language,routeLabel.place)):stationText(trip,language,name))+' → '+(trip.destinationType==='place'?name(trip.dorm):require('./trip-dorms').label(trip,language)),
   total:requests.reduce((sum,r)=>sum+Number(r.reward||0),0).toFixed(2),quantity:items.reduce((sum,r)=>sum+r.quantity,0),
   waiting:!requests.length&&!trip.cancelled&&trip.phase==='collect'&&Number(trip.joinUntil||0)>now,

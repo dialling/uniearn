@@ -310,6 +310,8 @@ function toRequest(order, opts = {}) {
     category,
     night: order.type === 'night',
     title: order.title || '',
+    // 2026-12-06: kind of task for its icon; guessed from the title until the server stores it (utils/trash-run.js)
+    service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : ''),
     note: order.description || order.note || '',
     shop: order.shop || '',
     station,
