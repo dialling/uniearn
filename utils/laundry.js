@@ -22,6 +22,8 @@ const DRY = [
   ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', ''],
   ['low', '低温烘干', 'Low heat dry', 30, 5, '', '']
 ];
+// the runnerʼs part (on top of the machines) is at least ¥8 (user, 2026-12-07)
+const MIN_REWARD = 8;
 // the suggested pair for clothes that should come back completely dry
 const FULL = ['high', 'medium'];
 const CLEAN = ['clean', '桶自洁', 'Drum clean', 3, 2, '先清洁洗衣桶再洗', 'Cleans the drum before your wash'];
@@ -107,4 +109,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, WASH, DRY, CLEAN, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };
+module.exports = { enabled, MIN_REWARD, WASH, DRY, CLEAN, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, OPEN, CLOSE, days, check, when, past };
