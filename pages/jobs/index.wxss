@@ -404,3 +404,7 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* the Taicang Open/Done switch grows with its numbers (1,000 or 123,456), both halves stay equal, text never wraps */
 .svc-hall + .final-tabs{display:grid;grid-template-columns:1fr 1fr;width:max-content;min-width:330rpx;max-width:calc(100% - 170rpx)}
 .svc-hall + .final-tabs view{padding:16rpx 22rpx;white-space:nowrap}
+
+/* 2026-12-06 Trash run cards show the dorm type under the title, like takeaway */
+.jobs-page .nj-task-genders{display:flex;flex-wrap:wrap;gap:8rpx;margin-top:12rpx}
+.jobs-page .nj-task-genders .badge.hall-gender{margin:0!important}
