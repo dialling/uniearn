@@ -4,7 +4,7 @@
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
-  <view class="tp-title">{{trash?(zh?'扔垃圾':'Trash run'):gym?(zh?'健身券订场':'Gym coupon'):ui.title}}</view>
+  <view class="tp-title">{{trash?(zh?'扔垃圾':'Trash run'):gym?(zh?'帮订场 · 健身券':'Help book · Gym coupon'):ui.title}}</view>
   <view class="tp-lead">{{trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):gym?(zh?'券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
  </view>
 

@@ -20,7 +20,7 @@ assert.ok(read('pages/requests/runner-card.wxml').includes('<import src="../../u
 // My orders, runner card: coupon icon, "Gym coupon" and the slip instead of the long title
 const {card}=require('../utils/runner-trip-card');
 const runnerCard=card({id:'trip',category:'task',phase:'collect'},[{id:'g1',category:'task',service:'gym',status:'taken',title,dueAt,reward:3}],'en',Date.now());
-assert.equal(runnerCard.service,'gym');assert.equal(runnerCard.type,'Gym coupon');
+assert.equal(runnerCard.service,'gym');assert.equal(runnerCard.type,'Help book · Gym coupon','says it is a booking to help with, not coupons for sale');assert.equal(card({id:'trip',category:'task',phase:'collect'},[{id:'g1',category:'task',service:'gym',status:'taken',title,dueAt,reward:3}],'zh',Date.now()).type,'帮订场 · 健身券');
 assert.deepEqual(runnerCard.items[0].gym,{sport:'Badminton',icon:'/assets/sports/badminton.svg',centre:'Taicang Sports Centre',code:'TC',day:'Mon 7 Dec',time:'18:00–20:00',hours:2});
 assert.equal(card({id:'t',category:'task',phase:'collect'},[{id:'x',category:'task',status:'taken',title:'Bring a drink please',reward:3}],'en',Date.now()).items[0].gym,null,'other tasks keep their title');
 const runnerWxml=read('pages/requests/runner-card.wxml');
@@ -31,9 +31,12 @@ assert.ok(runnerWxml.includes('<text wx:if="{{!order.gym}}" class="runner-destin
 // My orders, poster card
 const reqJs=read('pages/requests/index.js'),reqWxml=read('pages/requests/index.wxml');
 assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.gym?'gym':'task')`));
-assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券订场':'Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
+assert.ok(reqWxml.includes(`{{item.gym?(zh?'帮订场 · 健身券':'Help book · Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
 
+// 2026-12-06: every label says "Help book", so nobody reads it as coupons for sale
+for(const f of ['pages/jobs/index.wxml','pages/requests/index.wxml','pages/task/index.wxml','pages/task-post/index.wxml','utils/runner-trip-card.js']){const t=read(f);assert.ok(t.includes(`(zh?'帮订场 · 健身券':'Help book · Gym coupon')`),f+' says Help book');assert.ok(!t.includes(`(zh?'健身券订场':'Gym coupon')`),f+' has no bare Gym coupon label');}
+assert.ok(read('pages/task/index.wxml').includes(`gymSlip?(zh?'帮订场':'Help book'):ui.badge`));
 // task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
 const taskWxml=read('pages/task/index.wxml');
 assert.equal(taskWxml.split('<template is="gym-slip" data="{{gym:gymSlip}}"/>').length-1,2,'waiting ticket and task details');
