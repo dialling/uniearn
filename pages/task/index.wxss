@@ -406,4 +406,5 @@ button.tk-confirm::after{border:none}
 
 
 /* 2026-12-07 (user): Trash run / Laundry contact row at the top of the card, like takeaway */
-.tt-person.tt-person-top{margin-top:0;margin-bottom:22rpx}
+.tt-person.tt-person-top{margin-top:0;margin-bottom:24rpx;padding-bottom:24rpx;border-bottom:2rpx solid #efede6}
+.page-dark .tt-person.tt-person-top{border-bottom-color:#2c2f36}

@@ -177,6 +177,9 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     const pw = read('pages/task-post/index.wxml');
     assert.ok(pw.includes('data-group="soap" data-value="runner" bindtap="laundryPick"') && read('pages/task-post/index.js').includes("group==='soap'"), 'the detergent chips call laundryPick');
     assert.ok(pw.includes(`<view wx:if="{{!laundry || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">`), 'Laundry hides a saved phone'); }
+  // 2026-12-07 (user): Trash run / Laundry task card: the contact row first (closed), then the service title
+  { const tw = read('pages/task/index.wxml'), i = tw.indexOf('<view class="tt-person tt-person-top">'), j = tw.indexOf(' <view class="tt-top">');
+    assert.ok(i > 0 && j > i && /<\/view>\r?\n <\/view>$/.test(tw.slice(i, j).trimEnd()), 'contact row closes before the service title'); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
     const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};

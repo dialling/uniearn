@@ -27,14 +27,14 @@
 <view wx:if="{{!request.contactWaiting || (request.pictures.length && !laundryPhotoEdit)}}" class="flow-card task-detail-card">
 <!-- 2026-12-06 Trash run: a door plaque with building and room, the student's note and photos, then who to contact -->
 <block wx:if="{{trashPlate && !request.contactWaiting}}">
- <view class="tt-top"><image class="tt-icon" mode="aspectFit" src="/assets/icons3d/{{laundryInfo?'laundry':'trash'}}.svg"/><text class="tt-kind">{{laundryInfo?(zh?'洗衣服':'Laundry'):(zh?'扔垃圾':'Trash run')}}</text><view wx:if="{{!request.isMine}}" class="tt-pay"><text class="tt-pay-label">{{ui.youGet}}</text><text class="tt-pay-num">¥{{request.rewardText}}</text></view></view>
- <!-- 2026-12-07 (user): who to contact sits at the top, like the takeaway page -->
+ <!-- 2026-12-07 (user): who to contact comes first, then the service, like the takeaway page -->
  <view class="tt-person tt-person-top"><view class="task-avatar tt-avatar" aria-hidden="true"><image wx:if="{{request.contactAvatar}}" class="task-avatar-img" src="{{request.contactAvatar}}" mode="aspectFill"/><text wx:else>{{request.contactInitial}}</text></view><view class="tt-who"><view class="tt-name">{{request.contactName}}</view><view class="tt-role">{{request.isMine?(zh?'跑手':'Runner'):(zh?'发布人':'Posted this')}}</view></view>
   <view wx:if="{{request.runnerId}}" class="task-contact-actions">
    <view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view>
    <button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
   </view>
  </view>
+ <view class="tt-top"><image class="tt-icon" mode="aspectFit" src="/assets/icons3d/{{laundryInfo?'laundry':'trash'}}.svg"/><text class="tt-kind">{{laundryInfo?(zh?'洗衣服':'Laundry'):(zh?'扔垃圾':'Trash run')}}</text><view wx:if="{{!request.isMine}}" class="tt-pay"><text class="tt-pay-label">{{ui.youGet}}</text><text class="tt-pay-num">¥{{request.rewardText}}</text></view></view>
  <view wx:if="{{trashPlate.place}}" class="tt-where">
   <image class="tt-where-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/>
   <view class="tt-who"><view class="tt-place" user-select="{{true}}">{{trashPlate.place}}</view><view wx:if="{{trashPlate.detail}}" class="tt-detail">{{trashPlate.detail}}</view></view>
