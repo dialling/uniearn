@@ -45,13 +45,20 @@ const GYM = {
   'Result differs': ['订错了', 'Wrong booking', '场馆、项目、日期或时间和你要的不一样', 'Different centre, sport, day or time from what you asked']
 };
 
+// 2026-12-07 (user): Laundry gets the same report system as takeaway, with the task ids named for laundry
+const LAUNDRY = {
+  'Task not completed': ['衣服没送回来', 'Laundry not back', '洗衣篮没有送回门口，或少了衣物', 'The basket isnʼt back at your door, or clothes are missing'],
+  'Result differs': ['洗得不对', 'Not done right', '程序不对、没烘干，或衣物有损坏', 'Wrong programs, still wet, or clothes damaged']
+};
+const named = (order, id) => (order && order.service === 'gym' && GYM[id]) || (order && order.service === 'laundry' && LAUNDRY[id]) || null;
+
 function list(order, isRunner, zh) {
   return ids(order, isRunner).map(id => {
-    const c = (!isRunner && order && order.service === 'gym' && GYM[id]) || COPY[id];
+    const c = (!isRunner && named(order, id)) || COPY[id];
     return { id, label: zh ? c[0] : c[1], hint: zh ? c[2] : c[3], photo: PHOTO_REQUIRED.includes(id) };
   });
 }
 
-function label(id, zh, order) { const c = (order && order.service === 'gym' && GYM[id]) || COPY[id]; return c ? (zh ? c[0] : c[1]) : ''; }
+function label(id, zh, order) { const c = named(order, id) || COPY[id]; return c ? (zh ? c[0] : c[1]) : ''; }
 
 module.exports = { ids, list, label, PHOTO_REQUIRED };

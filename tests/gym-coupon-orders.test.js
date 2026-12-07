@@ -101,9 +101,9 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Customer not responding','Something else'],'the runner keeps runner reasons');}
 // 2026-12-07 (user request): the student's finished step is takeaway's (pages/request): total line, green confirm, "Something's wrong", each with an info button
 {const done=taskWxml.slice(taskWxml.indexOf('class="flow-card gq-done"'),taskWxml.indexOf('class="gr-card'));
- assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');
- assert.ok(taskWxml.includes(`request.status==='delivered' && !gymSlip}}" class="tk-confirm-wrap"`),'no second blue confirm for a booking');
- for(const bit of ["'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'",'class="btn confirm-main" bindtap="confirm"','bindtap="gymConfirmInfo"','class="btn outline report-btn" disabled="{{!gymCanReport || request.feedbackOpen}}" bindtap="openReport"',"'Somethingʼs wrong'",'bindtap="gymReportInfo"','/assets/icons/info-muted.svg'])assert.ok(done.includes(bit),'finished card has '+bit);
+ assert.ok(taskWxml.includes(`<view wx:if="{{(gymSlip || laundryInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');
+ assert.ok(taskWxml.includes(`request.status==='delivered' && !gymSlip && !laundryInfo}}" class="tk-confirm-wrap"`),'no second blue confirm for a booking');
+ for(const bit of ["'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'",'class="btn confirm-main" bindtap="confirm"','bindtap="gymConfirmInfo"','class="btn outline report-btn" disabled="{{!(laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}" bindtap="openReport"',"'Somethingʼs wrong'",'bindtap="gymReportInfo"','/assets/icons/info-muted.svg'])assert.ok(done.includes(bit),'finished card has '+bit);
  const css=read('pages/task/index.wxss'),ref=read('pages/request/index.wxss');
  for(const c of ['background:#0b7a55','color:#c2410c;border:2rpx solid #f2c4a8','width:64rpx;height:64rpx;border-radius:50%;background:#f0efea'])assert.ok(css.includes(c)&&ref.includes(c),'same look as takeaway: '+c);
  const card=taskWxml.slice(taskWxml.indexOf('class="gr-card'),taskWxml.indexOf('<view class="flow-card tk-details">'));

@@ -116,6 +116,10 @@ function when(at, zh, now = Date.now()) {
 }
 // the pickup time has passed and nobody took it: the Jobs hall stops showing it (the server cancels and refunds, docs/laundry-server.md)
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
+// 2026-12-07 (user): like takeaway, a finished laundry job confirms itself 2 hours after the runner marks it done
+// (the server already does this for every order, docs/wallet-integration.md); the student can report a problem until then
+const AUTO = 2 * 3600000;
+const autoAt = r => (r && r.service === 'laundry' && Number(r.deliveredAt) > 0 ? Number(r.deliveredAt) + AUTO : 0);
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, kind, label, programs, title, read, isLaundry, parse, short, days, check, when, past };
+module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, kind, label, programs, title, read, isLaundry, parse, short, days, check, when, past, autoAt };

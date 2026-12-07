@@ -131,15 +131,23 @@
 </view>
 </view>
 <!-- 2026-12-06: the student's confirm is one full-width button, not a half-width button in an empty card -->
-<view wx:if="{{request.isMine && request.status==='delivered' && !gymSlip}}" class="tk-confirm-wrap"><button class="tk-confirm" hover-class="tk-confirm-press" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button></view>
+<view wx:if="{{request.isMine && request.status==='delivered' && !gymSlip && !laundryInfo}}" class="tk-confirm-wrap"><button class="tk-confirm" hover-class="tk-confirm-press" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button></view>
 <!-- 2026-12-07 (user request): the student's finished step is the same as takeaway's (pages/request):
  a soft total line, the confirm button and "Something's wrong", each with a round info button. -->
-<view wx:if="{{gymSlip && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">
-<view class="soft hint">{{request.feedbackOpen?(zh?'团队处理反馈期间，暂停自动确认，赏金暂不结算。':'Auto-confirm is paused while the team looks at your report.'):(zh?'合计 ¥'+request.total+'。确认后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.')}}</view>
+<!-- 2026-12-07 (user): Laundry gets the same finished step and report system as takeaway, and confirms itself 2 hours after it is done -->
+<view wx:if="{{(gymSlip || laundryInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">
+<view class="soft hint">{{request.feedbackOpen?(zh?'团队处理反馈期间，暂停自动确认，赏金暂不结算。':'Auto-confirm is paused while the team looks at your report.'):(zh?'合计 ¥'+request.total+'。确认后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.')}}<text wx:if="{{laundryInfo && laundryAutoText && !request.feedbackOpen}}">{{zh?'不确认的话，'+laundryAutoText+' 自动确认。':' If you donʼt, it confirms itself at '+laundryAutoText+'.'}}</text></view>
 <view wx:if="{{request.status==='delivered'}}" class="confirm-row"><button class="btn confirm-main" bindtap="confirm">{{ui.confirmPre}}{{request.rewardText}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'确认说明':'About confirming'}}" bindtap="gymConfirmInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
-<view class="confirm-row"><button class="btn outline report-btn" disabled="{{!gymCanReport || request.feedbackOpen}}" bindtap="openReport">{{zh?'有问题':'Somethingʼs wrong'}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'投诉说明':'About reporting a problem'}}" bindtap="gymReportInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
+<view class="confirm-row"><button class="btn outline report-btn" disabled="{{!(laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}" bindtap="openReport">{{zh?'有问题':'Somethingʼs wrong'}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'投诉说明':'About reporting a problem'}}" bindtap="gymReportInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
 </view>
 <!-- 2026-12-07: the runner sees when the booking pays out (the end of the booked session), or that it is on hold -->
+<!-- 2026-12-07 (user): the runner of a Laundry job sees the same card: paid 2 hours after it is done, or on hold -->
+<view wx:if="{{laundryInfo && laundryAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">
+<view class="gr-top"><view class="gr-time"><text class="gr-clock">{{request.feedbackOpen?(zh?'暂停':'Paused'):laundryAuto.clock}}</text><text class="gr-day">{{request.feedbackOpen?(zh?'处理中':'On hold'):laundryAuto.day}}</text></view>
+<view class="gr-copy"><text class="gr-title">{{request.feedbackOpen?(zh?'赏金暂时冻结':'Your pay is on hold'):(zh?'完成 2 小时后到账':'Paid 2 hours after you finish')}}</text>
+<text class="gr-sub">{{request.feedbackOpen?(zh?'同学反馈了问题，团队一般 24 小时内回复。':'The student reported a problem. The team usually replies within 24 hours.'):(zh?'同学先确认会更早到账；同学反馈问题时会暂停。':'Sooner if the student confirms first. It pauses if the student reports a problem.')}}</text></view></view>
+<view wx:if="{{request.feedbackOpen && !request.canResolveFeedback}}" class="gr-row" hover-class="gr-row-press" role="button" bindtap="openFeedback"><image class="gr-flag" src="/assets/icons/flag-orange.svg" mode="aspectFit"/><text class="gr-row-text">{{request.supportUnread>0?(zh?'Uniearn 已回复，查看':'Uniearn replied · View'):(zh?'联系 Uniearn 团队':'Contact the Uniearn team')}}</text><view class="gr-chev"/></view>
+</view>
 <view wx:if="{{gymSlip && gymAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">
 <view class="gr-top"><view class="gr-time"><text class="gr-clock">{{request.feedbackOpen?(zh?'暂停':'Paused'):gymAuto.clock}}</text><text class="gr-day">{{request.feedbackOpen?(zh?'处理中':'On hold'):gymAuto.day}}</text></view>
 <view class="gr-copy"><text class="gr-title">{{request.feedbackOpen?(zh?'赏金暂时冻结':'Your pay is on hold'):(zh?'订场结束时到账':'Paid when the booking ends')}}</text>

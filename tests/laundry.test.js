@@ -158,6 +158,18 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   assert.ok(jobsWxml.includes(`<view wx:if="{{tab==='open' && !item.running && item.laundryWhen}}" class="nj-when nj-pickup-time"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`) && !jobsWxml.includes('lj-slip'), 'like a Takeaway card: the time by the title, no inner box');
   assert.ok(task.includes(`<view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
+  // 2026-12-07 (user): report system like takeaway and auto-confirm 2 hours after it is done
+  { const rr = require('../utils/report-reasons'), order = { service: 'laundry', category: 'task', status: 'delivered' };
+    assert.equal(l.autoAt({ service: 'laundry', deliveredAt: 1000 }), 1000 + 2 * 3600000); assert.equal(l.autoAt({ service: 'gym', deliveredAt: 1000 }), 0);
+    assert.deepEqual(rr.list(order, false, false).map(x => x.label), ['Laundry not back', 'Not done right', 'Something else']);
+    assert.deepEqual(rr.list(order, false, true).map(x => x.label), ['衣服没送回来', '洗得不对', '其他问题']);
+    assert.deepEqual(rr.ids(order, false), ['Task not completed', 'Result differs', 'Something else'], 'same reason ids as other tasks, so the server accepts them');
+    assert.deepEqual(rr.list({ ...order, status: 'taken' }, true, false).map(x => x.label), ['Customer not responding', 'Something else'], 'runner keeps runner reasons');
+    const tj = read('pages/task/index.js');
+    assert.ok(task.includes(`<view wx:if="{{(gymSlip || laundryInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`) && task.includes("!gymSlip && !laundryInfo}}\" class=\"tk-confirm-wrap\""), 'student finished card with Somethingʼs wrong, no second confirm button');
+    assert.ok(task.includes("disabled=\"{{!(laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}\" bindtap=\"openReport\"") && task.includes("' If you donʼt, it confirms itself at '+laundryAutoText+'.'"));
+    assert.ok(task.includes(`<view wx:if="{{laundryInfo && laundryAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card`) && task.includes("'Paid 2 hours after you finish'"), 'runner sees when it pays out');
+    assert.ok(tj.includes("openReport(){if(this.id&&(this.data.gymCanReport||this.data.laundryCanReport))") && tj.includes("laundryCanReport:r.service==='laundry'&&r.status==='delivered'&&Date.now()<require('../../utils/laundry').autoAt(r)") && tj.includes('gymConfirmInfo(){if(this.data.laundryInfo)return this.laundryConfirmInfo();') && tj.includes('gymReportInfo(){if(this.data.laundryInfo)return this.laundryReportInfo();')); }
   const form2 = read('pages/task-post/index.wxml');
   for (const bit of ['wx:for="{{laundryDays}}"', 'bindtap="laundryDayPick"', 'bindfocus="startLaundryTime" bindinput="inputLaundryTime" bindblur="blurLaundryTime"', '{{laundryD1}}', '{{laundryTimeError?laundryTimeError:', "'When should the runner come?'"]) assert.ok(form2.includes(bit), 'form has ' + bit);
   assert.ok(read('docs/laundry-server.md').includes('expires_at_ms = task_due_at'), 'server note');
