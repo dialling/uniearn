@@ -142,10 +142,12 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   sent = null; page.setData({ note: 'Blue basket by the door' }); await page.post(); assert.equal(sent.data.note, 'Blue basket by the door');
   // 2026-12-07 (user): no extra question; the dorm type comes from the saved address
   { const fw = read('pages/task-post/index.wxml'); assert.ok(!fw.includes('tr-gender') && !fw.includes('trashGenderPick'), 'no gender question on the form'); }
-  { const routes = require('../utils/saved-routes'), tr = require('../utils/trash-run'), real = routes.list;
-    routes.list = () => [{ id: 'a', destinationType: 'dorm', dorm: '2号楼', room: '305', dormGender: 'male' }, { id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }];
-    try { const got = tr.dorms(false).find(x => x.id === 'b'); assert.equal(got.gender, 'male', 'an address saved without a dorm type uses the studentʼs other dorm address'); assert.equal(got.genderLabel, "Men's dorm"); }
-    finally { routes.list = real; } }
+  { const store = require('../utils/store'), routes = require('../utils/saved-routes'), tr = require('../utils/trash-run'), before = structuredClone(store.get().routes || []);
+    const mine = routes.list().find(r => r.destinationType !== 'place' && r.dormGender); assert.ok(mine, 'the student has a dorm address with a dorm type');
+    store.update(s => { s.routes.push({ ...s.routes.find(r => r.id === mine.id), id: 'route-nogender', dorm: '3号楼', room: '43', dormGender: '', default: false }); });
+    try { const got = tr.dorms(false).find(x => x.id === 'route-nogender'); assert.equal(got.gender, mine.dormGender, 'an address saved without a dorm type uses the studentʼs other dorm address');
+      assert.equal(routes.list().find(x => x.id === 'route-nogender').dormGender, mine.dormGender, 'the shared address list fills it for every service'); }
+    finally { store.update(s => { s.routes = before; }); } }
 
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');
