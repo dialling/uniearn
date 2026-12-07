@@ -369,21 +369,31 @@ button.tk-confirm::after{border:none}
 .page-dark .tt-when-label{color:#e0c48a}
 .page-dark .tt-when-time{color:#f4f2ec}
 
-/* 2026-12-07: Laundry photos added after posting: square tiles, a dashed tile to add more */
-.lp{margin-top:20rpx;padding:24rpx;border-radius:24rpx;background:#fff;border:2rpx solid #e8e2d6}
-.lp-title{font-size:28rpx;font-weight:700;color:#1f2a44}
-.lp-sub{margin-top:6rpx;font-size:24rpx;line-height:1.45;color:#6b6f78}
-.lp-row{display:flex;flex-wrap:wrap;gap:14rpx;margin-top:18rpx}
-.lp-shot{position:relative;width:132rpx;height:132rpx}
-.lp-img{width:132rpx;height:132rpx;border-radius:18rpx;background:#eee;display:block}
-.lp-x{position:absolute;top:-12rpx;right:-12rpx;width:40rpx;height:40rpx;border-radius:50%;background:#1f2a44;color:#fff;font-size:30rpx;line-height:38rpx;text-align:center;box-shadow:0 0 0 4rpx #fff}
-.lp-add{width:132rpx;height:132rpx;box-sizing:border-box;border-radius:18rpx;border:3rpx dashed #3e8a6a;background:#eff7f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6rpx}
-.lp-add-press{background:#dcefe4}
-.lp-add.is-busy{opacity:.55}
-.lp-add-icon{width:48rpx;height:48rpx}
-.lp-add-text{font-size:22rpx;font-weight:700;color:#2f6f53;white-space:nowrap}
-.page-dark .lp{background:#22262e;border-color:#353a44}
-.page-dark .lp-title{color:#eef0f4}
-.page-dark .lp-sub{color:#a3a8b3}
-.page-dark .lp-add{background:#1d2e26;border-color:#5fae8a}
-.page-dark .lp-add-text{color:#8fd3b2}
+/* 2026-12-07 (user): Laundry photo card, same layout as the takeaway placement-photo card */
+.lp-card{padding:24rpx;background:#fff}
+.lp-head{display:flex;align-items:center;gap:18rpx;min-height:104rpx}
+.lp-media{flex:none;width:79rpx;height:79rpx;border-radius:20rpx;background:#edf3e9;display:flex;align-items:center;justify-content:center}
+.lp-media-icon{width:43rpx;height:43rpx}
+.lp-copy{flex:1;min-width:0}
+.lp-title{font-size:29rpx;font-weight:700;line-height:1.3;color:#24352a}
+.lp-help{margin-top:7rpx;font-size:22rpx;line-height:1.45;color:#898d80}
+.lp-count{flex:none;align-self:flex-start;padding:3rpx 8rpx;border-radius:8rpx;background:#f0f5eb;color:#7d8c76;font-size:20rpx;font-weight:700}
+.lp-card .lp-upload{flex:none;width:102rpx;max-width:102rpx;min-height:104rpx;padding:9rpx 3rpx;margin:0;border:2rpx dashed #7e9d78;background:transparent;border-radius:19rpx;color:#41775b;font-size:21rpx;font-weight:700;line-height:1.6;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lp-upload::after{border:0}
+.lp-upload>text:first-child{font-size:38rpx;line-height:1.05}
+.lp-gallery{display:flex;flex-wrap:wrap;align-items:center;gap:14rpx;margin-top:20rpx}
+.lp-thumb{position:relative;flex:none;width:112rpx;height:112rpx}
+.lp-img{display:block;width:112rpx;height:112rpx;border-radius:22rpx;background:#f3f1ec}
+.lp-x{position:absolute;top:-10rpx;right:-10rpx;width:38rpx;height:38rpx;border-radius:50%;background:#24352a;color:#fff;font-size:28rpx;line-height:36rpx;text-align:center;box-shadow:0 0 0 4rpx #fff}
+.lp-more{flex:none;width:112rpx;height:112rpx;box-sizing:border-box;border-radius:22rpx;border:2rpx dashed #7e9d78;background:#f3f8f0;color:#41775b;font-size:48rpx;display:flex;align-items:center;justify-content:center}
+.lp-press{background:#e3efe0}
+.lp-more.is-busy{opacity:.5}
+.lp-foot{margin-top:14rpx;font-size:20rpx;line-height:1.45;color:#919889}
+.task-ticket-section .task-ticket-type{display:inline-flex;align-items:center;gap:8rpx}
+.task-ticket-type-icon{width:34rpx;height:34rpx;flex:none}
+.page-dark .lp-card{background:#242522}
+.page-dark .lp-media,.page-dark .lp-count{background:#173c31;color:#76d7b3}
+.page-dark .lp-title{color:#edf2e8}
+.page-dark .lp-help,.page-dark .lp-foot{color:#aaa79f}
+.page-dark .lp-upload,.page-dark .lp-more{border-color:#4aaa86;color:#76d7b3;background:transparent}
+.page-dark .lp-x{box-shadow:0 0 0 4rpx #242522}

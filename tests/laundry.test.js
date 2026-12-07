@@ -148,7 +148,8 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     finally { routes.list = real; } }
   // 2026-12-07 (user): the Laundry student can add photos after posting; they reach the runner like takeaway placement photos
   { const tw = read('pages/task/index.wxml'), tj = read('pages/task/index.js');
-    assert.ok(tw.includes('<template name="laundryShots">') && (tw.match(/template is="laundryShots"/g) || []).length === 2, 'photo strip on the waiting ticket and the door card');
+    assert.ok((tw.match(/class="flow-card lp-card"/g) || []).length === 1 && tw.includes('wx:if="{{laundryPhotoEdit}}" class="flow-card lp-card"'), 'one photo card under the ticket, like takeaway');
+    assert.ok(tw.includes('src="/assets/icons3d/{{serviceIcon}}.svg"') && tj.includes("serviceIcon:"), 'each service pill has a 3D icon');
     assert.ok(tw.includes('bindtap="addLaundryPhoto"') && tw.includes('catchtap="removeLaundryPhoto"') && tj.includes('async addLaundryPhoto(') && tj.includes('async removeLaundryPhoto('), 'add and remove handlers exist');
     assert.ok(tj.includes("orders.act('riderPhoto'"), 'saved through the placement-photo route');
     assert.ok(read('utils/xp-orders.js').includes("r.category === 'takeout' || r.service === 'laundry'"), 'the runner phone fetches laundry photos'); }
