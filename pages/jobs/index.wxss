@@ -425,3 +425,15 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* 2026-12-07 (user): online tasks show the poster too; a small tag says it is online help */
 .job-poster-tag{flex:none;padding:4rpx 14rpx;border-radius:999rpx;background:#eaf0ff;color:#2747a8;font-size:20rpx;font-weight:650}
 .page-dark .job-poster-tag{background:#1d2a4a;color:#9db6ff}
+
+/* 2026-12-07 (user): tidier Laundry hall card: building line, then an amber pickup slip */
+.lh-place{display:flex;align-items:center;flex-wrap:wrap;gap:12rpx}
+.lh-building{font-size:34rpx;font-weight:750;color:#1b1d1a}
+.lh-when{display:flex;align-items:center;gap:14rpx;margin-top:16rpx;padding:14rpx 20rpx;border-radius:20rpx;background:#fff7e6;border:2rpx solid #f6dfae}
+.lh-when-icon{flex:none;width:40rpx;height:40rpx}
+.lh-when-label{flex:none;white-space:nowrap;font-size:23rpx;font-weight:650;color:#8a5a00}
+.lh-when-time{margin-left:auto;white-space:nowrap;font-size:30rpx;font-weight:800;color:#2b2210}
+.page-dark .lh-building{color:#eef1ec}
+.page-dark .lh-when{background:#2e2715;border-color:#5a4a22}
+.page-dark .lh-when-label{color:#f0c46a}
+.page-dark .lh-when-time{color:#fff1d2}

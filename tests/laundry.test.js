@@ -197,7 +197,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');
   assert.ok(jobs.includes("laundry=task&&rs.length===1&&rs[0].service==='laundry'?require('../../utils/laundry').parse(rs[0].title,zh,rs[0].reward):null") && jobs.includes('gym,laundry,'));
-  for (const bit of ['<block wx:elif="{{item.laundry}}"><view class="nj-a"><text class="job-route-origin">{{item.laundryKind}}</text></view><view class="nj-b"><text class="job-route-destination">{{item.laundryPlace}}</text><text wx:for="{{item.location.genders}}"']) assert.ok(jobsWxml.includes(bit), 'simple hall card has ' + bit);
+  for (const bit of ['<block wx:elif="{{item.laundry}}"><!-- 2026-12-07 (user): tidier Laundry card: the door first, then when to pick up the basket (amber, like the task page) --><view class="lh-place"><text class="lh-building">{{item.laundryPlace}}</text><text wx:for="{{item.location.genders}}"']) assert.ok(jobsWxml.includes(bit), 'simple hall card has ' + bit);
   assert.ok(!jobsWxml.includes('nj-laundry-fee') && !jobs.includes("'Includes ¥'+laundry.feeText"), 'hall card: no machine fee line (it is in the Take dialog)');
   assert.ok(jobs.includes("laundryPlace:laundry?(hallLocation.detail(rs[0],language).building||laundry.building):''"));
   { const l = require('../utils/laundry');
@@ -208,7 +208,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.equal(l.parse('洗衣服 · 快洗 · 2号楼 43室', true, 25).building, '2号楼'); }
   // pickup time everywhere: hall card and filter, Take dialog, task page, My orders; the server note
   assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("' for the machines ('+lf.machineLabel+', you pay them) and at least ¥'+lf.keepText+' for you'+(lf.soap?', including ¥1 for bringing your own detergent':'')+'. Pickup '+laundryAt+': get the basket from the studentʼs door, run these programs and bring it back.'"));
-  assert.ok(jobsWxml.includes(`<view wx:if="{{tab==='open' && !item.running && item.laundryWhen}}" class="nj-when nj-pickup-time"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`) && !jobsWxml.includes('lj-slip'), 'like a Takeaway card: the time by the title, no inner box');
+  assert.ok(jobsWxml.includes(`<view wx:if="{{item.laundryWhen && !item.running && tab==='open'}}" class="lh-when">`) && jobsWxml.includes("item.laundryKind?item.laundryKind+' · ':''"), '2026-12-07 tidier card: kind in the grey line, amber pickup slip under the building');
   assert.ok(task.includes(`<view wx:if="{{laundryWhen && (request.status==='waiting' || request.status==='taken')}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
   // 2026-12-07 (user): report system like takeaway and auto-confirm 2 hours after it is done
