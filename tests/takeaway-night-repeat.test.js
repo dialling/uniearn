@@ -3,7 +3,7 @@ Date.now=()=>Date.parse('2030-01-02T18:00:00+08:00');
 const {harness}=require('./helpers/order-cloud');
 let definition;const submissions=[];
 global.Page=p=>definition=p;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast(){},redirectTo(){}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast(){},redirectTo(){}};
 const store=require('../utils/store'),routes=require('../utils/saved-routes'),orders=require('../utils/orders');
 (async()=>{
  const h=harness();

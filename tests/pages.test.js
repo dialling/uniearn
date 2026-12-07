@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');let def,navigation;
-global.Page=x=>def=x;global.wx={getStorageSync:()=>null,setStorageSync:()=>{},showToast:()=>{},showModal:()=>{},navigateTo:options=>navigation=options,reLaunch:()=>{}};
+global.Page=x=>def=x;global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync:()=>{},showToast:()=>{},showModal:()=>{},navigateTo:options=>navigation=options,reLaunch:()=>{}};
 function load(name){const file=require.resolve('../pages/'+name+'/index.js');delete require.cache[file];require(file);const p={...def,data:structuredClone(def.data)};p.setData=function(values){for(const [key,value]of Object.entries(values)){const parts=key.replace(/\[(\d+)\]/g,'.$1').split('.');let target=this.data;parts.slice(0,-1).forEach(k=>target=target[k]);target[parts.at(-1)]=value;}};return p;}
 const ev=data=>({currentTarget:{dataset:data}}),store=require('../utils/store'),account=require('../utils/account');
 (async()=>{

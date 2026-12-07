@@ -9,8 +9,8 @@ const GENDER = { male: ['男生宿舍', 'Men\'s dorm'], female: ['女生宿舍',
 const cleanRoom = room => String(room || '').replace(/\s/g, '').slice(0, 6);
 const validRoom = room => /^[A-Za-z0-9-]{1,6}$/.test(cleanRoom(room));
 // the student's saved dorm addresses on this campus (not "other" places: trash is collected from the room)
-// 2026-12-07 (user: "use the information that person add in address, no need to ask"): the menʼs / womenʼs dorm comes from the
-// saved address; saved-routes list() fills an address saved without it (verified gender, then another saved dorm) on every campus
+// 2026-12-07 (user): the menʼs / womenʼs dorm comes from the saved address only. Nothing fills it in for an older address
+// saved without it; the student is asked when they post (utils/dorm-gender-ask).
 function dorms(zh) {
   let list = [];
   try { list = require('./saved-routes').list(); } catch (_) { return []; }

@@ -3,7 +3,7 @@ const now=Date.parse('2030-01-02T18:00:00+08:00');Date.now=()=>now;
 const {harness}=require('./helpers/order-cloud');
 const h=harness();let definition,notices=[];
 global.Page=value=>definition=value;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast:value=>notices.push(value.title),redirectTo(){}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast:value=>notices.push(value.title),redirectTo(){}};
 // Mock the cloud module itself so the test runs against both the wx.cloud and XP adapter builds.
 const cloud=require('../utils/cloud');
 cloud.ensureCloud=()=>({async callFunction({data}){return{result:await h.client(data)};}});

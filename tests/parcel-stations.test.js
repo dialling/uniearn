@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {harness}=require('./helpers/order-cloud'),h=harness();
 let definition,navigation,toast;
 global.Page=p=>definition=p;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast:opts=>toast=opts.title,navigateTo:opts=>navigation=opts,redirectTo(){}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast:opts=>toast=opts.title,navigateTo:opts=>navigation=opts,redirectTo(){}};
 const store=require('../utils/store'),orders=require('../utils/orders');
 function page(name){delete require.cache[require.resolve('../pages/'+name+'/index')];require('../pages/'+name+'/index');const p={...definition,data:structuredClone(definition.data),setData(v){Object.assign(this.data,v);}};return p;}
 const event=(i,value)=>({currentTarget:{dataset:{i}},detail:{value}});

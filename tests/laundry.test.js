@@ -142,12 +142,23 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   sent = null; page.setData({ note: 'Blue basket by the door' }); await page.post(); assert.equal(sent.data.note, 'Blue basket by the door');
   // 2026-12-07 (user): no extra question; the dorm type comes from the saved address
   { const fw = read('pages/task-post/index.wxml'); assert.ok(!fw.includes('tr-gender') && !fw.includes('trashGenderPick'), 'no gender question on the form'); }
-  { const store = require('../utils/store'), routes = require('../utils/saved-routes'), tr = require('../utils/trash-run'), before = structuredClone(store.get().routes || []);
-    const mine = routes.list().find(r => r.destinationType !== 'place' && r.dormGender); assert.ok(mine, 'the student has a dorm address with a dorm type');
-    store.update(s => { s.routes.push({ ...s.routes.find(r => r.id === mine.id), id: 'route-nogender', dorm: '3号楼', room: '43', dormGender: '', default: false }); });
-    try { const got = tr.dorms(false).find(x => x.id === 'route-nogender'); assert.equal(got.gender, mine.dormGender, 'an address saved without a dorm type uses the studentʼs other dorm address');
-      assert.equal(routes.list().find(x => x.id === 'route-nogender').dormGender, mine.dormGender, 'the shared address list fills it for every service'); }
-    finally { store.update(s => { s.routes = before; }); } }
+  { const routes = require('../utils/saved-routes'), tr = require('../utils/trash-run'), real = routes.list;
+    routes.list = () => [{ id: 'a', destinationType: 'dorm', dorm: '2号楼', room: '305', dormGender: 'male' }, { id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }];
+    try { const got = tr.dorms(false).find(x => x.id === 'b'); assert.equal(got.gender, '', 'an older address saved without a dorm type is not filled in automatically'); assert.equal(got.genderLabel, ''); }
+    finally { routes.list = real; } }
+  // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
+  { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
+    const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};
+    try {
+      assert.equal(da.need({ destinationType: 'place', dorm: '' }), false, 'places have no dorm type');
+      assert.equal(da.need({ destinationType: 'dorm', dorm: '2号楼', dormGender: 'male' }), false);
+      wx.showActionSheet = o => o.success({ tapIndex: 1 });
+      assert.equal(await da.ensure({ routeId: 'b', destinationType: 'dorm', dorm: '3号楼', dormGender: '' }, routes, false), 'female');
+      assert.equal(saved[0].dormGender, 'female', 'the answer is saved to that address'); assert.equal(saved[0].id, 'b');
+      wx.showActionSheet = o => o.fail({});
+      assert.equal(await da.ensure({ routeId: 'b', destinationType: 'dorm', dorm: '3号楼', dormGender: '' }, routes, false), '', 'closing the question does not post');
+      for (const f of ['pages/task-post/index.js', 'pages/create/index.js', 'pages/takeaway/index.js']) assert.ok(read(f).includes("dorm-gender-ask"), f + ' asks before posting');
+    } finally { wx.showActionSheet = realSheet; wx.showToast = realToast; } }
 
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');

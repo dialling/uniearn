@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 
 const storage = {};
 const toasts = [];
-global.wx = {
+global.wx = {showActionSheet:o=>o.success({tapIndex:0}),
   getStorageSync: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : ''),
   setStorageSync: (k, v) => { storage[k] = v; },
   removeStorageSync: (k) => { delete storage[k]; },

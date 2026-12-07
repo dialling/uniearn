@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {harness}=require('./helpers/order-cloud');
 let definition;const notices=[],posted=[];
 global.Page=x=>definition=x;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast:o=>notices.push(o.title),redirectTo(){}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast:o=>notices.push(o.title),redirectTo(){}};
 const store=require('../utils/store'),routes=require('../utils/saved-routes').forService('parcel');
 const orders=require('../utils/orders'),flow=require('../utils/workflow');
 const lockers=require('../utils/takeaway-lockers');

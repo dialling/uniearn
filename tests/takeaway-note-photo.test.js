@@ -3,7 +3,7 @@ const now=Date.parse('2030-01-02T18:00:00+08:00');Date.now=()=>now;
 const {harness}=require('./helpers/order-cloud'),h=harness();
 let definition,chooseOptions,preview;const notices=[],uploads=[];
 global.Page=value=>definition=value;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast:value=>notices.push(value.title),redirectTo(){},chooseMedia:options=>chooseOptions=options,saveFile:options=>options.success({savedFilePath:options.tempFilePath}),previewImage:options=>preview=options,cloud:{init(){},async callFunction({data}){return {result:await h.client(data)};},async uploadFile({cloudPath,filePath}){uploads.push(filePath);return {fileID:'cloud://test/'+cloudPath};}}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast:value=>notices.push(value.title),redirectTo(){},chooseMedia:options=>chooseOptions=options,saveFile:options=>options.success({savedFilePath:options.tempFilePath}),previewImage:options=>preview=options,cloud:{init(){},async callFunction({data}){return {result:await h.client(data)};},async uploadFile({cloudPath,filePath}){uploads.push(filePath);return {fileID:'cloud://test/'+cloudPath};}}};
 const mergeMode=require('../utils/merge-mode'),prevMerge=mergeMode.enabled;
 mergeMode.enabled=false;
 const store=require('../utils/store'),orders=require('../utils/orders');

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 let now=Date.parse('2030-12-31T12:00:00+08:00');Date.now=()=>now;
 let definition;
-global.Page=value=>definition=value;global.wx={getStorageSync:()=>null,setStorageSync(){},showToast(){},redirectTo(){}};
+global.Page=value=>definition=value;global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast(){},redirectTo(){}};
 const store=require('../utils/store'),routes=require('../utils/saved-routes').forService('parcel'),orders=require('../utils/orders');
 const {harness}=require('./helpers/order-cloud'),h=harness();
 require('../pages/create/index');

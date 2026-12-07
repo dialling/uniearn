@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 let def;global.Page=x=>def=x;
-global.wx={getStorageSync:()=>null,setStorageSync(){},showToast(){},showModal(){},navigateTo(){},redirectTo(){},reLaunch(){}};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync(){},showToast(){},showModal(){},navigateTo(){},redirectTo(){},reLaunch(){}};
 const store=require('../utils/store'),orders=require('../utils/orders'),features=require('../utils/feature-flags');
 const routes=require('../utils/saved-routes').forService('parcel');
 const {harness}=require('./helpers/order-cloud');

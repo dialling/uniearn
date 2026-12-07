@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {harness}=require('./helpers/order-cloud');
 const h=harness();let def,navigation='',notices=[],failAfterCommit=false;
 global.Page=x=>def=x;
-global.wx={getStorageSync:()=>null,setStorageSync:()=>{},showToast:x=>notices.push(x.title),showModal:x=>x.success&&x.success({confirm:true}),navigateTo:x=>navigation=x.url,redirectTo:x=>navigation=x.url,reLaunch:x=>navigation=x.url,saveFile:x=>x.success({savedFilePath:'saved-proof'}),chooseMedia:x=>x.success({tempFiles:[{tempFilePath:'temporary-proof'}]})};
+global.wx={showActionSheet:o=>o.success({tapIndex:0}),getStorageSync:()=>null,setStorageSync:()=>{},showToast:x=>notices.push(x.title),showModal:x=>x.success&&x.success({confirm:true}),navigateTo:x=>navigation=x.url,redirectTo:x=>navigation=x.url,reLaunch:x=>navigation=x.url,saveFile:x=>x.success({savedFilePath:'saved-proof'}),chooseMedia:x=>x.success({tempFiles:[{tempFilePath:'temporary-proof'}]})};
 // Mock the cloud module itself so the test runs against both the wx.cloud and XP adapter builds.
 const cloud=require('../utils/cloud');
 cloud.ensureCloud=()=>({
