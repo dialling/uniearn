@@ -65,3 +65,8 @@
 
 /* Both address types stay on the page; the one not chosen is hidden (reliable switching both ways). */
 .ad-set[hidden]{display:none}
+/* 2026-12-07 (user): 3D men / women icons on the gender pills, each in a small white disc so it reads on the light and the selected pill */
+.ad-pills .pill{display:flex;align-items:center;justify-content:center;gap:10rpx;white-space:nowrap}
+.ad-g-badge{flex:none;display:flex;align-items:center;justify-content:center;width:44rpx;height:44rpx;border-radius:50%;background:#fff;box-shadow:0 2rpx 6rpx rgba(0,0,0,.08)}
+.ad-g-icon{width:34rpx;height:34rpx}
+.ad-pills .pill text{white-space:nowrap}
