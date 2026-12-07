@@ -168,6 +168,15 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   { const jw = read('pages/jobs/index.wxml'), jj = read('pages/jobs/index.js');
     assert.ok(jw.includes(`<text wx:if="{{item.laundryKeep}}" class="nj-keep">{{zh?'至少得 ¥':'You keep at least ¥'}}{{item.laundryKeep}}</text>`));
     assert.ok(jj.includes("laundryKeep:laundry&&laundry.keepText&&!rs.some(r=>r.isMine)?String(Number(laundry.keepText)):''"), 'not on the studentʼs own post'); }
+  // 2026-12-07 (user): detergent in the basket, or the runnerʼs for ¥1 more (only with a wash); it rides in the title and the fee
+  { const l = require('../utils/laundry');
+    assert.equal(l.fee({ wash: 'quick', soap: true }), 6); assert.equal(l.fee({ wash: 'quick' }), 5); assert.equal(l.fee({ dry: ['high'], soap: true }), 8, 'no detergent without a wash');
+    for (const zh of [false, true]) { const t2 = l.title({ wash: 'quick', soap: true, dry: ['high'] }, 'B1', '942', zh), p = l.parse(t2, zh, 20);
+      assert.ok(p.soap && p.fee === 14 && p.keepText === '6.00', 'read back ' + t2); assert.deepEqual(p.lines.map(x => x.id), ['quick', 'soap', 'high']); }
+    assert.equal(l.times({ wash: 'quick', soap: true }, false), 'Quick 15 min');
+    const pw = read('pages/task-post/index.wxml');
+    assert.ok(pw.includes('data-group="soap" data-value="runner" bindtap="laundryPick"') && read('pages/task-post/index.js').includes("group==='soap'"), 'the detergent chips call laundryPick');
+    assert.ok(pw.includes(`<view wx:if="{{!laundry || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">`), 'Laundry hides a saved phone'); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
     const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};
@@ -217,7 +226,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   assert.ok(jobsWxml.includes(`item.laundry?(zh?'洗衣服':'Laundry')`) && (jobsWxml.match(/item\.laundry\?'laundry'/g) || []).length === 2, 'job card and Done row show the laundry icon and name');
   assert.ok(read('pages/requests/index.js').includes(`v.service==='laundry'?'laundry'`)); assert.ok(read('pages/requests/runner-card.wxml').includes(`item.service==='laundry'?'laundry'`));
   assert.ok(read('pages/task/index.js').includes("laundryInfo:r.service==='laundry'?require('../../utils/laundry').parse(r.title,zh,r.reward):null"));
-  for (const bit of [`src="/assets/icons3d/{{laundryInfo?'laundry':'trash'}}.svg"`, '<view wx:if="{{laundryInfo}}" class="tt-care">', 'wx:for="{{laundryInfo.lines}}"', "'You pay the machines ¥'+laundryInfo.feeText+' · you keep at least ¥'+laundryInfo.keepText", '<view wx:if="{{!request.isMine}}" class="tt-care-where">{{laundryInfo.where}}</view>', `'Laundry back at the door?'`, `&& !gymSlip && !laundryInfo}}" class="tk-brief-edit"`]) assert.ok(task.includes(bit), 'task page has ' + bit);
+  for (const bit of [`src="/assets/icons3d/{{laundryInfo?'laundry':'trash'}}.svg"`, '<view wx:if="{{laundryInfo}}" class="tt-care">', 'wx:for="{{laundryInfo.lines}}"', "(laundryInfo.soap?'You pay the machines and detergent ¥':'You pay the machines ¥')+laundryInfo.feeText+' · you keep at least ¥'+laundryInfo.keepText", '<view wx:if="{{!request.isMine}}" class="tt-care-where">{{laundryInfo.where}}</view>', `'Laundry back at the door?'`, `&& !gymSlip && !laundryInfo}}" class="tk-brief-edit"`]) assert.ok(task.includes(bit), 'task page has ' + bit);
   assert.ok(read('utils/waiting-ticket.wxml').includes(`'Your laundry is back at your door. Check it, then confirm.'`));
   console.log('Laundry: machine programs and prices, total = machines + runner, door from the saved dorm, laundry cards and task page passed');
 })().catch(e => { console.error(e); process.exit(1); });

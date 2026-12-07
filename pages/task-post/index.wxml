@@ -37,6 +37,15 @@
     <view class="lw-tip-main"><text class="lw-tip-tag">{{zh?'建议':'Suggested'}}</text><text class="lw-tip-text">{{zh?'完全烘干：高温 + 中温':'Fully dry: High + Medium'}}</text></view>
     <text class="lw-tip-btn">{{laundryFull?(zh?'已选 ✓':'Added ✓'):(zh?'都选上 ¥'+laundryFullFee:'Add both ¥'+laundryFullFee)}}</text>
    </view>
+   <!-- 2026-12-07 (user): detergent in the basket, or the runner brings theirs for ¥1 more; only with a wash -->
+   <block wx:if="{{laundrySel.wash}}">
+    <view class="lw-head lw-head-dry"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/wash.svg"/><text class="lw-head-name">{{zh?'洗衣液':'Detergent'}}</text><text class="lw-head-rule">{{zh?'选一个':'Pick one'}}</text></view>
+    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'洗衣液':'Detergent'}}">
+     <view class="lw-chip {{laundrySel.soap?'':'on'}}" role="radio" aria-checked="{{!laundrySel.soap}}" hover-class="gy-press" data-group="soap" data-value="mine" bindtap="laundryPick"><text class="lw-chip-name">{{zh?'我放在篮子里':'In my basket'}}</text></view>
+     <view class="lw-chip {{laundrySel.soap?'on':''}}" role="radio" aria-checked="{{laundrySel.soap}}" aria-label="{{zh?'跑手带洗衣液，加 1 元':'Runner brings it, 1 yuan more'}}" hover-class="gy-press" data-group="soap" data-value="runner" bindtap="laundryPick"><text class="lw-chip-name">{{zh?'跑手带':'Runner brings it'}}</text><text class="lw-chip-fee">+¥1</text></view>
+    </view>
+    <view class="lw-soap-note">{{laundrySel.soap?(zh?'跑手用自己的洗衣液，多收 ¥1。':'Your runner uses their own detergent for ¥1 more.'):(zh?'把洗衣液或洗衣凝珠放进洗衣篮。':'Put your detergent or pods in the basket.')}}</view>
+   </block>
    <view wx:if="{{laundryTimes}}" class="lw-times">{{laundryTimes}}</view>
    <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、烘干程序，或都选。价格和洗衣房 App 一样。':'Pick a wash, dry programs, or both. Prices are the same as in the laundry app.')}}</view>
   </view>
@@ -155,7 +164,8 @@
  </view>
 
  <!-- 2026-11-26 phone: required like the parcel and takeaway forms -->
- <view class="flow-card tp-card tp-phone-card">
+ <!-- 2026-12-07 (user): Laundry hides the phone (it is in the address info); it comes back only when no valid number is saved -->
+<view wx:if="{{!laundry || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/phone.svg"/><text>{{zh?'联系电话':'Your phone'}}</text></view>
   <input always-embed class="tp-phone {{phoneError?'tp-phone-error':''}}" type="number" value="{{phone}}" data-field="phone" bindinput="text" maxlength="11" placeholder="{{zh?'11 位手机号':'11-digit phone number'}}" placeholder-class="ue-ph"/>
   <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':'Filled from your profile. Only your runner sees it.')}}</view>
@@ -166,9 +176,9 @@
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{ui.price}}</text></view>
   <!-- 2026-12-07 Laundry: the machine fees as a receipt (the runner pays them), then what the student offers the runner -->
   <view wx:if="{{laundry}}" class="lw-receipt" aria-label="{{zh?'机器费用':'Machine fees'}}">
-   <view wx:for="{{laundryLines}}" wx:key="id" class="lw-line"><text class="lw-line-name">{{item.label}}</text><text class="lw-line-min">≈{{item.min}} {{zh?'分钟':'min'}}</text><text class="lw-line-fee">¥{{item.feeText}}</text></view>
+   <view wx:for="{{laundryLines}}" wx:key="id" class="lw-line"><text class="lw-line-name">{{item.label}}</text><text wx:if="{{item.min}}" class="lw-line-min">≈{{item.min}} {{zh?'分钟':'min'}}</text><text class="lw-line-fee">¥{{item.feeText}}</text></view>
    <view wx:if="{{!laundryLines.length}}" class="lw-line lw-line-empty"><text class="lw-line-name">{{zh?'还没选程序':'No programs yet'}}</text><text class="lw-line-fee">¥0</text></view>
-   <view class="lw-line lw-line-sum"><text class="lw-line-name">{{zh?'机器费用，跑手代付':'Machines, paid by your runner'}}</text><text class="lw-line-fee">¥{{laundryFee}}</text></view>
+   <view class="lw-line lw-line-sum"><text class="lw-line-name">{{laundrySel.soap&&laundrySel.wash?(zh?'机器和洗衣液，跑手代付':'Machines and detergent, paid by your runner'):(zh?'机器费用，跑手代付':'Machines, paid by your runner')}}</text><text class="lw-line-fee">¥{{laundryFee}}</text></view>
   </view>
   <view wx:if="{{laundry}}" class="lw-offer-label">{{zh?'给跑手的跑腿费':'For your runner'}}</view>
   <view class="tp-offer">

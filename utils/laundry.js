@@ -22,20 +22,24 @@ const DRY = [
   ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', ''],
   ['low', '低温烘干', 'Low heat dry', 30, 5, '', '']
 ];
+// 2026-12-07 (user): the student says whether detergent is in the basket; if the runner brings their own it costs ¥1 more.
+// It rides in the title like a program ("Quick wash + Runnerʼs detergent") and in the fee, so no new order field.
+const SOAP = ['soap', '跑手带洗衣液', 'Runnerʼs detergent', 0, 1, '', ''];
+const SOAP_FEE = SOAP[4];
 // the runnerʼs part (on top of the machines) is at least ¥5 (user, 2026-12-07; was ¥8 earlier the same day)
 const MIN_REWARD = 5;
 // the suggested pair for clothes that should come back completely dry
 const FULL = ['high', 'medium'];
-const ALL = [...WASH, ...DRY];
+const ALL = [...WASH, SOAP, ...DRY];
 // form tiles sit under a Wash or Dry heading, so the English tile names drop "wash" / "dry" ("Quick", "High heat"),
 // and Chinese drops 烘干 (高温); no icons (user, 2026-12-07: none fitted well)
 const tile = (p, zh) => (DRY.includes(p) ? (zh ? p[1].replace('烘干', '') : p[2].replace(/ dry$/, '')) : (zh ? p[1] : p[2].replace(' wash', '')));
 // chip names (user picked the price-chip design, 2026-12-07): the shortest name that is still clear under its heading
-const CHIP = { quick: ['快洗', 'Quick'], standard: ['标准洗', 'Standard'], warm: ['40度', '40°C'], high: ['高温', 'High'], medium: ['中温', 'Medium'], low: ['低温', 'Low'] };
+const CHIP = { quick: ['快洗', 'Quick'], standard: ['标准洗', 'Standard'], warm: ['40度', '40°C'], soap: ['洗衣液', 'Detergent'], high: ['高温', 'High'], medium: ['中温', 'Medium'], low: ['低温', 'Low'] };
 const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), chip: CHIP[p[0]][zh ? 0 : 1], min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
-const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)) }; };
+const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); const o = { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)) }; if (w && sel && sel.soap) o.soap = true; return o; };
 // the chosen programs in the order the runner runs them: the wash, then the dry programs (High, Medium, Low)
-function steps(sel) { const v = norm(sel); return [WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
+function steps(sel) { const v = norm(sel); return [WASH.find(p => p[0] === v.wash), v.soap ? SOAP : null, ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
 // High + Medium both chosen: the "completely dry" suggestion is on
 const full = sel => { const d = norm(sel).dry; return FULL.every(id => d.includes(id)); };
 const fullFee = FULL.reduce((n, id) => n + DRY.find(p => p[0] === id)[4], 0);
@@ -43,7 +47,7 @@ const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
 // receipt lines: [{ label: 'Standard wash', min: 25, fee: 7, feeText: '7' }, …]
 const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
 // the chosen programs' times under the chips: "Standard 25 min · High 50 min"
-const times = (sel, zh) => steps(sel).map(p => CHIP[p[0]][zh ? 0 : 1] + ' ' + p[3] + (zh ? ' 分钟' : ' min')).join(' · ');
+const times = (sel, zh) => steps(sel).filter(p => p[3] > 0).map(p => CHIP[p[0]][zh ? 0 : 1] + ' ' + p[3] + (zh ? ' 分钟' : ' min')).join(' · ');
 // what the job is in two words, for the Jobs hall card (user, 2026-12-07: "wash only or wash and dry")
 const kind = (sel, zh) => { const v = norm(sel), w = !!v.wash, d = v.dry.length > 0; return w && d ? (zh ? '洗 + 烘干' : 'Wash + dry') : w ? (zh ? '只洗' : 'Wash only') : d ? (zh ? '只烘干' : 'Dry only') : ''; };
 // the building from the title ("Building 1" / "1号楼"), without the room
@@ -64,7 +68,7 @@ function read(t) {
   const names = ALL.flatMap(p => [[p, p[1]], [p, p[2]]]).sort((x, y) => y[1].length - x[1].length), got = [];
   for (const [p, name] of names) { const i = what.toLowerCase().indexOf(name.toLowerCase()); if (i >= 0 && !got.includes(p)) { got.push(p); what = what.slice(0, i) + '|' + what.slice(i + name.length); } }
   const w = WASH.find(p => got.includes(p));
-  return norm({ wash: w ? w[0] : '', dry: DRY.filter(p => got.includes(p)).map(p => p[0]) });
+  return norm({ wash: w ? w[0] : '', soap: got.includes(SOAP), dry: DRY.filter(p => got.includes(p)).map(p => p[0]) });
 }
 const isLaundry = t => { if (!require('./feature-flags').tcLaundryForm || !HEAD.test(String(t || ''))) return false; const v = read(t); return !!(v.wash || v.dry.length); };
 // what the runner and the student see; with the order reward, keepText = what the runner keeps after paying the machines
@@ -72,7 +76,7 @@ function parse(t, zh, reward) {
   if (!isLaundry(t)) return null;
   const sel = read(t), dry = sel.dry.length > 0;
   return {
-    sel, kind: kind(sel, zh), wash: !!sel.wash, dry: dry, building: building(t), label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
+    sel, kind: kind(sel, zh), wash: !!sel.wash, soap: !!sel.soap, dry: dry, building: building(t), label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
     keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel)).toFixed(2) : '',
     // for the runner
     where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '洗衣中心，或同楼跑手自己房间的洗衣机' : 'Laundry centre, or a washer in your own room in the same building'),
@@ -122,4 +126,4 @@ const AUTO = 2 * 3600000;
 const autoAt = r => (r && r.service === 'laundry' && Number(r.deliveredAt) > 0 ? Number(r.deliveredAt) + AUTO : 0);
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, kind, label, programs, title, read, isLaundry, parse, short, days, check, when, past, autoAt };
+module.exports = { enabled, SOAP_FEE, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, kind, label, programs, title, read, isLaundry, parse, short, days, check, when, past, autoAt };

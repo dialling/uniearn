@@ -250,3 +250,7 @@
 .page-dark .lw-tip.on{background:#24382d;border-color:#5fb487}
 .page-dark .lw-tip.on .lw-tip-text{color:#bfe6cf}
 .page-dark .lw-head-rule,.page-dark .lw-times{color:#a3a89f}
+
+/* 2026-12-07 (user): detergent choice under the laundry programs */
+.lw-soap-note{margin-top:10rpx;font-size:22rpx;line-height:1.45;color:#6b6f78}
+.page-dark .lw-soap-note{color:#a3a8b3}
