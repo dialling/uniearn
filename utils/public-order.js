@@ -11,7 +11,7 @@ function view(r,language='zh'){
  const count=task?1:d.boxes(r),unit=task?(zh?'个任务':'task'):food?(zh?'袋':count===1?'bag':'bags'):(zh?'件':count===1?'parcel':'parcels');
  const fields=[],add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim())fields.push({label,value:String(value)});};
  add(zh?'任务类型':'Type',type);add(zh?'数量':'Quantity',count?count+' '+unit:(zh?'未填写':'Not set'));
- if(wash){add(zh?'程序':'Programs',wash.lines.map(x=>x.label).join(zh?'、':', '));add(zh?'机器费':'Machines',(zh?'¥'+wash.feeText+' 由跑手先付 · 跑手得 ¥':'¥'+wash.feeText+' paid by the runner · runner keeps ¥')+wash.keepText);}
+ if(wash){add(zh?'程序':'Programs',wash.lines.map(x=>x.label).join(zh?'、':', '));add(zh?'机器费':'Machines',(zh?'¥'+wash.feeText+' 由跑手先付 · 跑手至少得 ¥':'¥'+wash.feeText+' paid by the runner · runner keeps at least ¥')+wash.keepText);}
  if(task&&!wash)add(zh?'帮助方式':'Help type',r.taskMode==='online'?(zh?'线上帮助':'Online help'):(zh?'线下帮助':'Offline help'));
  if(!task){add(zh?'取件点':'Pickup point',pickup||(zh?'未填写':'Not set'));add(zh?'送达地点':'Destination',destination);if(loc.showDorm)add(zh?'宿舍类型':'Dorm type',loc.gender||(zh?'未填写':'Not set'));}
  if(food&&r.night){add(zh?'店铺':'Shop',r.shop);add(zh?'下单状态':'Food order',r.purchaseStatus==='needs_purchase'?(zh?'未下单 · 需跑手垫付':'Not ordered · runner pays upfront'):(zh?'已下单':'Already ordered'));}
