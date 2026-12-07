@@ -25,6 +25,6 @@ function view(r,language='zh'){
  if(!task)steps.push(step('已取件','Picked up',r.collectedAt));
  steps.push(step(task?'任务已完成 · 已提交凭证':'已送达 · 已提交凭证',task?'Task completed · proof submitted':'Delivered · proof submitted',r.deliveredAt),step('已确认','Confirmed',r.confirmedAt));
  const routeFrom=task?'':((food&&r.night&&r.shop)?String(r.shop):(pickup||type));const routeTo=task?'':destination;
- return {id:String(r.id||''),category:r.category,status:r.status,statusLabel:status[zh?0:1],type,fields,flags,steps,note:'',pickupPointDisplay:food&&!r.night?pickup:'',rewardText:Number.isFinite(Number(r.reward))?Number(r.reward).toFixed(2):'—',label:task?String(r.title||type):post.label(r.station,language)+' → '+destination,routeFrom,routeTo};
+ return {id:String(r.id||''),category:r.category,status:r.status,statusLabel:status[zh?0:1],type,fields,flags,steps,note:'',pickupPointDisplay:food&&!r.night?pickup:'',rewardText:Number.isFinite(Number(r.reward))?Number(r.reward).toFixed(2):'—',label:task?(location.roomHidden(r)?location.stripRoom(r.title||type):String(r.title||type)):post.label(r.station,language)+' → '+destination,routeFrom,routeTo};
 }
 module.exports={view};

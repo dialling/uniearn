@@ -28,7 +28,7 @@
 <!-- 2026-12-06 Trash run: a door plaque with building and room, the student's note and photos, then who to contact -->
 <block wx:if="{{trashPlate && !request.contactWaiting}}">
  <view class="tt-top"><image class="tt-icon" mode="aspectFit" src="/assets/icons3d/{{laundryInfo?'laundry':'trash'}}.svg"/><text class="tt-kind">{{laundryInfo?(zh?'洗衣服':'Laundry'):(zh?'扔垃圾':'Trash run')}}</text><view wx:if="{{!request.isMine}}" class="tt-pay"><text class="tt-pay-label">{{ui.youGet}}</text><text class="tt-pay-num">¥{{request.rewardText}}</text></view></view>
- <view wx:if="{{trashPlate.room}}" class="tt-where">
+ <view wx:if="{{trashPlate.place}}" class="tt-where">
   <image class="tt-where-icon" mode="aspectFit" src="/assets/icons3d/home.svg"/>
   <view class="tt-who"><view class="tt-place" user-select="{{true}}">{{trashPlate.place}}</view><view wx:if="{{trashPlate.detail}}" class="tt-detail">{{trashPlate.detail}}</view></view>
  </view>

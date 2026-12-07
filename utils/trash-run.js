@@ -31,10 +31,10 @@ function title(code, room, zh) {
 const isTrash = t => !!require('./feature-flags').tcTrashForm && /^\s*(Trash run|扔垃圾)\s*[·:：]/i.test(String(t || ''));
 // 2026-12-06: the runner's door plaque on pages/task: building, room, floor and dorm type from the order's own fields.
 // No room (older title-only posts) → room '' and the page shows the title instead. Not a Trash run → null.
-function plate(r, zh) {
+function plate(r, zh, hideRoom) {
   // 2026-12-07: Laundry is collected from and returned to the same door, so it shows the same plaque
   if (!r || !['trash', 'laundry'].includes(r.service)) return null;
-  const room = validRoom(r.room) ? cleanRoom(r.room) : '';
+  const room = !hideRoom && validRoom(r.room) ? cleanRoom(r.room) : '';
   const floor = Number(r.floor) || campus.floorOfRoom(room) || 0;
   const out = {
     building: r.dorm ? campus.buildingLabel(r.dorm, zh ? 'zh' : 'en') : '',
@@ -43,10 +43,13 @@ function plate(r, zh) {
     gender: GENDER[r.dormGender] ? GENDER[r.dormGender][zh ? 0 : 1] : ''
   };
   // 2026-12-06: shown as one address row (like the post form): "Building 1, Room 942" over "Floor 9, Men's dorm"
-  out.place = out.room ? (zh ? out.building + ' ' + out.room + '室' : out.building + ', Room ' + out.room) : '';
+  // 2026-12-07: Taicang hides the room until a runner accepts (hall-location.roomHidden): the plate then shows the building only
+  out.place = out.room ? (zh ? out.building + ' ' + out.room + '室' : out.building + ', Room ' + out.room) : (hideRoom && out.building ? out.building : '');
   out.detail = [out.floor, out.gender].filter(Boolean).join(zh ? '，' : ', ');
   return out;
 }
 // 2026-12-06: cards already say "Trash run" as the type, so the title drops it for display (the saved title keeps it; isTrash needs it)
+// 2026-12-07: the short title without the room ("Building 1 · Room 942" → "Building 1"), for open Taicang cards
+const noRoom = t => short(t).replace(/\s*[·,]?\s*Room\s*[A-Za-z0-9-]+\s*$/i, '').replace(/\s*[A-Za-z0-9-]+\s*室\s*$/, '').trim();
 const short = t => isTrash(t) ? String(t).replace(/^\s*(Trash run|扔垃圾)\s*[·:：]\s*/i, '') : String(t || '');
-module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate, short };
+module.exports = { enabled, dorms, cleanRoom, validRoom, title, isTrash, plate, short, noRoom };

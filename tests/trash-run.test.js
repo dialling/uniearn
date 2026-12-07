@@ -63,7 +63,18 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.deepEqual(tr.plate({service:'trash',dorm:'3号楼',room:'1218',dormGender:'female'},true),{building:'3号楼',room:'1218',floor:'12 楼',gender:'女生宿舍',place:'3号楼 1218室',detail:'12 楼，女生宿舍'});
  assert.equal(tr.plate({service:'trash',title:'Trash run: two bags outside room 305'},false).room,'','older title-only posts have no plaque room');
  assert.equal(tr.plate({service:'',dorm:'3号楼',room:'512'},false),null);
- assert.ok(fs.readFileSync(path.join(root,'pages/task/index.js'),'utf8').includes("trashPlate:require('../../utils/trash-run').plate(r,zh)"));
+ assert.ok(fs.readFileSync(path.join(root,'pages/task/index.js'),'utf8').includes("trashPlate:require('../../utils/trash-run').plate(r,zh,!r.isMine&&require('../../utils/hall-location').roomHidden(r))"));
+ // 2026-12-07 (user): Taicang dorms have lifts, so the room stays off open cards (any service) until a runner accepts; SIP keeps it
+ { const hl=require('../utils/hall-location');
+   assert.equal(hl.roomHidden({status:'waiting',campusId:'taicang'}),true);
+   assert.equal(hl.roomHidden({status:'taken',campusId:'taicang'}),false,'shown once a runner accepts');
+   assert.equal(hl.roomHidden({status:'waiting',campusId:'sip'}),false,'SIP unchanged');
+   assert.equal(hl.detail({status:'waiting',campusId:'taicang',category:'parcel',dorm:'2号楼',room:'305'},'en').room,'','no room on the open Taicang card');
+   assert.equal(tr.noRoom('Trash run · Building 1 · Room 942'),'Building 1');assert.equal(tr.noRoom('扔垃圾 · 1号楼 942室'),'1号楼');
+   const p=tr.plate({service:'trash',dorm:'3号楼',room:'512',dormGender:'male'},false,true);assert.equal(p.room,'');assert.equal(p.place,'Building 3','the plate shows the building only');
+   assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(t=>hallLocation.roomHidden(rs[0])?hallLocation.stripRoom(t):t)("),'open Taicang task cards drop the room from any title');
+   assert.equal(hl.stripRoom('Laundry: one bag at Building 2 Room 305, wash cold'),'Laundry: one bag at Building 2, wash cold');assert.equal(hl.stripRoom('和室友一起'),'和室友一起');
+   assert.ok(fs.readFileSync(path.join(root,'utils/public-order.js'),'utf8').includes('location.roomHidden(r)?location.stripRoom('),'the job preview panel hides it too'); }
  const plateAt=view.indexOf('<block wx:if="{{trashPlate && !request.contactWaiting}}">'),doneAt=view.indexOf('class="flow-card tt-done"');
  assert.ok(plateAt>0&&doneAt>plateAt);
  const tv=view.slice(plateAt,view.indexOf('class="flow-card completion-card"'));/* finishing is its own card after the task card */assert.ok(view.includes('class="flow-card tt-done"')&&doneAt>view.indexOf('class="row task-reward"'));assert.ok(tv.includes('class="tt-fyi"')&&tv.includes("'Note for you'"),'the student note has its own box');
@@ -72,7 +83,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.ok(view.includes('wx:if="{{!request.contactWaiting && !trashPlate}}" class="task-card-head"'));
  /* 2026-12-06: cards already say Trash run as the type, so the shown title drops it */
  assert.equal(tr.short('Trash run · Building 1 · Room 942'),'Building 1 · Room 942');assert.equal(tr.short('扔垃圾 · 1号楼 942室'),'1号楼 942室');assert.equal(tr.short('Buy milk'),'Buy milk');
- assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("route:task?(trash?require('../../utils/trash-run').short(rs[0].title):laundry?require('../../utils/laundry').short(rs[0].title):rs[0].title):"));
+ assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("(trash?require('../../utils/trash-run').short(rs[0].title):laundry?require('../../utils/laundry').short(rs[0].title):rs[0].title):"));
  const tc=require('../utils/runner-trip-card').card({id:'t1',category:'task',station:'',dorm:'1号楼'},[{id:'xp-5',category:'task',service:'trash',title:'Trash run · Building 1 · Room 942',status:'taken',dorm:'1号楼',room:'942',reward:2}],'en');
  assert.equal(tc.items[0].title,'Building 1 · Room 942','runner trip card drops the repeated Trash run');
  /* 2026-12-06: the student confirm is one full-width button outside an empty card */
