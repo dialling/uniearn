@@ -30,7 +30,9 @@ const ALL = [...WASH, ...DRY];
 // form tiles sit under a Wash or Dry heading, so the English tile names drop "wash" / "dry" ("Quick", "High heat"),
 // and Chinese drops 烘干 (高温); no icons (user, 2026-12-07: none fitted well)
 const tile = (p, zh) => (DRY.includes(p) ? (zh ? p[1].replace('烘干', '') : p[2].replace(/ dry$/, '')) : (zh ? p[1] : p[2].replace(' wash', '')));
-const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
+// chip names (user picked the price-chip design, 2026-12-07): the shortest name that is still clear under its heading
+const CHIP = { quick: ['快洗', 'Quick'], standard: ['标准洗', 'Standard'], warm: ['40度', '40°C'], high: ['高温', 'High'], medium: ['中温', 'Medium'], low: ['低温', 'Low'] };
+const row = (p, zh, on) => ({ id: p[0], label: zh ? p[1] : p[2], tile: tile(p, zh), chip: CHIP[p[0]][zh ? 0 : 1], min: p[3], fee: p[4], feeText: String(p[4]), hint: zh ? p[5] : p[6], on: !!on });
 const norm = sel => { const w = WASH.some(p => p[0] === (sel && sel.wash)) ? sel.wash : '', d = [].concat((sel && sel.dry) || []); return { wash: w, dry: DRY.map(p => p[0]).filter(id => d.includes(id)) }; };
 // the chosen programs in the order the runner runs them: the wash, then the dry programs (High, Medium, Low)
 function steps(sel) { const v = norm(sel); return [WASH.find(p => p[0] === v.wash), ...DRY.filter(p => v.dry.includes(p[0]))].filter(Boolean); }
@@ -40,6 +42,8 @@ const fullFee = FULL.reduce((n, id) => n + DRY.find(p => p[0] === id)[4], 0);
 const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
 // receipt lines: [{ label: 'Standard wash', min: 25, fee: 7, feeText: '7' }, …]
 const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
+// the chosen programs' times under the chips: "Standard 25 min · High 50 min"
+const times = (sel, zh) => steps(sel).map(p => CHIP[p[0]][zh ? 0 : 1] + ' ' + p[3] + (zh ? ' 分钟' : ' min')).join(' · ');
 const label = (sel, zh) => steps(sel).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + ');
 // the form's two groups
 function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry.includes(p[0]))) }; }
@@ -110,4 +114,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, label, programs, title, read, isLaundry, parse, short, days, check, when, past };
+module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, label, programs, title, read, isLaundry, parse, short, days, check, when, past };

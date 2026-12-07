@@ -75,10 +75,18 @@ assert.equal(tc.items[0].title, 'Quick wash · Building 1 · Room 942'); assert.
 // post form markup
 const form = read('pages/task-post/index.wxml');
 const block = form.slice(form.indexOf('<block wx:if="{{trash||laundry}}">'), form.indexOf('<block wx:elif="{{gym}}">'));
-for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<text class="lw-fee"><text class="lw-yuan">¥</text>{{item.feeText}}</text>', '<text class="lw-name">{{item.tile}}</text>', 'class="lw-grid" role="group"', 'src="/assets/icons3d/wash.svg"', 'src="/assets/icons3d/dry.svg"', "'Fully dry? High + Medium'", "'Add both ¥'+laundryFullFee", 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
+for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<text class="lw-chip-name">{{item.chip}}</text><text class="lw-chip-fee">¥{{item.feeText}}</text>', 'class="lw-chips" role="group"', 'class="lw-chips" role="radiogroup"', 'class="lw-chip lw-chip-tip', '¥{{laundryFullFee}}', '{{laundryTimes||', 'src="/assets/icons3d/wash.svg"', 'src="/assets/icons3d/dry.svg"', "'Fully dry'", 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', '{{laundryWhere?laundryWhere', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
 assert.ok(form.includes(`<view wx:if="{{service && !trash && !gym && !laundry}}" class="tp-service">`));
 // 2026-12-07 (user): the 'fully dry' suggestion comes first in the Dry group, before the dry tiles
-assert.ok(block.indexOf('icons3d/dry.svg') < block.indexOf('bindtap="laundryFullDry"') && block.indexOf('bindtap="laundryFullDry"') < block.indexOf('laundryPrograms.dry'), 'Dry heading, suggestion, then the dry tiles');
+assert.ok(block.indexOf('icons3d/dry.svg') < block.indexOf('laundryPrograms.dry') && block.indexOf('laundryPrograms.dry') < block.indexOf('bindtap="laundryFullDry"') && block.indexOf('bindtap="laundryFullDry"') < block.indexOf('{{laundryTimes'), 'Dry heading, the dry chips, the Fully dry chip right after Low, then the times');
+assert.ok(!block.includes('lw-tile') && !block.includes('lw-full'), 'the old tiles and the separate suggestion line are gone');
+{ const l = require('../utils/laundry');
+  assert.deepEqual(l.programs({}, false).wash.map(x => x.chip + ' ¥' + x.feeText), ['Quick ¥5', 'Standard ¥7', '40°C ¥10']);
+  assert.deepEqual(l.programs({}, false).dry.map(x => x.chip + ' ¥' + x.feeText), ['High ¥8', 'Medium ¥4', 'Low ¥5']);
+  assert.deepEqual(l.programs({}, true).dry.map(x => x.chip), ['高温', '中温', '低温']);
+  assert.equal(l.times({ wash: 'standard', dry: ['medium', 'high'] }, false), 'Standard 25 min · High 50 min · Medium 30 min');
+  assert.equal(l.times({ wash: 'warm' }, true), '40度 28 分钟');
+  assert.equal(l.times({}, false), ''); }
 // the price card: a receipt of the machine fees, then what the student offers the runner
 for (const bit of ['<view wx:if="{{laundry}}" class="lw-receipt"', 'wx:for="{{laundryLines}}"', '¥{{laundryFee}}', "'For your runner'", "' for the machines, ¥'+priceLabel+' for your runner.'"]) assert.ok(form.includes(bit), 'price card has ' + bit);
 
@@ -121,7 +129,7 @@ page.laundryFullDry(); assert.equal(page.data.laundryFull, true); assert.equal(p
 assert.deepEqual(page.data.laundryPrograms.dry.map(x => x.on), [true, true, true]);
 page.laundryFullDry(); assert.deepEqual(page.data.laundrySel.dry, ['low'], 'tap again: High and Medium come off');
 tap('dry', 'low'); page.laundryFullDry(); assert.equal(page.data.title, 'Laundry · Quick wash + High heat dry + Medium heat dry · Building 2 · Room 305'); assert.equal(page.data.laundryFee, 17);
-page.laundryFullDry(); assert.equal(page.data.title, 'Laundry · Quick wash · Building 2 · Room 305');
+page.laundryFullDry(); assert.equal(page.data.title, 'Laundry · Quick wash · Building 2 · Room 305'); assert.equal(page.data.laundryTimes, 'Quick 15 min');
 page.priceInput({ detail: { value: '4' } }); assert.equal(page.data.validPrice, false, 'under ¥8 for the runner is not allowed'); assert.equal(page.data.postLabel, 'Price must be ¥8–500, up to 2 decimals');
 page.priceBlur(); assert.equal(page.data.priceText, '8', 'leaving the box puts it back to ¥8');
 page.changePrice({ currentTarget: { dataset: { delta: -1 } } }); assert.equal(page.data.price, 8, 'the − button stops at ¥8');

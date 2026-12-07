@@ -212,43 +212,35 @@
 .lw-line-empty{color:#8a877e}
 .lw-line-sum{margin-top:10rpx;padding-top:16rpx;border-top:3rpx dashed #d6d2c7;font-weight:700;color:#16181c}
 .lw-offer-label{margin:0 0 6rpx;text-align:center;font-size:24rpx;font-weight:700;color:#6b6860}
-.page-dark .lw-name,.page-dark .lw-line-sum{color:#f0f2ee}
-.page-dark .lw-fee,.page-dark .lw-line-fee{color:#c9d4ff}
+.page-dark .lw-line-sum{color:#f0f2ee}
+.page-dark .lw-line-fee{color:#c9d4ff}
 .page-dark .lw-line{color:#d8dcd5}
 .page-dark .lw-sub,.page-dark .lw-group,.page-dark .lw-line-min,.page-dark .lw-offer-label{color:#a3a89f}
 .page-dark .lw-line-sum{border-top-color:#4a5047}
 
-/* 2026-12-07 (user): Laundry programs — Wash / Dry headings with a 3D icon, then small tiles three to a row */
+/* 2026-12-07 (user picked design C): Laundry programs — Wash / Dry headings with a 3D icon, then one row of capsule chips (name over price),
+   so the Fully dry chip always sits right after Low */
 .lw-head{display:flex;align-items:center;gap:12rpx;margin:2rpx 2rpx 14rpx}
 .lw-head-dry{margin-top:28rpx}
 .lw-head-icon{flex:none;width:48rpx;height:48rpx}
 .lw-head-name{font-size:28rpx;font-weight:800;color:#16181c}
 .lw-head-rule{margin-left:auto;font-size:22rpx;font-weight:600;color:#8a877e}
-.lw-grid{display:flex;gap:12rpx}
-.lw-tile{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:6rpx;padding:14rpx 16rpx 16rpx;border-radius:20rpx;background:#f6f5f1;border:3rpx solid transparent}
-.lw-tile.on{background:#f1f7f3;border-color:#1d6b47}
-.lw-line1{display:flex;align-items:baseline;justify-content:space-between;gap:6rpx}
-.lw-fee{font-size:34rpx;font-weight:800;line-height:1.1;color:#1c2a54;font-variant-numeric:tabular-nums}
-.lw-yuan{margin-right:2rpx;font-size:22rpx}
-.lw-min{font-size:20rpx;color:#8a877e;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lw-name{font-size:23rpx;font-weight:700;line-height:1.3;color:#3a3d38}
-.lw-tile.on .lw-name{color:#1d6b47}
-.lw-tick{position:absolute;top:-10rpx;right:-10rpx;width:30rpx;height:30rpx;box-sizing:border-box;border-radius:50%;border:3rpx solid #fff;background:#1d6b47 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18rpx no-repeat}
-.lw-full{display:flex;align-items:center;gap:16rpx;margin:0 0 12rpx;padding:14rpx 14rpx 14rpx 22rpx;border-radius:22rpx;background:#fff5e6}
-.lw-full.on{background:#f1f7f3}
-.lw-full-text{flex:1;min-width:0;font-size:23rpx;line-height:1.4;font-weight:600;color:#7a4b00}
-.lw-full.on .lw-full-text{color:#1d6b47}
-.lw-full-btn{flex:none;padding:10rpx 22rpx;border-radius:99rpx;background:#d9381e;color:#fff;font-size:23rpx;font-weight:800}
-.lw-full.on .lw-full-btn{background:#1d6b47}
+.lw-chips{display:flex;gap:12rpx}
+.lw-chip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2rpx;padding:12rpx 6rpx;border-radius:99rpx;background:#fff;border:3rpx solid #e4e1d8;line-height:1.25;text-align:center}
+.lw-chip-name{max-width:100%;font-size:23rpx;font-weight:700;color:#3a3d38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-chip-fee{font-size:27rpx;font-weight:800;color:#1c2a54;font-variant-numeric:tabular-nums}
+.lw-chip.on{background:#f1f7f3;border-color:#1d6b47}
+.lw-chip.on .lw-chip-name,.lw-chip.on .lw-chip-fee{color:#1d6b47}
+.lw-chip-tip{background:#fff5e6;border-style:dashed;border-color:#efc979}
+.lw-chip-tip .lw-chip-name,.lw-chip-tip .lw-chip-fee{color:#7a4b00}
+.lw-chip-tip.on{border-style:solid}
+.lw-times{margin:16rpx 4rpx 0;font-size:22rpx;line-height:1.5;color:#8a877e;font-variant-numeric:tabular-nums}
 .page-dark .lw-head-name{color:#f0f2ee}
-.page-dark .lw-tile{background:#30362f}
-.page-dark .lw-tile.on{background:#24382d;border-color:#5fb487}
-.page-dark .lw-tick{border-color:#252a28}
-.page-dark .lw-name{color:#e3e6df}
-.page-dark .lw-tile.on .lw-name{color:#bfe6cf}
-.page-dark .lw-fee{color:#c9d4ff}
-.page-dark .lw-min,.page-dark .lw-head-rule{color:#a3a89f}
-.page-dark .lw-full{background:#3a3220}
-.page-dark .lw-full-text{color:#f3d28f}
-.page-dark .lw-full.on{background:#24382d}
-.page-dark .lw-full.on .lw-full-text{color:#bfe6cf}
+.page-dark .lw-chip{background:#30362f;border-color:#454c44}
+.page-dark .lw-chip-name{color:#e3e6df}
+.page-dark .lw-chip-fee{color:#c9d4ff}
+.page-dark .lw-chip.on{background:#24382d;border-color:#5fb487}
+.page-dark .lw-chip.on .lw-chip-name,.page-dark .lw-chip.on .lw-chip-fee{color:#bfe6cf}
+.page-dark .lw-chip-tip{background:#3a3220;border-color:#8a6a2a}
+.page-dark .lw-chip-tip .lw-chip-name,.page-dark .lw-chip-tip .lw-chip-fee{color:#f3d28f}
+.page-dark .lw-head-rule,.page-dark .lw-times{color:#a3a89f}
