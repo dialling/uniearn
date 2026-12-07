@@ -44,6 +44,10 @@ const fee = sel => steps(sel).reduce((n, p) => n + p[4], 0);
 const lines = (sel, zh) => steps(sel).map(p => row(p, zh, true));
 // the chosen programs' times under the chips: "Standard 25 min · High 50 min"
 const times = (sel, zh) => steps(sel).map(p => CHIP[p[0]][zh ? 0 : 1] + ' ' + p[3] + (zh ? ' 分钟' : ' min')).join(' · ');
+// what the job is in two words, for the Jobs hall card (user, 2026-12-07: "wash only or wash and dry")
+const kind = (sel, zh) => { const v = norm(sel), w = !!v.wash, d = v.dry.length > 0; return w && d ? (zh ? '洗 + 烘干' : 'Wash + dry') : w ? (zh ? '只洗' : 'Wash only') : d ? (zh ? '只烘干' : 'Dry only') : ''; };
+// the building from the title ("Building 1" / "1号楼"), without the room
+const building = t => { const p = String(t || '').replace(HEAD, '').split(' · '); return p.length > 1 ? p[1].replace(/\s*\d+室$/, '').trim() : ''; };
 const label = (sel, zh) => steps(sel).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + ');
 // the form's two groups
 function programs(sel, zh) { const v = norm(sel); return { wash: WASH.map(p => row(p, zh, v.wash === p[0])), dry: DRY.map(p => row(p, zh, v.dry.includes(p[0]))) }; }
@@ -68,7 +72,7 @@ function parse(t, zh, reward) {
   if (!isLaundry(t)) return null;
   const sel = read(t), dry = sel.dry.length > 0;
   return {
-    sel, label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
+    sel, kind: kind(sel, zh), wash: !!sel.wash, dry: dry, building: building(t), label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
     keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel)).toFixed(2) : '',
     // for the runner
     where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '洗衣中心，或同楼跑手自己房间的洗衣机' : 'Laundry centre, or a washer in your own room in the same building'),
@@ -114,4 +118,4 @@ function when(at, zh, now = Date.now()) {
 const past = (r, now = Date.now()) => !!r && r.service === 'laundry' && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
 // cards already say "Laundry" as the type, so the title drops it for display
 const short = t => (isLaundry(t) ? String(t).replace(HEAD, '') : String(t || ''));
-module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, label, programs, title, read, isLaundry, parse, short, days, check, when, past };
+module.exports = { enabled, MIN_REWARD, WASH, DRY, FULL, full, fullFee, steps, fee, lines, times, kind, label, programs, title, read, isLaundry, parse, short, days, check, when, past };

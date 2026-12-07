@@ -144,10 +144,18 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');
   assert.ok(jobs.includes("laundry=task&&rs.length===1&&rs[0].service==='laundry'?require('../../utils/laundry').parse(rs[0].title,zh,rs[0].reward):null") && jobs.includes('gym,laundry,'));
-  assert.ok(jobsWxml.includes(`<view wx:if="{{item.laundryFee}}" class="nj-laundry-fee">{{item.laundryFee}}</view>`) && jobs.includes("'Includes ¥'+laundry.feeText+' for the machines · you keep ¥'+laundry.keepText"),'hall card: machine fee and what the runner keeps');
+  for (const bit of ['<block wx:elif="{{item.laundry}}"><view class="lj-slip">', '{{item.laundryKind}}', 'wx:if="{{item.laundryWash}}"', 'wx:if="{{item.laundryDry}}"', '{{item.laundryWhen||', '{{item.laundryPlace}}', 'class="badge hall-gender dorm-{{genderBadge.key}}"']) assert.ok(jobsWxml.includes(bit), 'simple hall card has ' + bit);
+  assert.ok(!jobsWxml.includes('nj-laundry-fee') && !jobs.includes("'Includes ¥'+laundry.feeText"), 'hall card: no machine fee line (it is in the Take dialog)');
+  assert.ok(jobs.includes("laundryPlace:laundry?(hallLocation.detail(rs[0],language).building||laundry.building):''"));
+  { const l = require('../utils/laundry');
+    assert.equal(l.parse('Laundry · Quick wash + High heat dry · Building 2 · Room 43', false, 25).kind, 'Wash + dry');
+    assert.equal(l.parse('Laundry · Quick wash · Building 2 · Room 43', false, 25).kind, 'Wash only');
+    assert.equal(l.parse('洗衣服 · 中温烘干 · 2号楼 43室', true, 25).kind, '只烘干');
+    assert.equal(l.parse('Laundry · Quick wash · Building 2 · Room 43', false, 25).building, 'Building 2');
+    assert.equal(l.parse('洗衣服 · 快洗 · 2号楼 43室', true, 25).building, '2号楼'); }
   // pickup time everywhere: hall card and filter, Take dialog, task page, My orders; the server note
   assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("' for the machines ('+lf.label+', you pay them) and ¥'+lf.keepText+' for you. Pickup '+laundryAt+': get the basket from the studentʼs door, run these programs and bring it back.'"));
-  assert.ok(jobsWxml.includes(`<view wx:if="{{item.laundryWhen}}" class="nj-when nj-laundry-when"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`));
+  assert.ok(jobsWxml.includes(`<text class="lj-k">{{zh?'上门取':'Pickup'}}</text><text class="lj-v">{{item.laundryWhen||`));
   assert.ok(task.includes(`<view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
   const form2 = read('pages/task-post/index.wxml');
