@@ -408,3 +408,6 @@ button.tk-confirm::after{border:none}
 .tt-care-save{display:flex;align-items:flex-start;gap:12rpx;margin-top:14rpx;padding:14rpx 18rpx;border-radius:18rpx;background:#e8f6ee;color:#0b6b48;font-size:24rpx;line-height:1.45;font-weight:600}
 .tt-care-save-icon{flex:none;width:36rpx;height:36rpx;margin-top:2rpx}
 .page-dark .tt-care-save{background:#173328;color:#7fd8b1}
+
+/* 2026-12-07 (user): Trash run / Laundry contact row at the top of the card, like takeaway */
+.tt-person.tt-person-top{margin-top:0;margin-bottom:22rpx}
