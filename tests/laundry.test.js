@@ -88,7 +88,7 @@ assert.ok(!block.includes('lw-tile') && !block.includes('lw-full'), 'the old til
   assert.equal(l.times({ wash: 'warm' }, true), '40度 28 分钟');
   assert.equal(l.times({}, false), ''); }
 // the price card: a receipt of the machine fees, then what the student offers the runner
-for (const bit of ['<view wx:if="{{laundry}}" class="lw-receipt"', 'wx:for="{{laundryLines}}"', '¥{{laundryFee}}', "'For your runner'", "' for the machines, ¥'+priceLabel+' for your runner.'"]) assert.ok(form.includes(bit), 'price card has ' + bit);
+for (const bit of ['<view wx:if="{{laundry}}" class="lw-receipt"', 'wx:for="{{laundryLines}}"', '¥{{laundryFee}}', "'For your runner'", "' for the machines and detergent, ¥':' for the machines, ¥'"]) assert.ok(form.includes(bit), 'price card has ' + bit);
 
 // post form page: tap Wash and Dry, door from the saved dorm, order carries dorm, room, dorm type and note
 const store = require('../utils/store'); store.reset();

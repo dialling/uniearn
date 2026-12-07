@@ -39,7 +39,7 @@
    </view>
    <!-- 2026-12-07 (user): detergent in the basket, or the runner brings theirs for ¥1 more; only with a wash -->
    <block wx:if="{{laundrySel.wash}}">
-    <view class="lw-head lw-head-dry"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/wash.svg"/><text class="lw-head-name">{{zh?'洗衣液':'Detergent'}}</text><text class="lw-head-rule">{{zh?'选一个':'Pick one'}}</text></view>
+    <view class="lw-head lw-head-dry"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/detergent.svg"/><text class="lw-head-name">{{zh?'洗衣液':'Detergent'}}</text><text class="lw-head-rule">{{zh?'选一个':'Pick one'}}</text></view>
     <view class="lw-chips" role="radiogroup" aria-label="{{zh?'洗衣液':'Detergent'}}">
      <view class="lw-chip {{laundrySel.soap?'':'on'}}" role="radio" aria-checked="{{!laundrySel.soap}}" hover-class="gy-press" data-group="soap" data-value="mine" bindtap="laundryPick"><text class="lw-chip-name">{{zh?'我放在篮子里':'In my basket'}}</text></view>
      <view class="lw-chip {{laundrySel.soap?'on':''}}" role="radio" aria-checked="{{laundrySel.soap}}" aria-label="{{zh?'跑手带洗衣液，加 1 元':'Runner brings it, 1 yuan more'}}" hover-class="gy-press" data-group="soap" data-value="runner" bindtap="laundryPick"><text class="lw-chip-name">{{zh?'跑手带':'Runner brings it'}}</text><text class="lw-chip-fee">+¥1</text></view>
@@ -186,7 +186,7 @@
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center">{{laundry?(validPrice?(zh?'共 ¥'+total+'：机器 ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+' for the machines, ¥'+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
+  <view class="tp-note tp-center">{{laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
  </view>
 
  <view class="flow-bottom task-bottom tp-bottom">
