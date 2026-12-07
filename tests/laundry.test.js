@@ -157,6 +157,13 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   { const tj = read('pages/task/index.js'), tw = read('pages/task/index.wxml');
     assert.ok(tj.includes("if(this.data.laundryInfo&&!photo)return ui.toast("), 'no photo, no finish');
     assert.ok(tw.includes('<text wx:if="{{laundryInfo}}" class="tt-shot-need">') && tw.includes('class="tt-done-hint"'), 'the photo tile says it is required'); }
+  // 2026-12-07 laundry flow check: the runnerʼs preview panel reads as laundry; the pickup time row stops after delivery
+  { const po = require('../utils/public-order').view({ id: 'xp-1', category: 'task', service: 'laundry', status: 'waiting', reward: 22, title: 'Laundry · Quick wash + High heat dry + Medium heat dry · Building 1 · Room 942', dueAt: Date.now() + 3600000, campusId: 'sip' }, 'en');
+    const f = Object.fromEntries(po.fields.map(x => [x.label, x.value]));
+    assert.equal(f.Type, 'Laundry'); assert.equal(f['Help type'], undefined, 'no help type for laundry');
+    assert.equal(f.Programs, 'Quick wash, High heat dry, Medium heat dry'); assert.equal(f.Machines, 'Â¥17 paid by the runner Â· runner keeps Â¥5.00'.replace(/Â/g, ''));
+    assert.ok(f['Pick up the basket'] && !f['Complete by'], 'the time is the pickup time');
+    assert.ok(read('pages/task/index.wxml').includes("laundryWhen && (request.status==='waiting' || request.status==='taken')")); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
     const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};
@@ -186,7 +193,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   // pickup time everywhere: hall card and filter, Take dialog, task page, My orders; the server note
   assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("' for the machines ('+lf.label+', you pay them) and ¥'+lf.keepText+' for you. Pickup '+laundryAt+': get the basket from the studentʼs door, run these programs and bring it back.'"));
   assert.ok(jobsWxml.includes(`<view wx:if="{{tab==='open' && !item.running && item.laundryWhen}}" class="nj-when nj-pickup-time"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`) && !jobsWxml.includes('lj-slip'), 'like a Takeaway card: the time by the title, no inner box');
-  assert.ok(task.includes(`<view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
+  assert.ok(task.includes(`<view wx:if="{{laundryWhen && (request.status==='waiting' || request.status==='taken')}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
   // 2026-12-07 (user): report system like takeaway and auto-confirm 2 hours after it is done
   { const rr = require('../utils/report-reasons'), order = { service: 'laundry', category: 'task', status: 'delivered' };

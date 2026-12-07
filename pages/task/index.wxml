@@ -33,7 +33,7 @@
   <view class="tt-who"><view class="tt-place" user-select="{{true}}">{{trashPlate.place}}</view><view wx:if="{{trashPlate.detail}}" class="tt-detail">{{trashPlate.detail}}</view></view>
  </view>
  <view wx:else class="tt-title">{{request.title}}</view>
- <view wx:if="{{laundryWhen && request.status!=='confirmed'}}" class="tt-when"><image class="tt-when-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><view class="tt-who"><view class="tt-when-label">{{request.isMine?(zh?'跑手上门取':'Your runner comes'):(zh?'上门取洗衣篮':'Pick up the basket')}}</view><view class="tt-when-time">{{laundryWhen}}</view></view></view>
+ <view wx:if="{{laundryWhen && (request.status==='waiting' || request.status==='taken')}}" class="tt-when"><image class="tt-when-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><view class="tt-who"><view class="tt-when-label">{{request.isMine?(zh?'跑手上门取':'Your runner comes'):(zh?'上门取洗衣篮':'Pick up the basket')}}</view><view class="tt-when-time">{{laundryWhen}}</view></view></view>
  <!-- 2026-12-07: the exact machine programs the student chose, in the order to run them, with the machine prices -->
  <view wx:if="{{laundryInfo}}" class="tt-care">
   <view class="tt-care-label">{{request.isMine?(zh?'你选的程序':'Your programs'):(zh?'按这些程序洗':'Run these programs')}}</view>
