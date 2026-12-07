@@ -116,7 +116,7 @@ page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '1530', 'kept afte
 page.startLaundryTime(); typeTime('09'); page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '1530', 'half-typed goes back to the last time'); assert.equal(page.data.laundryAt, want);
 assert.equal(page.data.title, 'Laundry · High heat dry · Building 2 · Room 305'); assert.equal(page.data.laundryWhere, 'Dried at the laundry centre');
 // total = machines + the runner's part; the button shows the total
-const offer = page.data.price; assert.equal(offer, 8, 'the runnerʼs part starts at ¥8 (user, 2026-12-07)'); assert.equal(page.data.minPrice, 8); assert.equal(page.data.total, (offer + 8).toFixed(2)); assert.equal(page.data.postLabel, 'Post laundry · ¥' + (offer + 8).toFixed(2));
+const offer = page.data.price; assert.equal(offer, 5, 'the runnerʼs part starts at ¥5 (user, 2026-12-07)'); assert.equal(page.data.minPrice, 5); assert.deepEqual(page.data.prices, [5, 8, 10, 15]); assert.equal(page.data.total, (offer + 8).toFixed(2)); assert.equal(page.data.postLabel, 'Post laundry · ¥' + (offer + 8).toFixed(2));
 tap('wash', 'standard'); tap('wash', 'warm'); assert.equal(page.data.laundrySel.wash, 'warm', 'one wash program at a time');
 tap('clean', 'clean'); assert.equal(page.data.title, 'Laundry · Standard wash 40°C + High heat dry · Building 2 · Room 305', 'no Drum clean any more'); assert.deepEqual(page.data.laundryLines.map(x => x.feeText), ['10', '8']); assert.equal(page.data.laundryFee, 18);
 assert.deepEqual(page.data.laundryPrograms.wash.map(x => x.on), [false, false, true]);
@@ -130,9 +130,9 @@ assert.deepEqual(page.data.laundryPrograms.dry.map(x => x.on), [true, true, true
 page.laundryFullDry(); assert.deepEqual(page.data.laundrySel.dry, ['low'], 'tap again: High and Medium come off');
 tap('dry', 'low'); page.laundryFullDry(); assert.equal(page.data.title, 'Laundry · Quick wash + High heat dry + Medium heat dry · Building 2 · Room 305'); assert.equal(page.data.laundryFee, 17);
 page.laundryFullDry(); assert.equal(page.data.title, 'Laundry · Quick wash · Building 2 · Room 305'); assert.equal(page.data.laundryTimes, 'Quick 15 min');
-page.priceInput({ detail: { value: '4' } }); assert.equal(page.data.validPrice, false, 'under ¥8 for the runner is not allowed'); assert.equal(page.data.postLabel, 'Price must be ¥8–500, up to 2 decimals');
-page.priceBlur(); assert.equal(page.data.priceText, '8', 'leaving the box puts it back to ¥8');
-page.changePrice({ currentTarget: { dataset: { delta: -1 } } }); assert.equal(page.data.price, 8, 'the − button stops at ¥8');
+page.priceInput({ detail: { value: '4' } }); assert.equal(page.data.validPrice, false, 'under ¥5 for the runner is not allowed'); assert.equal(page.data.postLabel, 'Price must be ¥5–500, up to 2 decimals');
+page.priceBlur(); assert.equal(page.data.priceText, '5', 'leaving the box puts it back to ¥5');
+page.changePrice({ currentTarget: { dataset: { delta: -1 } } }); assert.equal(page.data.price, 5, 'the − button stops at ¥5');
 page.priceInput({ detail: { value: '10' } }); assert.equal(page.data.total, '15.00'); assert.equal(page.data.postLabel, 'Post laundry · ¥15.00');
 page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address'); page.trashPick({ currentTarget: { dataset: { id: 'r1' } } });
 (async () => {

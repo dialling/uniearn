@@ -22,8 +22,8 @@ const DRY = [
   ['medium', '中温烘干', 'Medium heat dry', 30, 4, '', ''],
   ['low', '低温烘干', 'Low heat dry', 30, 5, '', '']
 ];
-// the runnerʼs part (on top of the machines) is at least ¥8 (user, 2026-12-07)
-const MIN_REWARD = 8;
+// the runnerʼs part (on top of the machines) is at least ¥5 (user, 2026-12-07; was ¥8 earlier the same day)
+const MIN_REWARD = 5;
 // the suggested pair for clothes that should come back completely dry
 const FULL = ['high', 'medium'];
 const ALL = [...WASH, ...DRY];
