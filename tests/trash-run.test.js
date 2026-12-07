@@ -102,7 +102,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
   assert.ok(at>0&&end>at&&!hall.slice(at,end).includes('wx:else'),'task title and tag stay inside one block, before the route lines');}
  assert.ok(hall.includes('<view wx:if="{{(item.trash||item.laundry) && item.location.genders.length}}" class="nj-task-genders"><text wx:for="{{item.location.genders}}" wx:for-item="genderBadge" wx:key="key" class="badge hall-gender dorm-{{genderBadge.key}}">{{genderBadge.label}}</text></view>'));
  assert.deepEqual(require('../utils/hall-location').group([{category:'task',dormGender:'male',dorm:'1号楼',room:'942'}],'en').genders,[{key:'male',label:'Menʼs dorm'}]);
- assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.taskOffline}}" class="job-poster"')&&hall.includes("wx:if=\"{{item.category==='task' && !item.taskOffline}}\" class=\"nj-when is-task\""));
+ assert.ok(hall.includes('wx:if="{{item.pickupCard || item.night || item.category===\'task\'}}" class="job-poster"')&&hall.includes("<text wx:if=\"{{item.category==='task' && !item.taskOffline && !item.gym}}\" class=\"job-poster-tag\">{{item.taskWhen}}</text>"), 'every task card shows the poster; online help is a tag');
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("taskOffline:task&&rs[0].taskMode!=='online'"));
  console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');
 })().catch(e=>{console.error(e);process.exit(1);});
