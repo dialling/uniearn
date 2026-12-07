@@ -417,3 +417,7 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jobs-page .nj-task-line.is-door{display:flex;flex-wrap:wrap;align-items:center;gap:8rpx 14rpx}
 .jobs-page .nj-task-line.is-door .job-task-title{flex:0 1 auto}
 .jobs-page .nj-task-line.is-door .nj-task-genders{margin-top:0}
+
+/* 2026-12-07 (user, option A): Laundry card: what the runner keeps after paying the machines, under the total */
+.nj-keep{margin-top:6rpx;font-size:24rpx;font-weight:650;color:#0b7a55;white-space:nowrap}
+.page-dark .nj-keep{color:#76d7b3}

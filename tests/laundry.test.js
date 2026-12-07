@@ -164,6 +164,10 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.equal(f.Programs, 'Quick wash, High heat dry, Medium heat dry'); assert.equal(f.Machines, 'Â¥17 paid by the runner Â· runner keeps Â¥5.00'.replace(/Â/g, ''));
     assert.ok(f['Pick up the basket'] && !f['Complete by'], 'the time is the pickup time');
     assert.ok(read('pages/task/index.wxml').includes("laundryWhen && (request.status==='waiting' || request.status==='taken')")); }
+  // 2026-12-07 (user, option A): the hall card keeps the total and adds "You keep ¥X" under it for runners
+  { const jw = read('pages/jobs/index.wxml'), jj = read('pages/jobs/index.js');
+    assert.ok(jw.includes(`<text wx:if="{{item.laundryKeep}}" class="nj-keep">{{zh?'你得 ¥':'You keep ¥'}}{{item.laundryKeep}}</text>`));
+    assert.ok(jj.includes("laundryKeep:laundry&&laundry.keepText&&!rs.some(r=>r.isMine)?String(Number(laundry.keepText)):''"), 'not on the studentʼs own post'); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
     const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};
