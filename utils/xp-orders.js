@@ -593,7 +593,7 @@ function keepPlacementPhotos(reqId, messages) {
 // The runner's phone looks in the chat only for active takeaway jobs with unread messages (a new photo is unread).
 async function fetchPlacementPhotos() {
   const s = store.get() || {};
-  const due = (s.requests || []).filter((r) => r.isRunner && r.category === 'takeout' && RUNNING.includes(r.status) && Number(r.unread) > 0);
+  const due = (s.requests || []).filter((r) => r.isRunner && (r.category === 'takeout' || r.service === 'laundry') && RUNNING.includes(r.status) && Number(r.unread) > 0);
   for (const r of due) {
     const res = await api.get('/api/messages/order/' + numIdOf(r.id)).catch(() => null);
     const list = (res && (res.messages || res.list)) || [];
