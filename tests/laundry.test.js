@@ -140,12 +140,12 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
   assert.ok(sent, 'a photo or note is optional for laundry'); const d = sent.data;
   assert.equal(d.title, 'Laundry · Quick wash · Building 2 · Room 305'); assert.equal(d.price, page.data.price + 5, 'the order price is machines + the runnerʼs part'); assert.equal(d.dorm, '2号楼'); assert.equal(d.room, '305'); assert.equal(d.dormGender, 'male'); assert.equal(d.taskMode, 'offline'); assert.equal(d.category, 'task'); assert.equal(d.dueAt, want, 'the pickup time is the order deadline');
   sent = null; page.setData({ note: 'Blue basket by the door' }); await page.post(); assert.equal(sent.data.note, 'Blue basket by the door');
-  // 2026-12-07 (user): a door without menʼs / womenʼs dorm asks for it first, so the Jobs hall card can show the badge
-  { const t0 = page.data.title; page.setData({ trashGender: '' }); page.trashTitle(); assert.equal(page.data.title, '', 'no dorm type, no title'); assert.equal(page.data.postLabel, 'Choose menʼs or womenʼs dorm');
-    page.trashGenderPick({ currentTarget: { dataset: { value: 'female' } } }); assert.equal(page.data.trashGender, 'female'); assert.equal(page.data.title, t0);
-    sent = null; await page.post(); assert.equal(sent.data.dormGender, 'female', 'the order carries the dorm type');
-    page.trashGenderPick({ currentTarget: { dataset: { value: 'male' } } });
-    const fw = read('pages/task-post/index.wxml'); assert.ok(fw.includes(`<view wx:if="{{trashDorm && trashGender!=='male' && trashGender!=='female'}}" class="tr-gender">`) && fw.includes('data-value="male" bindtap="trashGenderPick"') && fw.includes('data-value="female" bindtap="trashGenderPick"')); }
+  // 2026-12-07 (user): no extra question; the dorm type comes from the saved address
+  { const fw = read('pages/task-post/index.wxml'); assert.ok(!fw.includes('tr-gender') && !fw.includes('trashGenderPick'), 'no gender question on the form'); }
+  { const routes = require('../utils/saved-routes'), tr = require('../utils/trash-run'), real = routes.list;
+    routes.list = () => [{ id: 'a', destinationType: 'dorm', dorm: '2号楼', room: '305', dormGender: 'male' }, { id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }];
+    try { const got = tr.dorms(false).find(x => x.id === 'b'); assert.equal(got.gender, 'male', 'an address saved without a dorm type uses the studentʼs other dorm address'); assert.equal(got.genderLabel, "Men's dorm"); }
+    finally { routes.list = real; } }
 
   // job card, My orders, runner card and task page
   const jobs = read('pages/jobs/index.js'), jobsWxml = read('pages/jobs/index.wxml'), task = read('pages/task/index.wxml');

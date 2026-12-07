@@ -9,10 +9,19 @@ const GENDER = { male: ['男生宿舍', 'Men\'s dorm'], female: ['女生宿舍',
 const cleanRoom = room => String(room || '').replace(/\s/g, '').slice(0, 6);
 const validRoom = room => /^[A-Za-z0-9-]{1,6}$/.test(cleanRoom(room));
 // the student's saved dorm addresses on this campus (not "other" places: trash is collected from the room)
+// 2026-12-07 (user: "use the information that person add in address, no need to ask"): the menʼs / womenʼs dorm comes from
+// the saved address; an address saved without it uses the studentʼs verified gender, then their other saved dorm addresses
+function fallbackGender(list) {
+  const ok = g => (['male', 'female'].includes(g) ? g : '');
+  let v = '';
+  try { const p = require('./store').get().profile || {}; v = ok((p.verification || {}).gender); } catch (_) {}
+  return v || ok((list.find(r => r.destinationType !== 'place' && ok(r.dormGender)) || {}).dormGender);
+}
 function dorms(zh) {
   let list = [];
   try { list = require('./saved-routes').list(); } catch (_) { return []; }
-  return list.filter(r => r.destinationType !== 'place' && r.dorm && validRoom(r.room)).map(r => ({
+  const fb = fallbackGender(list);
+  return list.filter(r => r.destinationType !== 'place' && r.dorm && validRoom(r.room)).map(r => ({ ...r, dormGender: r.dormGender || fb })).map(r => ({
     id: r.id, dorm: r.dorm, room: cleanRoom(r.room), gender: r.dormGender || '', default: !!r.default,
     label: r.name && !['My dorm', '我的宿舍'].includes(r.name) ? r.name : (zh ? '我的宿舍' : 'My dorm'),
     place: zh ? campus.buildingLabel(r.dorm, 'zh') + ' ' + cleanRoom(r.room) + '室' : campus.buildingLabel(r.dorm, 'en') + ', Room ' + cleanRoom(r.room),
