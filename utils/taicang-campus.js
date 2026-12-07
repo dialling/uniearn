@@ -36,7 +36,7 @@ const TAKEAWAY_LOCKERS = [
 ];
 
 const PARCEL_STATIONS = [
-  // TODO: 填入太仓校区快递驿站列表，每项为 ['中文名', 'English name']
+  ['菜鸟驿站(太仓青草巷广场二十一号店)', 'Cainiao Station (Taicang Qingcaoxiang Plaza No. 21)'],
 ];
 
 function normalizeCampusId(raw, fallback = 'sip') {
@@ -85,6 +85,14 @@ function areaOfBuilding(code) {
   return AREAS.find(a => (a.buildings || []).some(x => String(x).toUpperCase() === b)) || null;
 }
 
+function parcelStationLabel(value, lang = 'zh') {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const hit = PARCEL_STATIONS.find(([zhName, enName]) => zhName === raw || enName === raw);
+  if (!hit) return '';
+  return lang === 'en' ? (hit[1] || hit[0]) : hit[0];
+}
+
 module.exports = {
   AREAS,
   FLOORS,
@@ -99,4 +107,5 @@ module.exports = {
   campusShortLabel,
   buildings,
   areaOfBuilding,
+  parcelStationLabel,
 };

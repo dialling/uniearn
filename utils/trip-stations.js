@@ -11,7 +11,7 @@ function list(raw) {
 }
 function names(trip = {}, language = 'zh') {
   const lang = language === 'en' ? 'en' : 'zh';
-  return list(trip.station).map(x => (trip.category === 'takeout' ? lockers.label(x, lang) : rc.name(x, lang)) || x);
+  return list(trip.station).map(x => (trip.category === 'takeout' ? lockers.label(x, lang) : (require('./taicang-campus').parcelStationLabel(x, lang) || rc.name(x, lang))) || x);
 }
 // Every station, for places where the student needs the full list.
 function full(trip, language) { return names(trip, language).join(language === 'en' ? ', ' : '、'); }
