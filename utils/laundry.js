@@ -82,9 +82,11 @@ function parse(t, zh, reward) {
     machineLabel: steps(sel).filter(p => p !== SOAP).map(p => (zh ? p[1] : p[2])).join(zh ? '+' : ' + '),
     keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel) + (sel.soap ? SOAP_FEE : 0)).toFixed(2) : '',
     // for the runner
-    where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '到洗衣中心洗' : 'Wash it at the laundry centre'),
-    // 2026-12-07 (user): tell the runner they can wash in their own washer (same building) and keep the wash fee too
-    ownTip: sel.wash ? (zh ? '和同学住同一栋楼？用自己房间的洗衣机洗，¥' + WASH.find(p => p[0] === sel.wash)[4] + ' 洗衣费也归你。' : 'Live in the same building? Wash it in your own washer and keep the ¥' + WASH.find(p => p[0] === sel.wash)[4] + ' wash fee too.') : '',
+    // 2026-12-07 (user): one short line; with a wash it adds that the runnerʼs own washer earns that wash fee on top
+    where: (() => { const wf = sel.wash ? WASH.find(p => p[0] === sel.wash)[4] : 0;
+      if (dry && wf) return zh ? '到洗衣中心烘干；用自己的洗衣机洗，多赚 ¥' + wf : 'Dry it at the laundry centre. Wash it in your own washer to get ¥' + wf + ' more';
+      if (dry) return zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre';
+      return zh ? '到洗衣中心洗，或用自己的洗衣机多赚 ¥' + wf : 'Wash it at the laundry centre, or use your own washer to get ¥' + wf + ' more'; })(),
     // for the student on the post form
     note: dry ? (zh ? '在洗衣中心烘干' : 'Dried at the laundry centre') : (zh ? '跑手可以去洗衣中心，住同一栋楼的跑手也可以用自己房间的洗衣机' : 'Your runner can use the laundry centre, or their own washer if they live in your building')
   };
