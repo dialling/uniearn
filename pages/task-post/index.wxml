@@ -22,8 +22,8 @@
        prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'选洗衣程序':'Choose the programs'}}</text></view>
-   <!-- 2026-12-07 (user picked design C): Wash and Dry headings with their 3D icon, then price chips that wrap;
-        the "Fully dry" suggestion (High + Medium) is a chip right after Low; the chosen programs' times show underneath -->
+   <!-- 2026-12-07 (user picked design C): Wash and Dry headings with their 3D icon, then price pills that wrap;
+        the "Fully dry" suggestion (High + Medium) is a button under the dry pills; the chosen programs' times show underneath -->
    <view class="lw-head"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/wash.svg"/><text class="lw-head-name">{{zh?'洗衣':'Wash'}}</text><text class="lw-head-rule">{{zh?'选一个':'Pick one'}}</text></view>
    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'洗衣程序':'Wash program'}}">
     <view wx:for="{{laundryPrograms.wash}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"><text class="lw-chip-name">{{item.chip}}</text><text class="lw-chip-fee">¥{{item.feeText}}</text></view>
@@ -31,9 +31,13 @@
    <view class="lw-head lw-head-dry"><image class="lw-head-icon" mode="aspectFit" src="/assets/icons3d/dry.svg"/><text class="lw-head-name">{{zh?'烘干':'Dry'}}</text><text class="lw-head-rule">{{zh?'可以多选':'Pick any'}}</text></view>
    <view class="lw-chips" role="group" aria-label="{{zh?'烘干程序，可以多选':'Dry programs, pick any'}}">
     <view wx:for="{{laundryPrograms.dry}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.label}}, {{item.min}} {{zh?'分钟':'minutes'}}, ¥{{item.feeText}}" hover-class="gy-press" data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"><text class="lw-chip-name">{{item.chip}}</text><text class="lw-chip-fee">¥{{item.feeText}}</text></view>
-    <view class="lw-chip lw-chip-tip {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" aria-label="{{zh?'完全烘干：高温加中温':'Fully dry: High plus Medium'}}, ¥{{laundryFullFee}}" hover-class="gy-press" bindtap="laundryFullDry"><text class="lw-chip-name">{{zh?'完全烘干':'Fully dry'}}</text><text class="lw-chip-fee">¥{{laundryFullFee}}</text></view>
    </view>
-   <view class="lw-times">{{laundryTimes||(zh?'完全烘干 = 高温 + 中温':'Fully dry = High + Medium')}}</view>
+   <!-- 2026-12-07 (user): the Fully dry suggestion is a button under the dry chips, marked as a suggestion -->
+   <view class="lw-tip {{laundryFull?'on':''}}" role="checkbox" aria-checked="{{laundryFull}}" aria-label="{{zh?'建议：完全烘干，高温加中温':'Suggested: fully dry, High plus Medium'}}, ¥{{laundryFullFee}}" hover-class="gy-press" bindtap="laundryFullDry">
+    <view class="lw-tip-main"><text class="lw-tip-tag">{{zh?'建议':'Suggested'}}</text><text class="lw-tip-text">{{zh?'完全烘干：高温 + 中温':'Fully dry: High + Medium'}}</text></view>
+    <text class="lw-tip-btn">{{laundryFull?(zh?'已选 ✓':'Added ✓'):(zh?'都选上 ¥'+laundryFullFee:'Add both ¥'+laundryFullFee)}}</text>
+   </view>
+   <view wx:if="{{laundryTimes}}" class="lw-times">{{laundryTimes}}</view>
    <view class="tp-note">{{laundryWhere?laundryWhere+(zh?'。再点一次可以取消。':'. Tap a program again to take it off.'):(zh?'选一个洗衣程序、烘干程序，或都选。价格和洗衣房 App 一样。':'Pick a wash, dry programs, or both. Prices are the same as in the laundry app.')}}</view>
   </view>
   <view class="flow-card tp-card tr-card">
