@@ -413,3 +413,7 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* 2026-12-06 Trash run cards show the dorm type under the title, like takeaway */
 .jobs-page .nj-task-genders{display:flex;flex-wrap:wrap;gap:8rpx;margin-top:12rpx}
 .jobs-page .nj-task-genders .badge.hall-gender{margin:0!important}
+/* 2026-12-07 (user): on a Trash run card the dorm badge sits right after the building, on the same line */
+.jobs-page .nj-task-line.is-door{display:flex;flex-wrap:wrap;align-items:center;gap:8rpx 14rpx}
+.jobs-page .nj-task-line.is-door .job-task-title{flex:0 1 auto}
+.jobs-page .nj-task-line.is-door .nj-task-genders{margin-top:0}
