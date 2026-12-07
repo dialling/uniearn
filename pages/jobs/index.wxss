@@ -256,14 +256,16 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jobs-page .nj-card .amount.job-price{font-family:inherit;font-size:42rpx;font-weight:700;line-height:1;color:#c2410c;text-shadow:0 2rpx 0 #fff,0 4rpx 0 rgba(194,65,12,.16)}
 .nj-raised{margin-top:8rpx;font-size:21rpx;font-weight:650;color:#c2410c}
 .jobs-page .nj-card .route.nj-route{display:block;position:relative;margin:26rpx 0 0;padding:0 0 0 44rpx}
-.nj-route::before{content:'';position:absolute;left:12rpx;top:22rpx;bottom:26rpx;border-left:3rpx dashed #cfccc2}
+/* 2026-12-07: the dashed connector joins the two dots only (it used to run past the destination dot when badges wrapped) */
+.nj-a::after{content:'';position:absolute;left:-32rpx;top:31rpx;bottom:-8rpx;border-left:3rpx dashed #cfccc2}
+.nj-route.nj-task .nj-a::after{display:none}
 .nj-route.nj-task{padding-left:0!important}
 .nj-route.nj-task::before{display:none}
 .nj-a,.nj-b{position:relative}
 .nj-a{padding-bottom:14rpx}
 .nj-b{display:flex;flex-wrap:wrap;align-items:center;gap:12rpx}
-.nj-a::before,.nj-b::before{content:'';position:absolute;left:-40rpx;top:10rpx;width:18rpx;height:18rpx;box-sizing:border-box;border-radius:50%;background:#fff;border:3rpx solid #b9b5aa}
-.nj-b::before{top:14rpx;background:#0b7a55;border-color:#0b7a55;box-shadow:0 0 0 6rpx #e7f3ed}
+.nj-a::before,.nj-b::before{content:'';position:absolute;left:-40rpx;top:9rpx;width:18rpx;height:18rpx;box-sizing:border-box;border-radius:50%;background:#fff;border:3rpx solid #b9b5aa}
+.nj-b::before{top:12rpx;background:#0b7a55;border-color:#0b7a55;box-shadow:0 0 0 6rpx #e7f3ed}
 .jobs-page .nj-card .job-route-origin{font-size:26rpx;font-weight:600;color:#6b6860;line-height:1.4}
 .jobs-page .nj-card .job-route-destination{font-size:33rpx;font-weight:700;color:#16181c;line-height:1.3}
 .jobs-page .nj-card .job-task-title{display:block;font-size:32rpx;font-weight:700;line-height:1.35;color:#16181c}
