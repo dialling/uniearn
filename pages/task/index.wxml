@@ -94,7 +94,7 @@
 <view wx:if="{{laundryPhotoEdit}}" class="flow-card lp-card">
  <view class="lp-head">
   <view class="lp-media"><image class="lp-media-icon" src="/assets/photo-green.svg" mode="aspectFit"/></view>
-  <view class="lp-copy"><view class="lp-title">{{zh?'洗衣篮照片（选填）':'Basket photos (optional)'}}</view><view class="lp-help">{{zh?'选填 · 拍下洗衣篮或放的位置':'Optional · Show your basket or where it is'}}</view></view>
+  <view class="lp-copy"><view class="lp-title">{{zh?'洗衣篮照片（选填）':'Basket photos (optional)'}}</view><view class="lp-help">{{zh?'选填 · 告诉跑手洗衣篮放在哪里':'Optional · Show where the basket is'}}</view></view>
   <text wx:if="{{laundryExtraCount}}" class="lp-count">{{laundryExtraCount}}/3</text>
   <button wx:if="{{!laundryShots.length}}" class="lp-upload" catchtap="addLaundryPhoto" disabled="{{photoBusy}}" loading="{{photoBusy}}"><text>＋</text><text>{{zh?'上传':'Upload'}}</text></button>
  </view>
@@ -102,7 +102,7 @@
   <view wx:for="{{laundryShots}}" wx:key="src" class="lp-thumb"><image class="lp-img" src="{{item.src}}" mode="aspectFill" data-photo="{{item.src}}" bindtap="preview"/><view wx:if="{{item.extra}}" class="lp-x" role="button" aria-label="{{zh?'删除这张照片':'Remove this photo'}}" data-index="{{item.index}}" catchtap="removeLaundryPhoto">×</view></view>
   <view wx:if="{{laundryCanAdd}}" class="lp-more {{photoBusy?'is-busy':''}}" role="button" aria-label="{{zh?'再加一张':'Add another photo'}}" hover-class="lp-press" bindtap="addLaundryPhoto"><text>＋</text></view>
  </view>
- <view class="lp-foot">{{zh?'相册或拍照 · 最多 3 张 · 跑手接单后可见':'Album or camera · up to 3 photos · your runner sees them after taking the job'}}</view>
+ <view class="lp-foot">{{zh?'相册或拍照 · 最多 3 张':'Album or camera · up to 3 photos'}}</view>
 </view>
 <view wx:if="{{trashPlate && request.isRunner && request.status==='taken'}}" class="flow-card tt-done">
  <view class="tt-done-title">{{laundryInfo?(zh?'衣服已经送回门口了吗？':'Laundry back at the door?'):(zh?'垃圾已经带走了吗？':'Bags taken out?')}}</view>
