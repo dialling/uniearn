@@ -49,6 +49,11 @@
      <view wx:if="{{trashAddrs.length>1}}" class="tr-check"/>
     </view>
    </view>
+   <!-- 2026-12-07 (user): the Jobs hall card shows menʼs / womenʼs dorm, so an address without it asks here before posting -->
+   <view wx:if="{{trashDorm && trashGender!=='male' && trashGender!=='female'}}" class="tr-gender">
+    <view class="tr-gender-q">{{zh?'男生还是女生宿舍？跑手接单前会看到。':'Menʼs or womenʼs dorm? Runners see this before they take it.'}}</view>
+    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'宿舍类型':'Dorm type'}}"><view class="lw-chip" role="radio" aria-checked="false" hover-class="gy-press" data-value="male" bindtap="trashGenderPick"><text class="lw-chip-name">{{zh?'男生宿舍':'Menʼs dorm'}}</text></view><view class="lw-chip" role="radio" aria-checked="false" hover-class="gy-press" data-value="female" bindtap="trashGenderPick"><text class="lw-chip-name">{{zh?'女生宿舍':'Womenʼs dorm'}}</text></view></view>
+   </view>
   </view>
   <!-- 2026-12-07 (user request): Laundry, when the runner comes to the door: a day, then a one-hour window -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
