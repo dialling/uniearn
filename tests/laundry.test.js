@@ -48,15 +48,16 @@ assert.equal(dry.where, 'Dry it at the laundry centre', 'drying is at the laundr
 assert.equal(wash.note, 'Your runner can use the laundry centre, or their own washer if they live in your building', 'the student reads it from their side');
 assert.equal(l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', true).label, '标准洗+高温烘干', 'shown in the readerʼs language');
 assert.equal(l.short('Laundry · Quick wash · Building 3 · Room 512'), 'Quick wash · Building 3 · Room 512');
-// 2026-12-07 pickup time, typed like takeaway's ETA: 08:00–22:00, 30 minutes' notice, 7 days; hidden from the hall once it has passed
+// 2026-12-07 pickup time, typed like takeaway's ETA: any time of day (laundry centre open 24 hours), 30 minutes' notice, 7 days;
+// hidden from the hall once it has passed
 { const now = Date.parse('2026-12-07T14:40:00+08:00');
   assert.deepEqual(l.days(false, now).map(d => d.top), ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
-  assert.equal(l.days(false, Date.parse('2026-12-07T21:40:00+08:00'))[0].open, false, 'today greys out once 22:00 is under 30 minutes away'); assert.equal(l.days(false, Date.parse('2026-12-07T21:20:00+08:00'))[0].open, true);
+  assert.equal(l.days(false, Date.parse('2026-12-07T23:40:00+08:00'))[0].open, false, 'today greys out once 23:59 is under 30 minutes away'); assert.equal(l.days(false, Date.parse('2026-12-07T22:30:00+08:00'))[0].open, true, 'still open late in the evening');
   assert.deepEqual(l.check('2026-12-07', '1530', false, now), { at: Date.parse('2026-12-07T15:30:00+08:00') });
   assert.deepEqual(l.check('2026-12-09', '15:30', false, now), { at: Date.parse('2026-12-09T15:30:00+08:00') }, 'only the digits count');
   assert.equal(l.check('2026-12-07', '1500', false, now).error, 'Make it at least 30 minutes from now so a runner can get there');
-  assert.equal(l.check('2026-12-08', '0730', false, now).error, 'Choose a time between 08:00 and 22:00'); assert.equal(l.check('2026-12-08', '2201', false, now).error, 'Choose a time between 08:00 and 22:00');
-  assert.ok(l.check('2026-12-08', '2200', false, now).at && l.check('2026-12-08', '0800', false, now).at, '08:00 and 22:00 are fine');
+  for (const t of ['0000', '0230', '0730', '2230', '2359']) assert.deepEqual(l.check('2026-12-08', t, false, now), { at: Date.parse('2026-12-08T' + t.slice(0, 2) + ':' + t.slice(2) + ':00+08:00') }, t + ' is fine: the laundry centre is open 24 hours');
+  assert.equal(l.check('2026-12-08', '2400', false, now).error, 'Enter a real time, like 15:30');
   assert.equal(l.check('2026-12-08', '2575', false, now).error, 'Enter a real time, like 15:30'); assert.deepEqual(l.check('2026-12-08', '15', false, now), {}, 'not finished typing');
   assert.equal(l.when(Date.parse('2026-12-07T16:05:00+08:00'), false, now), 'Today 16:05'); assert.equal(l.when(Date.parse('2026-12-08T09:00:00+08:00'), true, now), '明天 09:00');
   assert.equal(l.when(Date.parse('2026-12-10T21:45:00+08:00'), false, now), 'Thu 10 Dec 21:45');
@@ -100,7 +101,7 @@ const day = page.data.laundryDays[2].key; page.laundryDayPick({ currentTarget: {
 const typeTime = v => page.inputLaundryTime({ detail: { value: v } });
 page.startLaundryTime(); assert.equal(page.data.laundryTimeFocus, true); assert.equal(page.data.laundryD1, '0');
 typeTime('22'); assert.equal(page.data.laundryD1 + page.data.laundryD2 + ':' + page.data.laundryD3 + page.data.laundryD4, '22:00'); assert.equal(page.data.laundryAt, 0);
-typeTime('2230'); assert.equal(page.data.laundryTimeInvalid, true); assert.equal(page.data.laundryTimeError, 'Choose a time between 08:00 and 22:00'); assert.equal(page.data.laundryAt, 0); assert.equal(page.data.postLabel, 'Enter a pickup time');
+typeTime('2960'); assert.equal(page.data.laundryTimeInvalid, true); assert.equal(page.data.laundryTimeError, 'Enter a real time, like 15:30'); assert.equal(page.data.laundryAt, 0); assert.equal(page.data.postLabel, 'Enter a pickup time');
 page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '', 'a rejected time is not kept');
 page.startLaundryTime(); typeTime('1530'); const want = l.check(day, '1530', false).at; assert.equal(page.data.laundryAt, want); assert.equal(page.data.laundryTimeText, '1530'); assert.equal(page.data.laundryWhen, l.when(want, false)); assert.equal(page.data.laundryTimeError, '');
 page.blurLaundryTime(); assert.equal(page.data.laundryDigits, '1530', 'kept after leaving the box');
