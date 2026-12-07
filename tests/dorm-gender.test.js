@@ -10,6 +10,7 @@ function page(name){delete require.cache[require.resolve('../pages/'+name+'/inde
  store.reset();store.update(s=>{s.language='zh';s.profile={...s.profile,...h.accounts[h.engine.idFor('customer')].profile,accountId:h.engine.idFor('customer'),onboarded:true};});
  let manager=page('address-add');manager.onLoad();manager.onShow();
  manager.setData({'form.owner':'同学','form.phone':'13800138000','form.area':0,'form.room':'101'});manager.syncBuildings();manager.setData({'form.building':0});
+ /* 2026-12-07 (user): an address can't be saved without its gender */ const toasts=[];const ot=wx.showToast;wx.showToast=o=>toasts.push(o&&o.title);manager.setData({'form.dormGender':''});await manager.save();wx.showToast=ot;assert.equal(routes.list().length,0,'no gender, not saved');assert.ok(toasts.some(t=>/男寝或女寝/.test(t)),'asks for menʼs or womenʼs dorms');
  manager.chooseGender({currentTarget:{dataset:{value:'female'}}});await manager.save();
  const saved=routes.list()[0];assert.equal(saved.dormGender,'female');
  manager=page('address-edit');manager.onLoad({id:saved.id});manager.onShow();assert.equal(manager.data.form.dormGender,'female');
