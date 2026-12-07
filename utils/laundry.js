@@ -79,7 +79,7 @@ function parse(t, zh, reward) {
     sel, kind: kind(sel, zh), wash: !!sel.wash, soap: !!sel.soap, dry: dry, building: building(t), label: label(sel, zh), lines: lines(sel, zh), fee: fee(sel), feeText: String(fee(sel)),
     keepText: Number.isFinite(Number(reward)) && reward !== '' && reward != null ? Math.max(0, Number(reward) - fee(sel)).toFixed(2) : '',
     // for the runner
-    where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '洗衣中心，或同楼跑手自己房间的洗衣机' : 'Laundry centre, or a washer in your own room in the same building'),
+    where: dry ? (zh ? '到洗衣中心烘干' : 'Dry it at the laundry centre') : (zh ? '可以去洗衣中心；如果你和同学住同一栋楼，也可以用自己房间的洗衣机。' : 'You can use the laundry centre, or your own washer if you live in the same building.'),
     // for the student on the post form
     note: dry ? (zh ? '在洗衣中心烘干' : 'Dried at the laundry centre') : (zh ? '跑手可以去洗衣中心，住同一栋楼的跑手也可以用自己房间的洗衣机' : 'Your runner can use the laundry centre, or their own washer if they live in your building')
   };

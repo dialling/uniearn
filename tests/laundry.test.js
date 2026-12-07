@@ -43,7 +43,7 @@ assert.deepEqual(l.read('Laundry · Standard wash 40°C + Medium heat dry · Bui
 const wash = l.parse('Laundry · Quick wash · Building 3 · Room 512', false, 9), dry = l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', false, '18.5');
 assert.equal(wash.label, 'Quick wash'); assert.equal(wash.feeText, '5'); assert.equal(wash.keepText, '4.00', 'the runner keeps the reward minus the machines');
 assert.equal(dry.fee, 15); assert.equal(dry.keepText, '3.50'); assert.equal(l.parse('Laundry · Quick wash · Building 3 · Room 512', false).keepText, '', 'no reward given');
-assert.equal(wash.where, 'Laundry centre, or a washer in your own room in the same building', 'wash only: own washer in the building is fine');
+assert.equal(wash.where, 'You can use the laundry centre, or your own washer if you live in the same building.', 'wash only: own washer in the building is fine');
 assert.equal(dry.where, 'Dry it at the laundry centre', 'drying is at the laundry centre');
 assert.equal(wash.note, 'Your runner can use the laundry centre, or their own washer if they live in your building', 'the student reads it from their side');
 assert.equal(l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', true).label, '标准洗+高温烘干', 'shown in the readerʼs language');
@@ -204,7 +204,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.equal(l.parse('Laundry · Quick wash · Building 2 · Room 43', false, 25).building, 'Building 2');
     assert.equal(l.parse('洗衣服 · 快洗 · 2号楼 43室', true, 25).building, '2号楼'); }
   // pickup time everywhere: hall card and filter, Take dialog, task page, My orders; the server note
-  assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("' for the machines ('+lf.label+', you pay them) and ¥'+lf.keepText+' for you. Pickup '+laundryAt+': get the basket from the studentʼs door, run these programs and bring it back.'"));
+  assert.ok(jobs.includes("&&!require('../../utils/laundry').past(r)") && jobs.includes("laundryWhen:laundry&&rs[0].dueAt?require('../../utils/laundry').when(rs[0].dueAt,zh):''") && jobs.includes("' for the machines (')+lf.label+', you pay them) and at least ¥'+lf.keepText+' for you. Pickup '+laundryAt+': get the basket from the studentʼs door, run these programs and bring it back.'"));
   assert.ok(jobsWxml.includes(`<view wx:if="{{tab==='open' && !item.running && item.laundryWhen}}" class="nj-when nj-pickup-time"><text class="nj-when-dot"/><text>{{zh?'上门取 ':'Pickup '}}{{item.laundryWhen}}</text></view>`) && !jobsWxml.includes('lj-slip'), 'like a Takeaway card: the time by the title, no inner box');
   assert.ok(task.includes(`<view wx:if="{{laundryWhen && (request.status==='waiting' || request.status==='taken')}}" class="tt-when">`) && task.includes(`{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}`));
   assert.ok(read('pages/requests/index.js').includes("'On the job board now. Pickup '+laundryWhen+'.'"));
