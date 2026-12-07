@@ -41,6 +41,7 @@
   <view class="tt-care-sum">{{request.isMine?(zh?(laundryInfo.soap?'机器和洗衣液 ¥':'机器费 ¥')+laundryInfo.feeText+'，已含在 ¥'+request.rewardText+' 里':(laundryInfo.soap?'Machines and detergent ¥':'Machines ¥')+laundryInfo.feeText+', included in your ¥'+request.rewardText):(zh?'机器费 ¥'+laundryInfo.machineFeeText+' 由你来付 · 至少得 ¥'+laundryInfo.keepText:'You pay the machines ¥'+laundryInfo.machineFeeText+' · you keep at least ¥'+laundryInfo.keepText)}}</view>
   <view wx:if="{{!request.isMine && laundryInfo.soap}}" class="tt-care-where">{{zh?'带上你自己的洗衣液，这 ¥1 归你。':'Bring your own detergent. The ¥1 is yours.'}}</view>
   <view wx:if="{{!request.isMine}}" class="tt-care-where">{{laundryInfo.where}}</view>
+  <view wx:if="{{!request.isMine && laundryInfo.ownTip}}" class="tt-care-save"><image class="tt-care-save-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{laundryInfo.ownTip}}</text></view>
  </view>
  <view wx:if="{{request.note || (request.pictures.length && !laundryPhotoEdit)}}" class="tt-fyi">
   <image class="tt-fyi-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/>

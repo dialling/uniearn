@@ -403,3 +403,8 @@ button.tk-confirm::after{border:none}
 .tt-shot-need{padding:2rpx 12rpx;border-radius:999rpx;background:#fff1e6;color:#c2410c;font-size:20rpx;font-weight:700}
 .page-dark .tt-done-hint{color:#a3a8b3}
 .page-dark .tt-shot-need{background:#3a2a1c;color:#f3a46d}
+
+/* 2026-12-07 (user): own-washer savings tip for the Laundry runner */
+.tt-care-save{display:flex;align-items:flex-start;gap:12rpx;margin-top:14rpx;padding:14rpx 18rpx;border-radius:18rpx;background:#e8f6ee;color:#0b6b48;font-size:24rpx;line-height:1.45;font-weight:600}
+.tt-care-save-icon{flex:none;width:36rpx;height:36rpx;margin-top:2rpx}
+.page-dark .tt-care-save{background:#173328;color:#7fd8b1}

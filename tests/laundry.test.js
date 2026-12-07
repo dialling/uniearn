@@ -43,7 +43,7 @@ assert.deepEqual(l.read('Laundry · Standard wash 40°C + Medium heat dry · Bui
 const wash = l.parse('Laundry · Quick wash · Building 3 · Room 512', false, 9), dry = l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', false, '18.5');
 assert.equal(wash.label, 'Quick wash'); assert.equal(wash.feeText, '5'); assert.equal(wash.keepText, '4.00', 'the runner keeps the reward minus the machines');
 assert.equal(dry.fee, 15); assert.equal(dry.keepText, '3.50'); assert.equal(l.parse('Laundry · Quick wash · Building 3 · Room 512', false).keepText, '', 'no reward given');
-assert.equal(wash.where, 'You can use the laundry centre, or your own washer if you live in the same building.', 'wash only: own washer in the building is fine');
+assert.equal(wash.where, 'Wash it at the laundry centre'); assert.ok(/own washer and keep the ¥\d+ wash fee too/.test(wash.ownTip), 'wash: own washer tip with the wash fee');
 assert.equal(dry.where, 'Dry it at the laundry centre', 'drying is at the laundry centre');
 assert.equal(wash.note, 'Your runner can use the laundry centre, or their own washer if they live in your building', 'the student reads it from their side');
 assert.equal(l.parse('Laundry · Standard wash + High heat dry · Building 3 · Room 512', true).label, '标准洗+高温烘干', 'shown in the readerʼs language');
