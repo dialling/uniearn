@@ -56,7 +56,7 @@ assert.equal(hallWxml.split(`item.gym?'gym':item.category==='task'?'task'`).leng
 assert.ok(fs.existsSync(path.join(root,'assets/icons3d/gym.svg')));
 assert.ok(hallWxml.includes(`item.gym?(zh?'健身券':'Gym coupon'):item.type`));/* 2026-12-06: the job card keeps the short name; the status line says it is a booking to help with */assert.ok(hallWxml.includes(`<text class="nj-sub">{{item.gym?(zh?'帮订场 · ':'Help book · '):''}}{{tab==='done'?`));
 assert.ok(hallWxml.includes('<block wx:if="{{item.gym}}"><template is="gym-slip" data="{{gym:item.gym}}"/></block>'),'job card shows the shared booking slip (utils/gym-slip.wxml)');
-assert.ok(hallWxml.indexOf('is="gym-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><text class="job-task-title">`),'other tasks keep the title line');
+assert.ok(hallWxml.indexOf('is="gym-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><view class="nj-task-line {{item.trash?'is-door':''}}"><text class="job-task-title">`),'other tasks keep the title line');
 assert.ok(hallJs.includes(`gym=task&&rs.length===1&&rs[0].service==='gym'?require('../../utils/gym-coupon').parse(rs[0].title,zh,rs[0].dueAt):null`)&&hallJs.includes('*/gym,laundry,'));
 
 // template: every Gym handler exists on the page and every tap carries its data

@@ -153,6 +153,10 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.ok(tw.includes('bindtap="addLaundryPhoto"') && tw.includes('catchtap="removeLaundryPhoto"') && tj.includes('async addLaundryPhoto(') && tj.includes('async removeLaundryPhoto('), 'add and remove handlers exist');
     assert.ok(tj.includes("orders.act('riderPhoto'"), 'saved through the placement-photo route');
     assert.ok(read('utils/xp-orders.js').includes("r.category === 'takeout' || r.service === 'laundry'"), 'the runner phone fetches laundry photos'); }
+  // 2026-12-07 (user): like takeaway delivery, the Laundry runner finishes only with a photo
+  { const tj = read('pages/task/index.js'), tw = read('pages/task/index.wxml');
+    assert.ok(tj.includes("if(this.data.laundryInfo&&!photo)return ui.toast("), 'no photo, no finish');
+    assert.ok(tw.includes('<text wx:if="{{laundryInfo}}" class="tt-shot-need">') && tw.includes('class="tt-done-hint"'), 'the photo tile says it is required'); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };
     const realSheet = wx.showActionSheet, realToast = wx.showToast; wx.showToast = () => {};

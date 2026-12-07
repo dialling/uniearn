@@ -106,8 +106,9 @@
 </view>
 <view wx:if="{{trashPlate && request.isRunner && request.status==='taken'}}" class="flow-card tt-done">
  <view class="tt-done-title">{{laundryInfo?(zh?'衣服已经送回门口了吗？':'Laundry back at the door?'):(zh?'垃圾已经带走了吗？':'Bags taken out?')}}</view>
+ <view wx:if="{{laundryInfo}}" class="tt-done-hint">{{zh?'拍一张衣服放在门口的照片才能完成，同学会看到它。':'Take a photo of the clothes at the door to finish. The student sees it.'}}</view>
  <view class="tt-proof">
-  <view class="tt-shot {{photo?'has':''}}" hover-class="tt-press" role="button" aria-label="{{photo?(zh?'更换照片':'Change photo'):(zh?'添加照片':'Add a photo')}}" bindtap="handlePhoto"><image wx:if="{{photo}}" class="tt-shot-img" src="{{photo}}" mode="aspectFill"/><block wx:else><image class="tt-shot-icon" src="/assets/camera.svg" mode="aspectFit"/><text class="tt-shot-text">{{zh?'照片':'Photo'}}</text></block></view>
+  <view class="tt-shot {{photo?'has':''}}" hover-class="tt-press" role="button" aria-label="{{photo?(zh?'更换照片':'Change photo'):(zh?'添加照片':'Add a photo')}}" bindtap="handlePhoto"><image wx:if="{{photo}}" class="tt-shot-img" src="{{photo}}" mode="aspectFill"/><block wx:else><image class="tt-shot-icon" src="/assets/camera.svg" mode="aspectFit"/><text class="tt-shot-text">{{zh?'照片':'Photo'}}</text><text wx:if="{{laundryInfo}}" class="tt-shot-need">{{zh?'必填':'Required'}}</text></block></view>
   <textarea class="tt-memo" data-field="note" bindinput="field" maxlength="500" value="{{note}}" placeholder="{{zh?'给同学留言（选填）':'Note for the student (optional)'}}" placeholder-class="ue-ph"/>
  </view>
  <button class="tt-go" hover-class="tt-go-press" loading="{{sending}}" disabled="{{sending}}" bindtap="done">{{ui.sendBoth}}</button>
