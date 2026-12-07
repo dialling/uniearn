@@ -106,3 +106,22 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes("taskOffline:task&&rs[0].taskMode!=='online'"));
  console.log('Trash run form: building + room for the runner, optional photo and note, no help-type switch.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+// 2026-12-07 (user): Trash run quick note: one tap fills "I left the trash outside my door", a second tap takes it out
+{
+  const fs2 = require('fs'), path2 = require('path');
+  const w = fs2.readFileSync(path2.join(__dirname, '../pages/task-post/index.wxml'), 'utf8');
+  if (!w.includes('bindtap="trashDoorNoteToggle"')) throw new Error('quick note chip is bound');
+  let captured; const keepPage = global.Page; global.Page = o => { captured = o; };
+  const keep = global.wx; global.wx = global.wx || { getStorageSync() { return ''; }, setStorageSync() {}, removeStorageSync() {} };
+  try { delete require.cache[require.resolve('../pages/task-post/index.js')]; require('../pages/task-post/index.js'); } catch (e) { captured = null; }
+  global.wx = keep; global.Page = keepPage;
+  if (!captured) throw new Error('task-post page did not load');
+  {
+    const pg = { ...captured, data: { zh: false, trash: true, note: '' }, setData(p, cb) { Object.assign(this.data, p); cb && cb(); }, handleTotal() {} };
+    pg.trashDoorNoteToggle(); if (pg.data.note !== 'I left the trash outside my door' || !pg.data.trashDoorNote) throw new Error('fills the note: ' + pg.data.note);
+    pg.trashDoorNoteToggle(); if (pg.data.note !== '' || pg.data.trashDoorNote) throw new Error('second tap clears: ' + pg.data.note);
+    pg.data.note = '2 bags'; pg.trashDoorNoteToggle(); if (pg.data.note !== 'I left the trash outside my door. 2 bags') throw new Error('goes in front: ' + pg.data.note);
+    pg.trashDoorNoteToggle(); if (pg.data.note !== '2 bags') throw new Error('keeps what was typed: ' + pg.data.note);
+  }
+}

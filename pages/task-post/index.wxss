@@ -254,3 +254,11 @@
 /* 2026-12-07 (user): detergent choice under the laundry programs */
 .lw-soap-note{margin-top:10rpx;font-size:22rpx;line-height:1.45;color:#6b6f78}
 .page-dark .lw-soap-note{color:#a3a8b3}
+
+/* 2026-12-07 (user): Trash run quick note chip */
+.tr-quick{display:flex;align-items:center;gap:14rpx;margin-top:18rpx;padding:16rpx 22rpx;border-radius:22rpx;border:2rpx solid #e3e1d8;background:#fff;font-size:26rpx;font-weight:600;color:#3b3f37}
+.tr-quick-box{display:flex;align-items:center;justify-content:center;flex:none;width:36rpx;height:36rpx;border-radius:50%;background:#eef2ee;color:#1d6b47;font-size:24rpx;font-weight:800}
+.tr-quick.on{border-color:#1d6b47;background:#f1f7f3;color:#0f4d33}
+.tr-quick.on .tr-quick-box{background:#1d6b47;color:#fff}
+.page-dark .tr-quick{background:#1f2420;border-color:#343a35;color:#d7dcd5}
+.page-dark .tr-quick.on{background:#18302a;border-color:#3aa57a;color:#bfe9d4}
