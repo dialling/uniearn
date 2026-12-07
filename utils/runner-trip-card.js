@@ -5,7 +5,7 @@ const unique=values=>[...new Set(values.filter(Boolean))];
 
 // Accepted trips use the runner's request snapshot, including the full destination.
 function card(trip,requests,language='zh',now=Date.now()){
- const zh=language!=='en',name=value=>runner.name(post.label(value,language),language);
+ const zh=language!=='en',name=value=>require('./taicang-campus').parcelStationLabel(value,language)||runner.name(post.label(value,language),language);
  const items=requests.map(r=>{r=require('./order-feedback-state').view(r);
   const category=r.category||trip.category,food=category==='takeout',task=category==='task';let loc;try{loc=location.detail({...r,category},language,true);}catch(e){loc={area:'',building:r.dorm||trip.dorm||'',room:'',gender:'',genderKey:'',showDorm:false};}
   const destination=r.destinationType==='place'?clean(r.deliveryAddress)||clean(r.dorm):[loc.area,loc.building,loc.room?(zh?loc.room+'室':'Room '+loc.room):''].filter(Boolean).join(' ');
