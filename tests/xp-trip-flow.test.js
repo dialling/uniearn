@@ -164,14 +164,15 @@ const tap = dataset => ({ currentTarget: { dataset } });
   assert.equal(trip.data.requests[0].id, 'xp-900');
   assert.equal(trip.data.requests[0].status, 'taken');
 
-  // 4. Pick up: the trip is closed on the server and moves to delivery.
-  server.accepted = [{ ...server.accepted[0], status: 'picked_up' }];
+  // 4. Pick up: the trip is closed on the server and moves to delivery (and all customer photos remain visible before delivery).
+  server.accepted = [{ ...server.accepted[0], status: 'picked_up', images: ['/uploads/orders/a.jpg', '/uploads/orders/b.jpg'] }];
   await trip.collectAndDeliver(tap({ id: 'xp-900', ids: 'xp-900' }));
   assert.ok(calls.some(c => c.path === '/api/orders/900/status' && c.data.status === 'picked_up'));
   assert.ok(calls.some(c => c.path === '/api/trips/57/leave' && c.method === 'POST'), 'the trip is closed on the server after the last pickup');
   server.trips = [tripView({ phase: 'deliver', join_until: 0, remaining: 4, request_ids: [900] })];
   await orders.sync(); trip.refresh();
   assert.equal(trip.data.trip.phase, 'deliver');
+  assert.deepEqual(trip.data.requests[0].singlePhoto, ['https://pararouter.cn/uploads/orders/a.jpg', 'https://pararouter.cn/uploads/orders/b.jpg'], 'runner card must show all uploaded customer photos before delivery');
 
   // 5. Deliver with one photo; the runner waits for the customer, there is no confirm button for the runner.
   trip.deliveryIds = ['xp-900']; trip.setData({ deliveryId: 'xp-900', deliveryPhoto: 'https://pararouter.cn/uploads/p.jpg' });

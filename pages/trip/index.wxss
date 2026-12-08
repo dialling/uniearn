@@ -231,3 +231,4 @@ button.btn.delivery-photo-btn{display:flex;align-items:center;justify-content:ce
 
 /* 2026-11-27 the requester photo above the pick-up buttons, with room before them */
 image.order-picture{display:block;margin:6rpx 0 20rpx}
+.order-picture-list image.order-picture{margin:0}
