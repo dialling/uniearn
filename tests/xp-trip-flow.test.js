@@ -185,7 +185,7 @@ const tap = dataset => ({ currentTarget: { dataset } });
   assert.equal(delivered.singlePhoto.length, 1, 'only one photo on the card');
   const wxml = require('node:fs').readFileSync(require.resolve('../pages/trip/index.wxml'), 'utf8');
   assert.ok(!/bindtap="confirmDone"/.test(wxml), 'runners do not confirm on the trip page');
-  assert.ok(wxml.includes('Waiting for the customer to confirm'));
+  assert.ok(wxml.includes('Waiting for the student to confirm'));
   assert.ok(!/Team test|演示|Demo/.test(wxml));
 
   // 6. The customer confirms in "I requested".

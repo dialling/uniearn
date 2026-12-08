@@ -70,7 +70,7 @@ module.exports={
       {
         "n": "2",
         "title": "Who sees your room and phone",
-        "text": "The hall shows the dorm area and building but hides the room number. The room, contact details, codes and photos are visible only to the customer and the assigned runner after acceptance. This version uses direct phone calls, so participants can see the real phone number. Private-number calling is not connected."
+        "text": "The hall shows the dorm area and building but hides the room number. The room, contact details, codes and photos are visible only to the student and the assigned runner after acceptance. This version uses direct phone calls, so participants can see the real phone number. Private-number calling is not connected."
       },
       {
         "n": "3",

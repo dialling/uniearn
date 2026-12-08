@@ -98,7 +98,7 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.deepEqual(rr.list(order,false,false).map(x=>x.id),['Task not completed','Result differs','Something else'],'server ids unchanged');
  assert.deepEqual(rr.list(order,false,false).map(x=>x.label),['The QR code doesnʼt work','Wrong booking','Something else']);
  assert.equal(rr.label('Task not completed',false,order),'The QR code doesnʼt work');assert.equal(rr.label('Task not completed',false),'Task not completed','other tasks keep their words');
- assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Customer not responding','Something else'],'the runner keeps runner reasons');}
+ assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Student not responding','Something else'],'the runner keeps runner reasons');}
 // 2026-12-07 (user request): the student's finished step is takeaway's (pages/request): total line, green confirm, "Something's wrong", each with an info button
 {const done=taskWxml.slice(taskWxml.indexOf('class="flow-card gq-done"'),taskWxml.indexOf('class="gr-card'));
  assert.ok(taskWxml.includes(`<view wx:if="{{(gymSlip || laundryInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');

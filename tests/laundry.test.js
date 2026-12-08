@@ -221,7 +221,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.deepEqual(rr.list(order, false, false).map(x => x.label), ['Laundry not back', 'Not done right', 'Something else']);
     assert.deepEqual(rr.list(order, false, true).map(x => x.label), ['衣服没送回来', '洗得不对', '其他问题']);
     assert.deepEqual(rr.ids(order, false), ['Task not completed', 'Result differs', 'Something else'], 'same reason ids as other tasks, so the server accepts them');
-    assert.deepEqual(rr.list({ ...order, status: 'taken' }, true, false).map(x => x.label), ['Customer not responding', 'Something else'], 'runner keeps runner reasons');
+    assert.deepEqual(rr.list({ ...order, status: 'taken' }, true, false).map(x => x.label), ['Student not responding', 'Something else'], 'runner keeps runner reasons');
     const tj = read('pages/task/index.js');
     assert.ok(task.includes(`<view wx:if="{{(gymSlip || laundryInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`) && task.includes("!gymSlip && !laundryInfo}}\" class=\"tk-confirm-wrap\""), 'student finished card with Somethingʼs wrong, no second confirm button');
     assert.ok(task.includes("disabled=\"{{!(laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}\" bindtap=\"openReport\"") && task.includes("' If you donʼt, it confirms itself at '+laundryAutoText+'.'"));

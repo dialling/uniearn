@@ -21,7 +21,7 @@ function settleOf(r){
 // 已播报「待确认」的跑手单：结算可能在状态不再变化时落地（后台同步、漏快照），
 // reconcile 对照最新快照补发「已结算」弹窗。
 const awaitingSettle={};
-const awaitingCopy=zh=>zh?'顾客确认后即可入账；若 2 小时内未确认，将自动确认入账。':'The student can confirm to release your earnings, otherwise they arrive automatically after 2 hours.';
+const awaitingCopy=zh=>zh?'同学确认后即可入账；若 2 小时内未确认，将自动确认入账。':'The student can confirm to release your earnings, otherwise they arrive automatically after 2 hours.';
 // A queued status is valid only while the latest server snapshot still agrees.
 function reconcile(snapshot){
  if(!snapshot||!snapshot.accountId)return;

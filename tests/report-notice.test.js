@@ -8,8 +8,8 @@ const seen=async(h,who,id)=>(await h.call(who,'sync')).snapshot.requests.find(r=
  assert.equal((await seen(h,'customer',id)).reportNotice,'','no report, no note');
  await h.call('runner','orderFeedbackSubmit',{id,reason:'Customer not responding',note:'Called twice',photo:''});
  const c=await seen(h,'customer',id);assert.equal(c.reportNotice,'Customer not responding');assert.equal(c.feedbackOpen,true);
- assert.equal(notice.text(c.reportNotice,true,false),'Runner reported: Customer not responding');
- assert.equal(notice.text(c.reportNotice,true,true),'跑手反馈：顾客联系不上');
+ assert.equal(notice.text(c.reportNotice,true,false),'Runner reported: Student not responding');
+ assert.equal(notice.text(c.reportNotice,true,true),'跑手反馈：同学联系不上');
  assert.ok(!JSON.stringify(c).includes('Called twice'),'the runnerʼs words never reach the customer');
  await h.call('runner','orderFeedbackSubmit',{id,note:'Still no answer',photo:''});
  assert.equal((await seen(h,'customer',id)).reportNotice,'Customer not responding','follow-up chat keeps the picked reason');
@@ -19,7 +19,7 @@ const seen=async(h,who,id)=>(await h.call(who,'sync')).snapshot.requests.find(r=
  ({h,id}=await taken());
  h.edit(s=>{const r=s.requests.find(x=>x.id===id);r.status='delivered';r.deliveredAt=Date.now();});
  const sent=await h.call('customer','orderFeedbackSubmit',{id,reason:'Not received',note:'Nothing at my door, checked twice',photo:''});assert.equal(sent.ok,true,sent.error);
- const r=await seen(h,'runner',id);assert.equal(r.reportNotice,'Not received');assert.equal(notice.text(r.reportNotice,false,false),'Customer reported: Not received');
+ const r=await seen(h,'runner',id);assert.equal(r.reportNotice,'Not received');assert.equal(notice.text(r.reportNotice,false,false),'Student reported: Not received');
  assert.equal(r.dispute.reason,'Not received');assert.equal(r.dispute.note,undefined,'the runner sees the reason only');assert.ok(!JSON.stringify(r).includes('checked twice'));
  assert.equal((await seen(h,'customer',id)).dispute.note,'Nothing at my door, checked twice','the customer still sees their own report');
  assert.equal(notice.text('',true,false),'','no reason, no note');

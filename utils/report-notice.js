@@ -4,7 +4,7 @@ function text(reason, isCustomer, zh) {
   if (!reason) return '';
   const label = require('./report-reasons').label(reason, zh);
   if (!label) return '';
-  return zh ? (isCustomer ? '跑手反馈：' : '顾客反馈：') + label : (isCustomer ? 'Runner reported: ' : 'Customer reported: ') + label;
+  return zh ? (isCustomer ? '跑手反馈：' : '同学反馈：') + label : (isCustomer ? 'Runner reported: ' : 'Student reported: ') + label;
 }
 
 module.exports = { text };

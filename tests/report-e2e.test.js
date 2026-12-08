@@ -31,7 +31,7 @@ async function teamReply(h,who,id,text){const t=ticketOf(h,who,id);const res=awa
  assert.equal((await h.call('customer','orderFeedbackSubmit',{id,reason:'Runner very late',note:'It has been 40 minutes',photo:''})).ok,true);
  assert.equal(h.state.requests.find(r=>r.id===id).status,'taken','an early report does not freeze anything');
  r=await row(h,'runner',id);assert.equal(r.reportNotice,'Runner very late');assert.equal(r.feedbackOpen,true,'the runner sees the order issue too');assert.equal(r.canResolveFeedback,false);
- assert.equal(notice.text(r.reportNotice,false,false),'Customer reported: Runner very late');
+ assert.equal(notice.text(r.reportNotice,false,false),'Student reported: Runner very late');
 
  // 3. Customer after delivery: photo rule, payout frozen until resolved, runner sees the reason only.
  ({h,id}=await setup());

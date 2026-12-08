@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const nav=read('components/nav/index.wxml');
 const modes=[...nav.matchAll(/class="sheet-choice [a-z]+" data-mode="([a-z]+)"/g)].map(m=>m[1]);
 assert.deepEqual(modes,['request','task','trip'],'the post sheet groups customer actions above Start a trip');
-assert.match(nav,/为顾客/);assert.match(nav,/For customers/);
+assert.match(nav,/为同学/);assert.match(nav,/For students/);
 assert.match(nav,/为跑手/);assert.match(nav,/For runners/);
 
 // The task card is bilingual and names the needs people actually post.

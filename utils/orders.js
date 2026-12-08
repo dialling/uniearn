@@ -56,7 +56,7 @@ function apply(snapshot) {
       if(state.yuniTips===false)tell(state.language==='en'?(realCancel?'Order cancelled':returned?'Order still active · see My orders':'Order progress updated · open My orders'):(realCancel?'订单已取消':returned?'订单仍在进行，请查看我的订单':'订单进度已更新，请查看我的订单。'));
       else changes.forEach(r=>{try{yuniEvents.status(r,snapshot.revision,previous.status[r.id]);}catch(e){console.warn('Order notification failed',e);}});
     }
-    else if(joined&&state.preferences?.orderUpdates!==false)tell('A customer joined your trip');
+    else if(joined&&state.preferences?.orderUpdates!==false)tell('A student joined your trip');
     else if (state.profile.studentVerified && newJobs.length && state.preferences?.newJobs!==false) tell('New pickup jobs available');
   }
   previous = {accountId:snapshot.accountId,unread:pairMap(snapshot.requests,r=>r.unread||0),tripIds:(snapshot.publicTrips||[]).map(t=>t.id),status:pairMap(snapshot.requests,r=>r.status)};
