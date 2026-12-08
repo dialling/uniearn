@@ -271,6 +271,8 @@
 .sh-soon-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .sh-soon-tag{margin-top:4rpx;padding:2rpx 12rpx;border-radius:999rpx;background:#fff3df;color:#9a5b00;font-size:20rpx;font-weight:700}
 .by-input{margin-top:20rpx}
+/* 2026-12-08 (user): kind switch, then the named shops */
+.by-shops{margin-top:20rpx}
 .by-list{display:flex;flex-direction:column;gap:12rpx}
 .by-row{display:flex;align-items:center;gap:12rpx;padding:8rpx 10rpx 8rpx 24rpx;border-radius:24rpx;background:#f6f5f1}
 .by-name{flex:1;min-width:0;height:80rpx;font-size:28rpx;color:#16181c}

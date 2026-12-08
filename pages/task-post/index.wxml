@@ -28,9 +28,15 @@
   <block wx:if="{{buy}}">
    <view class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/market.svg"/><text>{{zh?'去哪家店？':'Which shop?'}}</text></view>
-    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'商店':'Shop'}}">
-     <view wx:for="{{buyShops}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyShopPick"><text class="lw-chip-name">{{item.label}}</text></view>
+    <view class="tp-seg" role="radiogroup" aria-label="{{zh?'商店类型':'Kind of shop'}}">
+     <view wx:for="{{buyKinds}}" wx:key="id" class="tp-seg-item {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" data-value="{{item.id}}" bindtap="buyKindPick">{{item.label}}</view>
     </view>
+    <block wx:if="{{buyKind}}">
+     <view class="lw-chips by-shops" role="radiogroup" aria-label="{{zh?'商店':'Shop'}}">
+      <view wx:for="{{buyShops}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyShopPick"><text class="lw-chip-name">{{item.label}}</text></view>
+     </view>
+     <input always-embed class="tp-phone by-input" value="{{buyShopName}}" data-field="buyShopName" bindinput="buyField" maxlength="20" placeholder="{{zh?'或者写店名':'Or type the shop name'}}" placeholder-class="ue-ph" aria-label="{{zh?'店名':'Shop name'}}"/>
+    </block>
    </view>
    <view class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clipboard.svg"/><text>{{zh?'要买什么？':'What should they buy?'}}</text><text class="tr-need {{buyCount?'ok':''}}">{{buyCount?(zh?buyCount+' 样':buyCount+(buyCount===1?' item':' items')):(zh?'至少一样':'Add one')}}</text></view>

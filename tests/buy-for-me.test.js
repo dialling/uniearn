@@ -18,7 +18,7 @@ assert.equal(b.title({ ...sel, items: [{ name: ' ' }] }, false), '', 'no item, n
 assert.equal(b.limit('12.5'), 12.5); assert.equal(b.limit(''), 0); assert.equal(b.limit('301'), -1); assert.equal(b.limit('abc'), -1); assert.equal(b.limit('1.234'), -1);
 assert.equal(b.items([{ name: 'x', qty: 99 }])[0].qty, b.MAX_QTY);
 assert.equal(b.items([{ name: 'a, b、c' }])[0].name, 'a b c', 'commas would split the list');
-assert.equal(b.missing({ shop: '' }, true, false), 'Choose a shop');
+assert.equal(b.missing({ shop: '' }, true, false), 'Choose or type a shop');
 assert.equal(b.missing({ shop: 'seven', items: [] }, true, false), 'Add something to buy');
 assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '' }, true, false), 'Set how much they can spend');
 assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '999' }, true, false), 'Spend limit must be ¥1–300');
@@ -95,8 +95,32 @@ console.log('buy-for-me ok');
 }
 console.log('buy-for-me option C ok');
 
-// 2026-12-08 (user): only 7-Eleven, FamilyMart and the one supermarket; no free-text shop name
-assert.deepEqual(b.shops('', false).map(x => x.label), ['7-Eleven', 'FamilyMart', 'Supermarket']);
-assert.deepEqual(b.shops('', true).map(x => x.label), ['7-11', '全家', '超市']);
-assert.ok(!fs.readFileSync('pages/task-post/index.wxml', 'utf8').includes('data-field="buyShopName"'));
+// 2026-12-08 (user): first Convenience store or Campus shop, then a named shop; the name box stays editable
+assert.deepEqual(b.kinds('', false).map(x => x.label), ['Convenience store', 'Campus shop']);
+assert.deepEqual(b.shops('store', '', false).map(x => x.label), ['7-Eleven', 'FamilyMart', 'Supermarket']);
+assert.deepEqual(b.shops('campus', '', true).map(x => x.label), ['茉莉奶白', '麦当劳']);
+assert.deepEqual(b.shops('', '', false), [], 'no list before a kind is chosen');
+assert.deepEqual(b.shops('campus', " mcdonald's ", false).map(x => x.on), [false, true], 'typing a listed name lights its chip');
+assert.equal(b.title({ shopName: 'Molly Tea', items: [{ name: 'Tea' }], limit: '15' }, true), '帮我买 · 茉莉奶白：Tea ×1 · 最多花 ¥15 · 缺货：不买', 'a listed shop shows in the reader language');
+const typed = b.title({ shopName: 'Luckin: SIP, 2F', items: [{ name: 'Latte' }], limit: '20' }, false);
+assert.equal(typed, 'Buy for me · Luckin SIP 2F: Latte ×1 · spend up to ¥20 · if sold out: skip it', 'a typed shop loses colons and commas');
+assert.equal(b.parse(typed, false, 22).shop, 'Luckin SIP 2F');
+assert.equal(b.missing({ shopName: '  ' }, true, false), 'Choose or type a shop');
+{
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), js = fs.readFileSync('pages/task-post/index.js', 'utf8');
+  assert.ok(w.includes('bindtap="buyKindPick"') && w.includes('bindtap="buyShopPick"') && w.includes('data-field="buyShopName" bindinput="buyField"'));
+  assert.ok(js.includes(' buyKindPick(') && js.includes('buyShopName:name'), 'a chip fills the name box');
+  let cap; const keepPage = global.Page, keepWx = global.wx, pp = require.resolve('../pages/task-post/index');
+  global.Page = o => { cap = o; }; global.wx = global.wx || { getStorageSync() { return ''; }, setStorageSync() {}, removeStorageSync() {} };
+  delete require.cache[pp]; require(pp); global.Page = keepPage; global.wx = keepWx;
+  const pg = { ...cap, data: { zh: false, buy: true, buyKind: '', buyShopName: '', trashDorm: 'D1', trashRoom: '101', buyItems: [] }, setData(p, cb) { Object.assign(this.data, p); cb && cb(); }, trashTitle() {}, handleTotal() {} };
+  pg.buyKindPick({ currentTarget: { dataset: { value: 'campus' } } });
+  pg.buyShopPick({ currentTarget: { dataset: { value: 'mcd' } } });
+  assert.equal(pg.data.buyShopName, "McDonald's");
+  pg.buyKindPick({ currentTarget: { dataset: { value: 'store' } } });
+  assert.equal(pg.data.buyShopName, '', 'switching kind clears a picked shop');
+  pg.buyField({ currentTarget: { dataset: { field: 'buyShopName' } }, detail: { value: 'Campus bakery' } });
+  pg.buyKindPick({ currentTarget: { dataset: { value: 'campus' } } });
+  assert.equal(pg.data.buyShopName, 'Campus bakery', 'but keeps a typed one');
+}
 console.log('shops ok');
