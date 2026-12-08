@@ -263,48 +263,32 @@
 .page-dark .tr-quick{background:#1f2420;border-color:#343a35;color:#d7dcd5}
 .page-dark .tr-quick.on{background:#18302a;border-color:#3aa57a;color:#bfe9d4}
 
-/* 2026-12-08 (user) Shopping: Group buy runs. Same white cards as the other services; the run slip is the gym slip's
-   cousin in grocery green, with the pickup spot on the stub. */
+/* 2026-12-08 (user) Shopping: Buy for me (on) and Group buy (coming soon) */
 .sh-modes{margin:0 0 24rpx}
 .sh-modes .tp-mode{background:#fff}
-.gb-person{display:flex;align-items:center;gap:20rpx;margin:0 0 24rpx;padding-bottom:24rpx;border-bottom:2rpx solid #efede6}
-.gb-avatar{flex:none;width:76rpx;height:76rpx;border-radius:50%;background:#e3efe7;color:#1f6b45;font-size:32rpx;font-weight:800;display:flex;align-items:center;justify-content:center}
-.gb-name{font-size:29rpx;font-weight:800;color:#16181c}
-.gb-meta{margin-top:2rpx;font-size:23rpx;color:#7a776e}
-.gb-joined{flex:none;font-size:22rpx;font-weight:700;color:#1f6b45;background:#eaf4ee;padding:8rpx 16rpx;border-radius:999rpx}
-.gb-slip{display:flex;border-radius:32rpx;background:#1f6b45;color:#fff;overflow:hidden}
-.gb-slip-main{flex:1;min-width:0;padding:28rpx 28rpx 30rpx 32rpx}
-.gb-shop{font-size:40rpx;font-weight:800;line-height:1.25;letter-spacing:-.4rpx}
-.gb-area{margin-top:4rpx;font-size:24rpx;color:#cfe9da}
-.gb-close-label{margin-top:22rpx;font-size:22rpx;color:#cfe9da}
-.gb-close{display:flex;align-items:baseline;gap:12rpx}
-.gb-close-time{font-size:56rpx;font-weight:800;line-height:1.1;letter-spacing:-1rpx;font-variant-numeric:tabular-nums}
-.gb-close-day{font-size:26rpx;color:#e6f5ec}
-.gb-slip-stub{position:relative;flex:none;width:200rpx;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8rpx;padding:24rpx 16rpx;background:#185a3a;border-left:4rpx dashed #ffffff4d;text-align:center}
-.gb-slip-stub::before,.gb-slip-stub::after{content:'';position:absolute;left:-18rpx;width:32rpx;height:32rpx;border-radius:50%;background:#fff}
-.gb-slip-stub::before{top:-16rpx}
-.gb-slip-stub::after{bottom:-16rpx}
-.gb-stub-icon{width:64rpx;height:64rpx}
-.gb-stub-place{font-size:23rpx;font-weight:750;line-height:1.3;color:#fff}
-.gb-stub-time{font-size:21rpx;color:#cfe9da;font-variant-numeric:tabular-nums}
-.gb-items{margin-top:12rpx}
-.gb-item{display:flex;align-items:center;gap:18rpx;padding:20rpx 0;border-bottom:2rpx solid #f1efe9}
-.gb-item:last-child{border-bottom:0}
-.gb-item-name{font-size:28rpx;font-weight:700;color:#16181c}
-.gb-item-unit{margin-top:2rpx;font-size:23rpx;color:#7a776e}
-.gb-item-price{flex:none;font-size:28rpx;font-weight:800;color:#16181c;font-variant-numeric:tabular-nums}
-.gb-step{flex:none;display:flex;align-items:center;gap:14rpx;min-width:64rpx;justify-content:flex-end}
-.gb-round{width:60rpx;height:60rpx;border-radius:50%;background:#f1f0eb;color:#1f6b45;font-size:36rpx;font-weight:800;display:flex;align-items:center;justify-content:center}
-.gb-round.gb-plus{background:#1f6b45;color:#fff}
-.gb-round.off{background:#e4e1d8;color:#8a877e}
-.gb-qty{min-width:28rpx;text-align:center;font-size:29rpx;font-weight:800;font-variant-numeric:tabular-nums}
-.gb-other{display:flex;justify-content:center;gap:10rpx;margin:8rpx 0 24rpx;padding:20rpx;font-size:25rpx;color:#6b6860}
-.gb-other-link{font-weight:800;color:#1d4ed8}
+.tp-mode.sh-soon{color:#9a978e}
+.tp-mode.sh-soon image{opacity:.55}
+.sh-soon-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.sh-soon-tag{margin-top:4rpx;padding:2rpx 12rpx;border-radius:999rpx;background:#fff3df;color:#9a5b00;font-size:20rpx;font-weight:700}
+.by-input{margin-top:20rpx}
+.by-list{display:flex;flex-direction:column;gap:12rpx}
+.by-row{display:flex;align-items:center;gap:12rpx;padding:8rpx 10rpx 8rpx 24rpx;border-radius:24rpx;background:#f6f5f1}
+.by-name{flex:1;min-width:0;height:80rpx;font-size:28rpx;color:#16181c}
+.by-step{flex:none;display:flex;align-items:center;gap:10rpx}
+.by-round{width:60rpx;height:60rpx;border-radius:50%;background:#fff;color:#1d4ed8;font-size:34rpx;font-weight:800;display:flex;align-items:center;justify-content:center}
+.by-round.off{color:#c4c1b8}
+.by-qty{min-width:36rpx;text-align:center;font-size:29rpx;font-weight:800;font-variant-numeric:tabular-nums}
+.by-x{flex:none;width:52rpx;height:52rpx;border-radius:50%;color:#9a978e;font-size:34rpx;display:flex;align-items:center;justify-content:center}
+.by-add{margin-top:16rpx;padding:20rpx;border-radius:24rpx;border:2rpx dashed #c3cdf2;background:#f7f9ff;color:#1d3fae;font-size:26rpx;font-weight:700;text-align:center}
+.by-est{display:flex;align-items:baseline;justify-content:center;gap:8rpx;padding:18rpx 24rpx;border-radius:26rpx;background:#f6f5f1;border:3rpx solid transparent}
+.by-est.bad{border-color:#e0a2a2}
+.by-est-yuan{font-size:40rpx;font-weight:800;color:#1c2a54}
+.by-est-input{width:240rpx;height:84rpx;font-size:56rpx;font-weight:800;color:#1c2a54;text-align:center;font-variant-numeric:tabular-nums}
+.by-est-ph{color:#c4c1b8}
 .page-dark .sh-modes .tp-mode{background:#252a28}
-.page-dark .gb-person{border-bottom-color:#2c2f36}
-.page-dark .gb-name,.page-dark .gb-item-name,.page-dark .gb-item-price{color:#f0f2ee}
-.page-dark .gb-avatar,.page-dark .gb-joined{background:#18302a;color:#bfe9d4}
-.page-dark .gb-slip-stub::before,.page-dark .gb-slip-stub::after{background:#252a28}
-.page-dark .gb-item{border-bottom-color:#30362f}
-.page-dark .gb-round{background:#30362f;color:#bfe9d4}
-.page-dark .gb-round.gb-plus{background:#2f8a5c;color:#fff}
+.page-dark .by-row,.page-dark .by-est{background:#30362f}
+.page-dark .by-name{color:#f0f2ee}
+.page-dark .by-round{background:#252a28;color:#c9d4ff}
+.page-dark .by-add{background:#1f2433;border-color:#3a4566;color:#c9d4ff}
+.page-dark .by-est-yuan,.page-dark .by-est-input{color:#e3e8ff}
+.page-dark .sh-soon-tag{background:#3d3220;color:#f3c77a}

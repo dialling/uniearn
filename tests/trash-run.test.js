@@ -10,13 +10,13 @@ assert.ok(tr.title('7号楼','A-1203',false).length<=40,'the title fits the 40-c
 
 // template: every handler and field the trash cards use exists, and the help-type switch is only in the other branch
 const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
-const trash=wxml.slice(wxml.indexOf('<block wx:if="{{!gb && (trash||laundry)}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
+const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash||laundry||buy}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
 assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
 assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('class="tr-change" role="button" bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
-assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym && !laundry && !gb}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon, Laundry)');
+assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym && !laundry}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon, Laundry)');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
-assert.ok(wxml.includes('<view wx:elif="{{!gb}}" class="flow-card tp-card">'),'the normal task card stays for other tasks');
+assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');
 const view=fs.readFileSync(path.join(root,'pages/task/index.wxml'),'utf8');
 assert.equal((view.match(/wx:if="\{\{request\.note\}\}" class="tk-brief-note"/g)||[]).length,2,'the runner and the poster see the note');
 

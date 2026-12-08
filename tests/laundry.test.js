@@ -74,9 +74,9 @@ assert.equal(tc.items[0].title, 'Quick wash · Building 1 · Room 942'); assert.
 
 // post form markup
 const form = read('pages/task-post/index.wxml');
-const block = form.slice(form.indexOf('<block wx:if="{{!gb && (trash||laundry)}}">'), form.indexOf('<block wx:elif="{{gym}}">'));
-for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<text class="lw-chip-name">{{item.chip}}</text><text class="lw-chip-fee">¥{{item.feeText}}</text>', 'class="lw-chips" role="group"', 'class="lw-chips" role="radiogroup"', 'class="lw-tip {{laundryFull?', "'Suggested'", "'Add both ¥'+laundryFullFee", '{{laundryTimes}}', 'src="/assets/icons3d/wash.svg"', 'src="/assets/icons3d/dry.svg"', "'Fully dry: High + Medium'", 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', '<view wx:if="{{!laundryWhere}}" class="tp-note">', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
-assert.ok(form.includes(`<view wx:if="{{service && !trash && !gym && !laundry && !market}}" class="tp-service">`));
+const block = form.slice(form.indexOf('<block wx:if="{{trash||laundry||buy}}">'), form.indexOf('<block wx:elif="{{gym}}">'));
+for (const bit of ['wx:for="{{laundryPrograms.wash}}"', 'wx:for="{{laundryPrograms.dry}}"', 'data-group="wash" data-value="{{item.id}}" bindtap="laundryPick"', 'data-group="dry" data-value="{{item.id}}" bindtap="laundryPick"', '<text class="lw-chip-name">{{item.chip}}</text><text class="lw-chip-fee">¥{{item.feeText}}</text>', 'class="lw-chips" role="group"', 'class="lw-chips" role="radiogroup"', 'class="lw-tip {{laundryFull?', "'Suggested'", "'Add both ¥'+laundryFullFee", '{{laundryTimes}}', 'src="/assets/icons3d/wash.svg"', 'src="/assets/icons3d/dry.svg"', "'Fully dry: High + Medium'", 'role="checkbox" aria-checked="{{item.on}}"', 'bindtap="laundryFullDry"', '<view wx:if="{{!laundryWhere}}" class="tp-note">', 'wx:for="{{trashAddrs}}"', 'bindtap="trashPick"', "'Which door?'", "'Add a photo of the basket'", "laundry||buy?(zh?'选填':'Optional')"]) assert.ok(block.includes(bit), 'laundry form has ' + bit);
+assert.ok(form.includes(`<view wx:if="{{service && !trash && !gym && !laundry && !buy}}" class="tp-service">`));
 // 2026-12-07 (user): the 'fully dry' suggestion comes first in the Dry group, before the dry tiles
 assert.ok(block.indexOf('icons3d/dry.svg') < block.indexOf('laundryPrograms.dry') && block.indexOf('laundryPrograms.dry') < block.indexOf('bindtap="laundryFullDry"') && block.indexOf('bindtap="laundryFullDry"') < block.indexOf('{{laundryTimes'), 'Dry heading, the dry pills, the suggested Fully dry button under them, then the times');
 assert.ok(!block.includes('lw-tile') && !block.includes('lw-full'), 'the old tiles and the separate suggestion line are gone');
@@ -176,7 +176,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.equal(l.times({ wash: 'quick', soap: true }, false), 'Quick 15 min');
     const pw = read('pages/task-post/index.wxml');
     assert.ok(pw.includes('data-group="soap" data-value="runner" bindtap="laundryPick"') && read('pages/task-post/index.js').includes("group==='soap'"), 'the detergent chips call laundryPick');
-    assert.ok(pw.includes(`<view wx:if="{{!gb && (!laundry || phoneError || phone.length!==11)}}" class="flow-card tp-card tp-phone-card">`), 'Laundry hides a saved phone'); }
+    assert.ok(pw.includes(`<view wx:if="{{!(laundry||buy) || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">`), 'Laundry hides a saved phone'); }
   // 2026-12-07 (user): Trash run / Laundry task card: the contact row first (closed), then the service title
   { const tw = read('pages/task/index.wxml'), i = tw.indexOf('<view class="tt-person tt-person-top">'), j = tw.indexOf(' <view class="tt-top">');
     assert.ok(i > 0 && j > i && /<\/view>\r?\n <\/view>$/.test(tw.slice(i, j).trimEnd()), 'contact row closes before the service title'); }

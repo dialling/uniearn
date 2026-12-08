@@ -4,8 +4,8 @@
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
-  <view class="tp-title">{{market?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
-  <view class="tp-lead">{{market?(zh?'拼团一起买更便宜，或者请跑手帮你买。':'Join a group buy to pay less, or ask a runner to buy something for you.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
+  <view class="tp-title">{{buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
+  <view class="tp-lead">{{buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -14,45 +14,46 @@
  </view>
  <view wx:if="{{tripId && !tripReady}}" class="tp-error">{{tripError}}</view>
 
- <view wx:if="{{service && !trash && !gym && !laundry && !market}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
-
-
- <!-- 2026-12-08 (user): Shopping has two choices, switched like In person / Online -->
- <view wx:if="{{market}}" class="tp-modes sh-modes" role="radiogroup" aria-label="{{zh?'购物方式':'How to shop'}}">
-  <view class="tp-mode {{gb?'on':''}}" role="radio" aria-checked="{{gb}}" data-mode="group" bindtap="shopModePick"><image src="/assets/icons3d/groupbuy.svg" mode="aspectFit"/><text>{{zh?'拼团':'Group buy'}}</text></view>
-  <view class="tp-mode {{gb?'':'on'}}" role="radio" aria-checked="{{!gb}}" data-mode="buy" bindtap="shopModePick"><image src="/assets/icons3d/market.svg" mode="aspectFit"/><text>{{zh?'帮我买':'Buy for me'}}</text></view>
+ <view wx:if="{{service && !trash && !gym && !laundry && !buy}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
+ <!-- 2026-12-08 (user): Shopping has Buy for me (default) and Group buy, which is coming soon -->
+ <view wx:if="{{buy}}" class="tp-modes sh-modes" role="radiogroup" aria-label="{{zh?'购物方式':'How to shop'}}">
+  <view class="tp-mode on" role="radio" aria-checked="true"><image src="/assets/icons3d/market.svg" mode="aspectFit"/><text>{{zh?'帮我买':'Buy for me'}}</text></view>
+  <view class="tp-mode sh-soon" role="radio" aria-checked="false" aria-disabled="true" aria-label="{{zh?'拼团，即将上线':'Group buy, coming soon'}}" bindtap="groupSoon"><image src="/assets/icons3d/groupbuy.svg" mode="aspectFit"/><view class="sh-soon-text"><text>{{zh?'拼团':'Group buy'}}</text><text class="sh-soon-tag">{{zh?'即将上线':'Coming soon'}}</text></view></view>
  </view>
- <!-- 2026-12-08 Group buy (utils/group-buy.js): each open run is one card. The runner first (contact on top, like the other
-      services), then the run slip (shop, closing time, pickup), then the items with − and +. -->
- <block wx:if="{{gb}}">
-  <view wx:for="{{gbRuns}}" wx:for-item="run" wx:key="id" class="flow-card tp-card gb-card">
-   <view class="gb-person"><view class="gb-avatar">{{run.initial}}</view><view class="tp-grow"><view class="gb-name">{{run.runner}}</view><view class="gb-meta">{{run.runnerLine}}</view></view><text class="gb-joined">{{run.joinedText}}</text></view>
-   <view class="gb-slip">
-    <view class="gb-slip-main">
-     <view class="gb-shop">{{run.shop}}</view>
-     <view class="gb-area">{{run.area}}</view>
-     <view class="gb-close-label">{{zh?'截单':'Orders close'}}</view>
-     <view class="gb-close"><text class="gb-close-time">{{run.closeAt}}</text><text class="gb-close-day">{{run.closeDay}}</text></view>
+
+ <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
+ <block wx:if="{{trash||laundry||buy}}">
+  <!-- 2026-12-08 (user) Buy for me (utils/buy-for-me.js): kind of shop, the list with how many of each, about how much it
+       costs, then the same door card as Laundry. The price below is only the runnerʼs fee; the items are paid back by receipt. -->
+  <block wx:if="{{buy}}">
+   <view class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/market.svg"/><text>{{zh?'去哪种店？':'What kind of shop?'}}</text></view>
+    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'商店':'Shop'}}">
+     <view wx:for="{{buyShops}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyShopPick"><text class="lw-chip-name">{{item.label}}</text></view>
     </view>
-    <view class="gb-slip-stub"><image class="gb-stub-icon" mode="aspectFit" src="/assets/icons3d/pickup.svg"/><text class="gb-stub-place">{{run.pickup}}</text><text class="gb-stub-time">{{run.pickupWhen}}</text></view>
+    <input wx:if="{{buyShop}}" always-embed class="tp-phone by-input" value="{{buyShopName}}" data-field="buyShopName" bindinput="buyField" maxlength="20" placeholder="{{zh?'店名（选填），例如：全家':'Shop name (optional), e.g. FamilyMart'}}" placeholder-class="ue-ph"/>
    </view>
-   <view class="gb-items" aria-label="{{zh?'商品':'Items'}}">
-    <view wx:for="{{run.items}}" wx:key="id" class="gb-item {{item.qty?'on':''}}">
-     <view class="tp-grow"><view class="gb-item-name">{{item.name}}</view><view class="gb-item-unit">{{item.unit}}</view></view>
-     <text class="gb-item-price">¥{{item.priceText}}</text>
-     <view class="gb-step">
-      <view wx:if="{{item.qty}}" class="gb-round" role="button" aria-label="{{zh?'少一份':'One less'}} {{item.name}}" hover-class="gy-press" data-run="{{run.id}}" data-item="{{item.id}}" data-delta="-1" bindtap="gbStep">−</view>
-      <text wx:if="{{item.qty}}" class="gb-qty">{{item.qty}}</text>
-      <view class="gb-round gb-plus {{item.max?'off':''}}" role="button" aria-label="{{zh?'加一份':'One more'}} {{item.name}}" hover-class="gy-press" data-run="{{run.id}}" data-item="{{item.id}}" data-delta="1" bindtap="gbStep">+</view>
+   <view class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clipboard.svg"/><text>{{zh?'要买什么？':'What should they buy?'}}</text><text class="tr-need {{buyCount?'ok':''}}">{{buyCount?(zh?buyCount+' 样':buyCount+(buyCount===1?' item':' items')):(zh?'至少一样':'Add one')}}</text></view>
+    <view class="by-list" aria-label="{{zh?'购物清单':'Shopping list'}}">
+     <view wx:for="{{buyItems}}" wx:key="id" class="by-row">
+      <input always-embed class="by-name" value="{{item.name}}" data-index="{{index}}" bindinput="buyItemInput" focus="{{buyFocus===item.id}}" maxlength="30" placeholder="{{index===0?(zh?'例如：农夫山泉 1.5L':'e.g. Nongfu water 1.5L'):(zh?'还要买什么':'Something else')}}" placeholder-class="ue-ph" aria-label="{{zh?'第 '+(index+1)+' 样':'Item '+(index+1)}}"/>
+      <view class="by-step">
+       <view class="by-round {{item.qty<=1?'off':''}}" role="button" aria-label="{{zh?'少一个':'One less'}}" hover-class="gy-press" data-index="{{index}}" data-delta="-1" bindtap="buyQty">−</view>
+       <text class="by-qty" aria-label="{{zh?'数量 '+item.qty:'Quantity '+item.qty}}">{{item.qty}}</text>
+       <view class="by-round" role="button" aria-label="{{zh?'多一个':'One more'}}" hover-class="gy-press" data-index="{{index}}" data-delta="1" bindtap="buyQty">+</view>
+      </view>
+      <view wx:if="{{buyItems.length>1}}" class="by-x" role="button" aria-label="{{zh?'删除这一样':'Remove this item'}}" hover-class="gy-press" data-index="{{index}}" bindtap="buyItemRemove">×</view>
      </view>
     </view>
+    <view wx:if="{{buyItems.length<10}}" class="by-add" role="button" hover-class="tp-press" bindtap="buyItemAdd">{{zh?'+ 再加一样':'+ Add another item'}}</view>
    </view>
-   <view class="tp-note">{{run.count?(zh?'这一团：商品 ¥'+run.subText+' + 跑腿费 ¥'+run.fee:'This run: ¥'+run.subText+' items + ¥'+run.fee+' runner fee'):(zh?'每人付 ¥2 跑腿费，到点后跑手去买，在取货点交给你。':'Each person pays a ¥2 runner fee. At closing the runner shops, then hands it over at the pickup spot.')}}</view>
-  </view>
-  <view class="gb-other" role="button" hover-class="tp-press" data-mode="buy" bindtap="shopModePick"><text>{{zh?'没有你要的？':'Not what you need?'}}</text><text class="gb-other-link">{{zh?'请跑手帮你买':'Ask a runner to buy it'}}</text></view>
- </block>
- <!-- 2026-12-06 Trash run: the runner needs only building and room (door plate), then an optional photo and note -->
- <block wx:if="{{!gb && (trash||laundry)}}">
+   <view class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{zh?'商品大概多少钱？':'About how much do the items cost?'}}</text></view>
+    <view class="by-est {{buyEstBad?'bad':''}}"><text class="by-est-yuan">¥</text><input always-embed class="by-est-input" type="digit" value="{{buyEst}}" data-field="buyEst" bindinput="buyField" maxlength="6" placeholder="0" placeholder-class="by-est-ph" aria-label="{{zh?'商品大概金额':'Estimated item cost'}}"/></view>
+    <view class="tp-note {{buyEstBad?'lt-error':''}}">{{buyEstBad?(zh?'请写 ¥1–300 之间的金额。':'Enter an amount from ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 需要跑手先垫不少钱，接单的人可能会少一些。':'Over ¥100 is a lot for a runner to pay first, so fewer runners may take it.'):(zh?'跑手先在店里付钱，送到时你按小票把商品钱还给跑手。':'Your runner pays at the shop. When they bring it, pay them back what the receipt says.')}}</view>
+   </view>
+  </block>
   <!-- 2026-12-07 Laundry (user screenshots of the campus laundry app): the student picks the exact programs, with the machine
        prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
   <view wx:if="{{laundry}}" class="flow-card tp-card">
@@ -86,7 +87,7 @@
    <view wx:if="{{!laundryWhere}}" class="tp-note">{{(zh?'选一个洗衣程序、烘干程序，或都选。价格和洗衣房 App 一样。':'Pick a wash, dry programs, or both. Prices are the same as in the laundry app.')}}</view>
   </view>
   <view class="flow-card tp-card tr-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/{{laundry?'home':'trash'}}.svg"/><text>{{laundry?(zh?'到哪个门口取送？':'Which door?'):(zh?'垃圾在哪里？':'Where are the bags?')}}</text><text wx:if="{{trashAddrs.length}}" class="tr-change" role="button" bindtap="trashManage">{{zh?'更换':'Change'}}</text></view>
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/{{laundry||buy?'home':'trash'}}.svg"/><text>{{buy?(zh?'送到哪里？':'Where should it go?'):laundry?(zh?'到哪个门口取送？':'Which door?'):(zh?'垃圾在哪里？':'Where are the bags?')}}</text><text wx:if="{{trashAddrs.length}}" class="tr-change" role="button" bindtap="trashManage">{{zh?'更换':'Change'}}</text></view>
    <view wx:if="{{!trashAddrs.length}}" class="tr-empty" hover-class="tr-press" role="button" bindtap="trashAdd"><view class="tr-empty-title">{{zh?'+ 添加你的宿舍地址':'+ Add your dorm address'}}</view><view class="tr-empty-sub">{{zh?'楼栋、房间号和男女生宿舍，设置一次以后直接用。':'Building, room and dorm type. Set it once.'}}</view></view>
    <view wx:else class="tr-list" role="radiogroup" aria-label="{{zh?'宿舍地址':'Dorm address'}}">
     <view wx:for="{{trashAddrs}}" wx:key="id" class="tr-addr {{trashRouteId===item.id?'on':''}} {{trashAddrs.length>1?'pickable':''}}" role="radio" aria-checked="{{trashRouteId===item.id}}" hover-class="{{trashAddrs.length>1?'tr-press':'none'}}" data-id="{{item.id}}" bindtap="trashPick">
@@ -106,11 +107,11 @@
    <view class="tp-note {{laundryTimeError?'lt-error':''}}">{{laundryTimeError?laundryTimeError:laundryWhen?(zh?'跑手会在 '+laundryWhen+' 到你门口取走洗衣篮。':'Pickup '+laundryWhen+'. Your runner comes to your door to take the basket.'):(zh?'输入跑手上门的时间，至少 30 分钟后。洗衣中心 24 小时开放，几点都可以。':'Type when your runner should come, at least 30 minutes from now. The laundry centre is open 24 hours.')}}</view>
   </view>
   <view class="flow-card tp-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片或备注':'Photo or note'}}</text><text class="tr-need {{photos.length||note||laundry?'ok':''}}">{{photos.length||note?(zh?'已填写':'Added'):laundry?(zh?'选填':'Optional'):(zh?'至少填一项':'Add one')}}</text></view>
-   <view wx:if="{{!photos.length}}" class="tp-photo-add tr-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{laundry?(zh?'拍一下洗衣篮':'Add a photo of the basket'):(zh?'拍一下垃圾袋':'Add a photo of the bags')}}</text><text class="tp-photo-count">0/3</text></view>
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'照片或备注':'Photo or note'}}</text><text class="tr-need {{photos.length||note||laundry||buy?'ok':''}}">{{photos.length||note?(zh?'已填写':'Added'):laundry||buy?(zh?'选填':'Optional'):(zh?'至少填一项':'Add one')}}</text></view>
+   <view wx:if="{{!photos.length}}" class="tp-photo-add tr-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{buy?(zh?'加一张商品图片':'Add a photo of the product'):laundry?(zh?'拍一下洗衣篮':'Add a photo of the basket'):(zh?'拍一下垃圾袋':'Add a photo of the bags')}}</text><text class="tp-photo-count">0/3</text></view>
    <block wx:else><view class="pg-grid tp-photos"><view wx:for="{{photos}}" wx:key="*this" class="pg-tile" data-index="{{index}}" bindtap="previewPhoto"><image class="pg-img" src="{{item}}" mode="aspectFill"/><view class="pg-x" data-index="{{index}}" catchtap="removePhoto">×</view></view><view wx:if="{{photos.length<3}}" class="pg-add-square" hover-class="pg-add-press" aria-label="{{zh?'继续添加图片':'Add another photo'}}" bindtap="handlePhoto"><text class="pg-add-plus">+</text></view></view></block>
    <view wx:if="{{trash}}" class="tr-quick {{trashDoorNote?'on':''}}" role="checkbox" aria-checked="{{trashDoorNote}}" hover-class="tp-press" bindtap="trashDoorNoteToggle"><text class="tr-quick-box">{{trashDoorNote?'✓':'+'}}</text><text>{{zh?'垃圾已经放在门口了':'I left the trash outside my door'}}</text></view>
-   <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{laundry?(zh?'例如：蓝色洗衣篮在门口，毛衣不要烘干':'e.g. blue basket by the door, donʼt dry the wool jumper'):(zh?'例如：门口 2 袋，蓝色袋是可回收':'e.g. 2 bags by the door, recycling in the blue one')}}" placeholder-class="tp-placeholder"/>
+   <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{buy?(zh?'例如：牌子不限；没有 1.5L 就买 1L 的':'e.g. any brand is fine; if they have no 1.5 L, get 1 L'):laundry?(zh?'例如：蓝色洗衣篮在门口，毛衣不要烘干':'e.g. blue basket by the door, donʼt dry the wool jumper'):(zh?'例如：门口 2 袋，蓝色袋是可回收':'e.g. 2 bags by the door, recycling in the blue one')}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
  <!-- 2026-12-06 Gym coupon: sports centre first, then sport, day and time; the slip shows exactly what the runner books -->
@@ -167,13 +168,13 @@
   </view>
  </block>
  <!-- 1 What -->
- <view wx:elif="{{!gb}}" class="flow-card tp-card">
-  <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/{{market?'market':'task'}}.svg"/><text>{{ui.need}}</text></view>
-  <view wx:if="{{!tripId && !market}}" class="tp-modes" role="radiogroup" aria-label="{{ui.helpMode}}">
+ <view wx:else class="flow-card tp-card">
+  <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/task.svg"/><text>{{ui.need}}</text></view>
+  <view wx:if="{{!tripId}}" class="tp-modes" role="radiogroup" aria-label="{{ui.helpMode}}">
    <view class="tp-mode {{taskMode==='offline'?'on':''}}" role="radio" aria-checked="{{taskMode==='offline'}}" data-mode="offline" bindtap="setTaskMode"><image src="/assets/icons3d/offline.svg" mode="aspectFit"/><text>{{ui.offlineHelp}}</text></view>
    <view class="tp-mode {{taskMode==='online'?'on':''}}" role="radio" aria-checked="{{taskMode==='online'}}" data-mode="online" bindtap="setTaskMode"><image src="/assets/icons3d/online.svg" mode="aspectFit"/><text>{{ui.onlineHelp}}</text></view>
   </view>
-  <textarea class="tp-text" value="{{title}}" data-field="title" bindinput="text" maxlength="4000" auto-height placeholder="{{market?(zh?'例如：去全家买 2 瓶农夫山泉、1 个面包':'e.g. 2 Nongfu water and 1 bread from FamilyMart'):taskMode==='online'?ui.onlinePlaceholder:ui.placeholder}}" placeholder-class="tp-placeholder"/>
+  <textarea class="tp-text" value="{{title}}" data-field="title" bindinput="text" maxlength="4000" auto-height placeholder="{{taskMode==='online'?ui.onlinePlaceholder:ui.placeholder}}" placeholder-class="tp-placeholder"/>
   <view class="tp-note">{{taskMode==='online'?ui.onlineLocation:ui.location}}</view>
   <view wx:if="{{!photos.length}}" class="tp-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{zh?'添加图片（选填）':'Add photos (optional)'}}</text><text class="tp-photo-count">0/3</text></view>
   <block wx:else>
@@ -183,7 +184,7 @@
  </view>
 
  <!-- 2 When -->
- <view wx:if="{{!tripId && !trash && !gym && !laundry && !gb}}" class="flow-card deadline-card">
+ <view wx:if="{{!tripId && !trash && !gym && !laundry}}" class="flow-card deadline-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{ui.doneBy}}</text></view>
   <view class="tp-seg" role="radiogroup">
    <view class="tp-seg-item {{deadlineMode==='none'?'on':''}}" role="radio" aria-checked="{{deadlineMode==='none'}}" data-mode="none" bindtap="setDeadlineMode">{{ui.noDeadline}}</view>
@@ -202,14 +203,14 @@
 
  <!-- 2026-11-26 phone: required like the parcel and takeaway forms -->
  <!-- 2026-12-07 (user): Laundry hides the phone (it is in the address info); it comes back only when no valid number is saved -->
-<view wx:if="{{!gb && (!laundry || phoneError || phone.length!==11)}}" class="flow-card tp-card tp-phone-card">
+<view wx:if="{{!(laundry||buy) || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/phone.svg"/><text>{{zh?'联系电话':'Your phone'}}</text></view>
   <input always-embed class="tp-phone {{phoneError?'tp-phone-error':''}}" type="number" value="{{phone}}" data-field="phone" bindinput="text" maxlength="11" placeholder="{{zh?'11 位手机号':'11-digit phone number'}}" placeholder-class="ue-ph"/>
   <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':'Filled from your profile. Only your runner sees it.')}}</view>
  </view>
 
  <!-- 3 Offer -->
- <view wx:if="{{!gb}}" class="flow-card task-fee-card tp-card">
+ <view class="flow-card task-fee-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{ui.price}}</text></view>
   <!-- 2026-12-07 Laundry: the machine fees as a receipt (the runner pays them), then what the student offers the runner -->
   <view wx:if="{{laundry}}" class="lw-receipt" aria-label="{{zh?'机器费用':'Machine fees'}}">
@@ -217,21 +218,16 @@
    <view wx:if="{{!laundryLines.length}}" class="lw-line lw-line-empty"><text class="lw-line-name">{{zh?'还没选程序':'No programs yet'}}</text><text class="lw-line-fee">¥0</text></view>
    <view class="lw-line lw-line-sum"><text class="lw-line-name">{{laundrySel.soap&&laundrySel.wash?(zh?'机器和洗衣液，跑手代付':'Machines and detergent, paid by your runner'):(zh?'机器费用，跑手代付':'Machines, paid by your runner')}}</text><text class="lw-line-fee">¥{{laundryFee}}</text></view>
   </view>
-  <view wx:if="{{laundry}}" class="lw-offer-label">{{zh?'给跑手的跑腿费':'For your runner'}}</view>
+  <view wx:if="{{laundry||buy}}" class="lw-offer-label">{{zh?'给跑手的跑腿费':'For your runner'}}</view>
   <view class="tp-offer">
    <view class="tp-round" role="button" aria-label="{{zh?'减少':'Lower'}}" data-delta="-1" bindtap="changePrice">−</view>
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center">{{laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
+  <view class="tp-note tp-center">{{buy?(zh?'这是跑腿费。商品钱另按小票付。':'This is the runner fee. The items are paid back by receipt.'):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
  </view>
 
- <!-- 2026-12-08 Group buy: what you picked and the runner fee, then pay -->
- <view wx:if="{{gb}}" class="flow-bottom task-bottom tp-bottom">
-  <view class="tp-sum"><text>{{gbSum.count?(zh?gbSum.count+' 件 · 商品 ¥'+gbSum.items+' + 跑腿费 ¥'+gbSum.fee:gbSum.count+(gbSum.count===1?' item':' items')+' · ¥'+gbSum.items+' + ¥'+gbSum.fee+' fee'):(zh?'还没选商品':'Nothing picked yet')}}</text><text class="tp-sum-money">¥{{gbSum.total}}</text></view>
-  <button class="btn tp-go" disabled="{{!gbSum.count}}" bindtap="gbPay">{{gbSum.count?(zh?'付款 ¥'+gbSum.total:'Pay ¥'+gbSum.total):(zh?'点 + 选商品':'Tap + to pick items')}}</button>
- </view>
- <view wx:else class="flow-bottom task-bottom tp-bottom">
+ <view class="flow-bottom task-bottom tp-bottom">
   <view class="tp-sum"><text>{{ui.total}}</text><text class="tp-sum-money">¥{{total}}</text></view>
   <button class="btn tp-go" disabled="{{!agreed||busy||!validTitle||!validPrice||!deadlineReady||(trash&&!photos.length&&!note)}}" loading="{{busy}}" bindtap="post">{{postLabel}}</button>
  </view>
