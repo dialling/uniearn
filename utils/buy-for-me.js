@@ -13,7 +13,7 @@ const KINDS = [
   ['store', '便利店', 'Convenience store', [['seven', '7-11', '7-Eleven'], ['family', '全家', 'FamilyMart'], ['super', '超市', 'Supermarket']]],
   ['campus', '校内商店', 'Campus shop', [['molly', '茉莉奶白', 'Molly Tea'], ['mcd', '麦当劳', "McDonald's"]]]
 ];
-const KIND_ICON = { store: 'store', campus: 'takeout' };
+const KIND_ICON = { store: 'snacks', campus: 'takeout' };
 const MARK = { seven: ['7', 'g'], family: ['F', 'b'], super: ['S', 'o'], molly: ['M', 'g'], mcd: ['M', 'y'] };
 const SHOPS = KINDS.reduce((all, k) => all.concat(k[3]), []);
 // what the runner does if something is sold out
