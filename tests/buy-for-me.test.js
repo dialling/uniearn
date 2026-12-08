@@ -163,7 +163,8 @@ console.log('shops ok');
 // 2026-12-08 (user): the list row button shows a picture icon, not a camera
 {
   const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8');
-  assert.ok(w.includes('bindtap="buyPhoto"><image class="by-pic-cam" src="/assets/icons/image-white.svg"'));
-  assert.ok(fs.existsSync('assets/icons/image-white.svg'));
+  assert.ok(w.includes('bindtap="buyPhoto"><image class="by-pic-cam" src="/assets/icons/image-add-soft.svg"'), 'pale picture icon (2026-12-08)');
+  assert.ok(fs.existsSync('assets/icons/image-add-soft.svg'));
+  assert.ok(w.includes('<input always-embed class="by-item"') && !w.includes('<input always-embed class="by-name" value="{{item.name}}"'), 'item box no longer shares the shop name box style');
   console.log('picture icon ok');
 }
