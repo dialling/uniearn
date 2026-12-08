@@ -396,6 +396,13 @@ function toRequest(order, opts = {}) {
     ),
     runnerName: nick(order.runner_name || (order.acceptor && order.acceptor.nickname) || ''),
     runnerPhone: order.runner_phone || '',
+    runnerStats: {
+      jobsDone: Number(
+        order.runner_jobs
+        ?? (order.acceptor && order.acceptor.accept_level && order.acceptor.accept_level.count)
+        ?? (order.runnerStats && order.runnerStats.jobsDone)
+      ) || 0,
+    },
     history: Array.isArray(order.history) ? order.history : [],
     ...(order.offered_trip_id && order.status === 'pending' ? {
       offeredTripId: 'xp-trip-' + order.offered_trip_id,
@@ -764,6 +771,7 @@ function tripRow(t, now) {
     departAt: parseTs(t.depart_at), joinUntil, depart: 'Now',
     phase: expiredEmpty ? 'ended' : t.phase, cancelled: expiredEmpty,
     runnerName: nick(t.runner_name || ''), runnerAvatar: fullAvatar(t.runner_avatar || ''),
+    runnerJobs: Number(t.runner_jobs ?? t.runnerJobs) || 0,
     isRunner: !!t.is_runner, requestIds,
   };
 }

@@ -9,7 +9,7 @@ const NOW = Date.now();
 const server = { trips: [], offers: [], accepted: [], published: [], public: [], fail: {} };
 
 function tripView(extra) {
-  return { id: 57, is_runner: true, runner_name: 'Runner', runner_avatar: '', category: 'takeout', route_type: 'takeout',
+  return { id: 57, is_runner: true, runner_name: 'Runner', runner_avatar: '', runner_jobs: 17, category: 'takeout', route_type: 'takeout',
     station: '丰食汇KFC外卖柜', pickup_address: '', waypoint: '', destination_type: 'dorm', dorm: 'D02', dorms: ['D02'],
     delivery_address: '', capacity: 5, remaining: 5, depart_at: NOW + 600000, join_until: NOW + 600000, phase: 'collect', request_ids: [], ...extra };
 }
@@ -163,6 +163,7 @@ const tap = dataset => ({ currentTarget: { dataset } });
   assert.equal(trip.data.requests.length, 1, 'the accepted order is on the trip');
   assert.equal(trip.data.requests[0].id, 'xp-900');
   assert.equal(trip.data.requests[0].status, 'taken');
+  assert.equal(store.get().trips.find(t => t.id === 'xp-trip-57').runnerJobs, 17, 'trip maps runner_jobs to runnerJobs');
 
   // 4. Pick up: the trip is closed on the server and moves to delivery (and all customer photos remain visible before delivery).
   server.accepted = [{ ...server.accepted[0], status: 'picked_up', images: ['/uploads/orders/a.jpg', '/uploads/orders/b.jpg'] }];
