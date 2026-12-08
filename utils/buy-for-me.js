@@ -35,6 +35,11 @@ function shopLabel(id, zh) { const s = SHOPS.find(x => x[0] === id); return s ? 
 // what the student typed, safe for the title (no list separators or colons); a known shop shows in the reader's language
 function shopName(v) { return String(v || '').replace(/[,，、·:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); }
 function known(name) { const n = shopName(name).toLowerCase(); return n ? SHOPS.find(x => n === x[1].toLowerCase() || n === x[2].toLowerCase()) : null; }
+function badge(name, kind, zh) {
+  const n = shopName(name); if (!n) return null;
+  const k = known(n), kd = KINDS.find(x => k ? x[3].some(s => s[0] === k[0]) : x[0] === kind);
+  return { mark: k ? MARK[k[0]][0] : n.charAt(0).toUpperCase(), tint: k ? MARK[k[0]][1] : 'b', label: k ? (zh ? k[1] : k[2]) : n, kind: kd ? (zh ? kd[1] : kd[2]) : '' };
+}
 const pickShop = (sel, zh) => { const n = shopName(sel && sel.shopName), k = known(n); return k ? (zh ? k[1] : k[2]) : n || shopLabel(sel && sel.shop, zh); };
 function soldOuts(sel, zh) { return SOLD_OUT.map(([id, z, e]) => ({ id, label: zh ? z : e.charAt(0).toUpperCase() + e.slice(1), on: id === sel })); }
 function soldOutLabel(id, zh) { const s = SOLD_OUT.find(x => x[0] === id); return s ? (zh ? s[1] : s[2]) : ''; }
@@ -96,4 +101,4 @@ function settle(info, receipt) {
   const spent = Math.min(cents(receipt), cents(info.limit)), back = cents(info.limit) - spent, runner = spent + cents(info.fee);
   return { spentText: money(spent / 100), backText: money(back / 100), back: back > 0, runnerText: money(runner / 100) };
 }
-module.exports = { enabled, KINDS, SHOPS, kinds, shopName, SOLD_OUT, MAX_ITEMS, MAX_QTY, LIMIT_MAX, BIG, MAX_PHOTOS, shops, shopLabel, soldOuts, soldOutLabel, items, amount, limit, title, missing, isBuy, parse, receiptNote, readReceipt, settle, money };
+module.exports = { enabled, KINDS, SHOPS, kinds, shopName, badge, SOLD_OUT, MAX_ITEMS, MAX_QTY, LIMIT_MAX, BIG, MAX_PHOTOS, shops, shopLabel, soldOuts, soldOutLabel, items, amount, limit, title, missing, isBuy, parse, receiptNote, readReceipt, settle, money };

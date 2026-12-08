@@ -330,3 +330,30 @@
 /* 2026-12-08 (user, option C): "Up to ¥20" spend limit */
 .by-est-label{margin-right:8rpx;font-size:26rpx;font-weight:700;color:#6b6860}
 .page-dark .by-est-label{color:#a3a89f}
+
+/* 2026-12-08 (user, shorter form): folded shop line, one-row sold-out choice, spend limit inside the Payment card */
+.by-picked{display:flex;align-items:center;gap:20rpx;padding:18rpx 22rpx;border-radius:28rpx;background:#f1f4fc;border:3rpx solid #1d4ed8}
+.by-picked .by-mark{flex:none}
+.by-picked-name{font-size:30rpx;font-weight:800;color:#1d3fae;line-height:1.25}
+.by-picked-kind{margin-top:4rpx;font-size:23rpx;font-weight:600;color:#6b6860}
+.by-sold{display:flex;flex-wrap:wrap;align-items:center;gap:8rpx;margin-top:22rpx;padding-top:20rpx;border-top:2rpx dashed #e4e1d8}
+.by-sold-label{margin-right:2rpx;font-size:23rpx;font-weight:750;color:#6b6860}
+.by-sold-chip{padding:8rpx 14rpx;border-radius:99rpx;background:#f6f5f1;border:2rpx solid transparent;font-size:22rpx;white-space:nowrap;font-weight:650;color:#4c5148}
+.by-sold-chip.on{background:#f1f7f3;border-color:#1d6b47;color:#1d6b47;font-weight:800}
+.by-pay{display:flex;align-items:center;gap:20rpx;margin:4rpx 0 22rpx;padding:18rpx 20rpx 18rpx 26rpx;border-radius:28rpx;background:#f6f5f1;border:3rpx solid transparent}
+.by-pay.bad{border-color:#e0a2a2}
+.by-pay-name{font-size:27rpx;font-weight:800;color:#2b2f29}
+.by-pay-sub{margin-top:4rpx;font-size:22rpx;font-weight:600;color:#8a877e}
+.by-pay-box{flex:none;display:flex;align-items:baseline;gap:4rpx;padding:6rpx 18rpx;border-radius:20rpx;background:#fff;border:3rpx solid #e4e1d8}
+.by-pay-yuan{font-size:30rpx;font-weight:800;color:#1c2a54}
+.by-pay-input{width:150rpx;height:72rpx;font-size:44rpx;font-weight:800;color:#1c2a54;text-align:right;font-variant-numeric:tabular-nums}
+.page-dark .by-picked{background:#26304a;border-color:#7d9cf0}
+.page-dark .by-picked-name{color:#c9d4ff}
+.page-dark .by-picked-kind,.page-dark .by-sold-label,.page-dark .by-pay-sub{color:#a3a89f}
+.page-dark .by-sold{border-top-color:#454c44}
+.page-dark .by-sold-chip{background:#30362f;color:#e3e6df}
+.page-dark .by-sold-chip.on{background:#24382d;border-color:#5fb487;color:#9fd9b8}
+.page-dark .by-pay{background:#30362f}
+.page-dark .by-pay-name{color:#f0f2ee}
+.page-dark .by-pay-box{background:#252a28;border-color:#454c44}
+.page-dark .by-pay-yuan,.page-dark .by-pay-input{color:#e3e8ff}

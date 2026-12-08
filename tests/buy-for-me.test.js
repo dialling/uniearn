@@ -134,3 +134,28 @@ console.log('shops ok');
   assert.equal((w.match(/icons3d\/market\.svg/g) || []).length, 1, 'the cart appears once on the form');
   console.log('shop icons ok');
 }
+
+// 2026-12-08 (user): shorter form. Shop folds to one line, spend limit sits in the Payment card, note behind + Add, one-row sold-out
+{
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), js = fs.readFileSync('pages/task-post/index.js', 'utf8');
+  assert.deepEqual(b.badge('familymart', 'store', false), { mark: 'F', tint: 'b', label: 'FamilyMart', kind: 'Convenience store' });
+  assert.deepEqual(b.badge('Luckin', 'campus', true), { mark: 'L', tint: 'b', label: 'Luckin', kind: '校内商店' });
+  assert.equal(b.badge('  ', 'store', false), null);
+  assert.ok(w.includes('wx:if="{{buyBadge && !buyShopOpen}}" class="by-picked"') && w.includes('bindtap="buyShopEdit"') && w.includes('bindblur="buyShopBlur"'));
+  assert.ok(!w.includes("最多花多少钱？"), 'no separate spend-limit card');
+  const pay = w.indexOf('class="flow-card task-fee-card tp-card"');
+  assert.ok(w.indexOf('class="by-pay-input" type="digit" value="{{buyLimit}}" data-field="buyLimit" bindinput="buyField"') > pay, 'spend limit inside the Payment card');
+  assert.ok(w.includes('bindtap="buyNoteAdd"') && w.includes('<textarea wx:if="{{!buy || note || buyNoteOpen}}"'));
+  assert.ok(w.includes('class="by-sold"') && w.includes('bindtap="buySoldOutPick"'));
+  let cap; const keepPage = global.Page, keepWx = global.wx, pp = require.resolve('../pages/task-post/index');
+  global.Page = o => { cap = o; }; global.wx = global.wx || { getStorageSync() { return ''; }, setStorageSync() {}, removeStorageSync() {} };
+  delete require.cache[pp]; require(pp); global.Page = keepPage; global.wx = keepWx;
+  const pg = { ...cap, data: { zh: false, buyKind: 'store', buyShopName: '', buyShopOpen: true, buyNoteOpen: false }, setData(p, cb) { Object.assign(this.data, p); cb && cb(); }, trashTitle() {} };
+  pg.buyShopPick({ currentTarget: { dataset: { value: 'family' } } });
+  assert.equal(pg.data.buyShopOpen, false, 'a pick folds the card');
+  pg.buyShopEdit(); assert.equal(pg.data.buyShopOpen, true, 'Change opens it');
+  pg.data.buyShopName = ''; pg.buyShopBlur(); assert.equal(pg.data.buyShopOpen, true, 'an empty name keeps it open');
+  pg.data.buyShopName = 'Luckin'; pg.buyShopBlur(); assert.equal(pg.data.buyShopOpen, false, 'a typed name folds on blur');
+  pg.buyNoteAdd(); assert.equal(pg.data.buyNoteOpen, true);
+  console.log('shorter form ok');
+}
