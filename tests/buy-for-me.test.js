@@ -159,3 +159,11 @@ console.log('shops ok');
   pg.buyNoteAdd(); assert.equal(pg.data.buyNoteOpen, true);
   console.log('shorter form ok');
 }
+
+// 2026-12-08 (user): the list row button shows a picture icon, not a camera
+{
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8');
+  assert.ok(w.includes('bindtap="buyPhoto"><image class="by-pic-cam" src="/assets/icons/image-white.svg"'));
+  assert.ok(fs.existsSync('assets/icons/image-white.svg'));
+  console.log('picture icon ok');
+}

@@ -48,7 +48,7 @@
     <view class="by-list" aria-label="{{zh?'购物清单':'Shopping list'}}">
      <view wx:for="{{buyItems}}" wx:key="id" class="by-row">
       <view wx:if="{{item.photo}}" class="by-pic by-pic-on" role="button" aria-label="{{zh?'查看图片':'View the photo'}}" data-index="{{index}}" bindtap="buyPhotoView"><image class="by-pic-img" src="{{item.photo}}" mode="aspectFill"/><view class="by-pic-x" role="button" aria-label="{{zh?'删除图片':'Remove the photo'}}" data-index="{{index}}" catchtap="buyPhotoRemove">×</view></view>
-      <view wx:elif="{{buyPicLeft>0}}" class="by-pic" role="button" aria-label="{{zh?'给这一样加图片':'Add a photo of this item'}}" hover-class="gy-press" data-index="{{index}}" bindtap="buyPhoto"><image class="by-pic-cam" src="/assets/icons/camera-white.svg" mode="aspectFit"/></view>
+      <view wx:elif="{{buyPicLeft>0}}" class="by-pic" role="button" aria-label="{{zh?'给这一样加图片':'Add a photo of this item'}}" hover-class="gy-press" data-index="{{index}}" bindtap="buyPhoto"><image class="by-pic-cam" src="/assets/icons/image-white.svg" mode="aspectFit"/></view>
       <input always-embed class="by-name" value="{{item.name}}" data-index="{{index}}" bindinput="buyItemInput" focus="{{buyFocus===item.id}}" maxlength="30" placeholder="{{index===0?(zh?'例如：农夫山泉 1.5L':'e.g. Nongfu water 1.5L'):(zh?'还要买什么':'Something else')}}" placeholder-class="ue-ph" aria-label="{{zh?'第 '+(index+1)+' 样':'Item '+(index+1)}}"/>
       <view class="by-step">
        <view class="by-round {{item.qty<=1?'off':''}}" role="button" aria-label="{{zh?'少一个':'One less'}}" hover-class="gy-press" data-index="{{index}}" data-delta="-1" bindtap="buyQty">−</view>
@@ -59,7 +59,7 @@
      </view>
     </view>
     <view wx:if="{{buyItems.length<10}}" class="by-add" role="button" hover-class="tp-press" bindtap="buyItemAdd">{{zh?'+ 再加一样':'+ Add another item'}}</view>
-    <view class="tp-note">{{zh?'点相机加商品图，最多 3 张':'Tap the camera to add a photo, up to 3'}}</view>
+    <view class="tp-note">{{zh?'点蓝色图标加商品图片，最多 3 张':'Tap the blue icon to add a picture, up to 3'}}</view>
     <!-- 2026-12-08 (user, option C): what the runner does when something is sold out, decided before posting -->
     <view class="by-sold" role="radiogroup" aria-label="{{zh?'如果卖完了':'If something is sold out'}}">
      <text class="by-sold-label">{{zh?'卖完了':'If sold out'}}</text>
