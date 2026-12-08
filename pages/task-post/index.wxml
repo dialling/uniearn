@@ -27,7 +27,7 @@
        costs, then the same door card as Laundry. The price below is only the runnerʼs fee; the items are paid back by receipt. -->
   <block wx:if="{{buy}}">
    <view class="flow-card tp-card">
-    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/market.svg"/><text>{{zh?'去哪家店？':'Which shop?'}}</text></view>
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/map.svg"/><text>{{zh?'去哪家店？':'Which shop?'}}</text></view>
     <!-- 2026-12-08 (user) the kind as two icon cards like Offline/Online, then the shops as letter tiles, then the name box -->
     <view class="tp-modes by-kinds" role="radiogroup" aria-label="{{zh?'商店类型':'Kind of shop'}}">
      <view wx:for="{{buyKinds}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyKindPick"><image src="/assets/icons3d/{{item.icon}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>

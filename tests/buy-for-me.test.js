@@ -124,3 +124,13 @@ assert.equal(b.missing({ shopName: '  ' }, true, false), 'Choose or type a shop'
   assert.equal(pg.data.buyShopName, 'Campus bakery', 'but keeps a typed one');
 }
 console.log('shops ok');
+
+// 2026-12-08 (user): no repeated cart icon. Buy for me keeps the cart, Which shop? has the map, the kinds have a storefront and a bag
+{
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8');
+  assert.ok(w.includes(`icons3d/map.svg"/><text>{{zh?'去哪家店？':'Which shop?'}}`), 'Which shop? uses the map icon');
+  assert.deepEqual(b.kinds('', false).map(x => x.icon), ['store', 'takeout']);
+  assert.ok(fs.existsSync('assets/icons3d/store.svg'));
+  assert.equal((w.match(/icons3d\/market\.svg/g) || []).length, 1, 'the cart appears once on the form');
+  console.log('shop icons ok');
+}
