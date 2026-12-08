@@ -1,8 +1,10 @@
-// 2026-12-08 (user): Shopping → Buy for me (Group buy is coming soon). The student picks the kind of shop, writes a short
-// list with how many of each, says about how much the items cost, and picks their door (the Trash run / Laundry address).
-// Money: the order's price is only the runner fee. The runner pays at the shop first and is paid back for the items by the
-// receipt at handover (the server has no item-money field yet; README rule 4: no client workaround, so it stays outside).
-// No new order fields: the list, shop and estimate travel in the title, the door as dorm/room like Laundry.
+// 2026-12-08 (user): Shopping → Buy for me (Group buy is coming soon).
+// Money, option C (user chose it 2026-12-08): the student sets "spend up to ¥X" and pays it with the runner fee when posting;
+// the runner pays at the shop with their own money, then finishes with a photo of the receipt and the receipt total; on
+// confirm the runner should get the receipt total + the fee and the student the rest back.
+// SERVER STILL NEEDED (README rule 4): the server pays the whole order price to the runner and cannot refund the unspent part
+// yet. Until it can, the receipt total travels in the runner's completion note and the refund is only shown, not made.
+// No new order fields: shop, list, limit and the sold-out rule travel in the title; the door as dorm/room like Laundry.
 const enabled = serviceId => serviceId === 'market';
 const SHOPS = [
   ['campus', '校内超市', 'Campus shop'],
@@ -10,34 +12,78 @@ const SHOPS = [
   ['super', '大超市', 'Supermarket'],
   ['pharmacy', '药店', 'Pharmacy']
 ];
-const MAX_ITEMS = 10, MAX_QTY = 20, EST_MAX = 300, BIG = 100, MAX_PHOTOS = 3;
-const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+// what the runner does if something is sold out
+const SOLD_OUT = [
+  ['skip', '不买', 'skip it'],
+  ['similar', '买类似的', 'similar is fine'],
+  ['ask', '问我', 'message me']
+];
+const MAX_ITEMS = 10, MAX_QTY = 20, LIMIT_MAX = 300, BIG = 100, MAX_PHOTOS = 3;
+const cleanName = s => String(s || '').replace(/[,，、·]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
 const cleanQty = q => Math.max(1, Math.min(MAX_QTY, Math.floor(Number(q) || 1)));
+const money = n => { const s = (Math.round(n * 100) / 100).toFixed(2); return s.endsWith('.00') ? s.slice(0, -3) : s; };
+const cents = n => Math.round(Number(n) * 100);
 
 function shops(sel, zh) { return SHOPS.map(([id, z, e]) => ({ id, label: zh ? z : e, on: id === sel })); }
 function shopLabel(id, zh) { const s = SHOPS.find(x => x[0] === id); return s ? (zh ? s[1] : s[2]) : ''; }
-// the rows the student filled in (empty rows are left out)
-// 2026-12-08 (user): a row may have a photo of the product (up to 3 in all); a photo without a name is not sent
+function soldOuts(sel, zh) { return SOLD_OUT.map(([id, z, e]) => ({ id, label: zh ? z : e.charAt(0).toUpperCase() + e.slice(1), on: id === sel })); }
+function soldOutLabel(id, zh) { const s = SOLD_OUT.find(x => x[0] === id); return s ? (zh ? s[1] : s[2]) : ''; }
+// the rows the student filled in (empty rows are left out); a row may have a photo, up to 3 in all
 function items(list) { let n = 0; return (list || []).map(x => ({ name: cleanName(x && x.name), qty: cleanQty(x && x.qty), photo: x && x.photo ? String(x.photo) : '' })).filter(x => x.name).slice(0, MAX_ITEMS).map(x => x.photo && n < MAX_PHOTOS ? { ...x, pic: ++n } : { ...x, photo: '', pic: 0 }); }
-// the estimate: whole or .5 yuan up to ¥300; anything else is not valid
-function est(v) { const s = String(v == null ? '' : v).trim(); if (!s) return 0; const n = Number(s); return Number.isFinite(n) && n > 0 && n <= EST_MAX && Math.abs(Math.round(n * 100) - n * 100) < 1e-6 ? n : -1; }
-const money = n => { const s = (Math.round(n * 100) / 100).toFixed(2); return s.endsWith('.00') ? s.slice(0, -3) : s; };
+// a yuan amount from ¥1 to ¥300 with up to 2 decimals; '' → 0, anything else → -1
+function amount(v, max) { const s = String(v == null ? '' : v).trim(); if (!s) return 0; const n = Number(s); return Number.isFinite(n) && n >= 1 && n <= (max || LIMIT_MAX) && Math.abs(Math.round(n * 100) - n * 100) < 1e-6 ? n : -1; }
+const limit = v => amount(v, LIMIT_MAX);
 
 function title(sel, zh) {
-  const list = items(sel && sel.items), e = est(sel && sel.est), shop = shopLabel(sel && sel.shop, zh);
-  if (!shop || !list.length || e <= 0) return '';
+  const list = items(sel && sel.items), l = limit(sel && sel.limit), shop = shopLabel(sel && sel.shop, zh), rule = soldOutLabel((sel && sel.soldOut) || 'skip', zh);
+  if (!shop || !list.length || l <= 0) return '';
   const name = cleanName(sel.shopName), where = name ? (zh ? shop + '（' + name + '）' : shop + ' (' + name + ')') : shop;
   const what = list.map(x => x.name + ' ×' + x.qty + (x.pic ? (zh ? '（图' + x.pic + '）' : ' (photo ' + x.pic + ')') : '')).join(zh ? '、' : ', ');
-  return zh ? '帮我买 · ' + where + '：' + what + ' · 商品约 ¥' + money(e) + '，按小票结算'
-    : 'Buy for me · ' + where + ': ' + what + ' · items about ¥' + money(e) + ', paid back by receipt';
+  return zh ? '帮我买 · ' + where + '：' + what + ' · 最多花 ¥' + money(l) + ' · 缺货：' + rule
+    : 'Buy for me · ' + where + ': ' + what + ' · spend up to ¥' + money(l) + ' · if sold out: ' + rule;
 }
 function missing(sel, hasDoor, zh) {
   if (!shopLabel(sel && sel.shop, zh)) return zh ? '选一种商店' : 'Choose a kind of shop';
   if (!items(sel.items).length) return zh ? '写下要买什么' : 'Add something to buy';
-  const e = est(sel.est);
-  if (e < 0) return zh ? '商品金额在 ¥1–' + EST_MAX + ' 之间' : 'Items must cost ¥1–' + EST_MAX;
-  if (!e) return zh ? '写下商品大概多少钱' : 'Say about how much the items cost';
+  const l = limit(sel.limit);
+  if (l < 0) return zh ? '最多花 ¥1–' + LIMIT_MAX : 'Spend limit must be ¥1–' + LIMIT_MAX;
+  if (!l) return zh ? '写下最多花多少钱' : 'Set how much they can spend';
   if (!hasDoor) return zh ? '先添加宿舍地址' : 'Add your dorm address';
   return '';
 }
-module.exports = { enabled, SHOPS, MAX_ITEMS, MAX_QTY, EST_MAX, BIG, MAX_PHOTOS, shops, shopLabel, items, est, title, missing, money };
+
+// reading a Buy for me order back (either language), for the runner and the student
+const HEAD = /^\s*(?:Buy for me|帮我买)\s*·\s*/;
+const isBuy = t => HEAD.test(String(t || '')) && /(?:spend up to|最多花) ¥\d/.test(String(t || ''));
+function parse(t, zh, reward) {
+  const s = String(t || '');
+  if (!isBuy(s)) return null;
+  const body = s.replace(HEAD, '');
+  const m = body.match(/^(.*?)(?::|：)\s?(.*?)\s·\s(?:spend up to|最多花) ¥([\d.]+)(?:\s·\s(?:if sold out: |缺货：)(.*))?$/);
+  if (!m) return null;
+  const shopText = m[1].trim(), l = Number(m[3]) || 0;
+  const list = m[2].split(/, |、/).map(x => { const r = x.match(/^(.*?) ×(\d+)(?: \(photo (\d)\)|（图(\d)）)?$/); return r ? { name: r[1], qty: Number(r[2]), pic: Number(r[3] || r[4] || 0) } : { name: x, qty: 1, pic: 0 }; }).filter(x => x.name);
+  const shopId = (SHOPS.find(x => shopText.startsWith(x[1]) || shopText.startsWith(x[2])) || [])[0] || '';
+  const extra = shopId ? shopText.replace(SHOPS.find(x => x[0] === shopId)[1], '').replace(SHOPS.find(x => x[0] === shopId)[2], '').replace(/^\s*[(（]|[)）]\s*$/g, '').trim() : '';
+  const ruleId = (SOLD_OUT.find(x => (m[4] || '').trim() === x[1] || (m[4] || '').trim() === x[2]) || SOLD_OUT[0])[0];
+  const fee = Number.isFinite(Number(reward)) ? Math.max(0, (cents(reward) - cents(l)) / 100) : 0;
+  return {
+    shop: shopId ? shopLabel(shopId, zh) + (extra ? (zh ? '（' + extra + '）' : ' (' + extra + ')') : '') : shopText,
+    items: list.map((x, i) => ({ ...x, id: i, picText: x.pic ? (zh ? '图' + x.pic : 'Photo ' + x.pic) : '' })),
+    count: list.reduce((n, x) => n + x.qty, 0),
+    limit: l, limitText: money(l), fee, feeText: money(fee),
+    soldOut: ruleId, soldOutText: soldOutLabel(ruleId, zh)
+  };
+}
+
+// the runner's receipt total travels at the start of the completion note
+const RECEIPT = /^(?:小票金额|Receipt total) ¥([\d.]+)/;
+function receiptNote(total, memo, zh) { const m = String(memo || '').trim(); return (zh ? '小票金额 ¥' : 'Receipt total ¥') + money(total) + (m ? '\n' + m : ''); }
+function readReceipt(note) { const m = String(note || '').match(RECEIPT); return m ? Number(m[1]) : 0; }
+// what the money looks like once the receipt is in
+function settle(info, receipt) {
+  if (!info || !(receipt > 0)) return null;
+  const spent = Math.min(cents(receipt), cents(info.limit)), back = cents(info.limit) - spent, runner = spent + cents(info.fee);
+  return { spentText: money(spent / 100), backText: money(back / 100), back: back > 0, runnerText: money(runner / 100) };
+}
+module.exports = { enabled, SHOPS, SOLD_OUT, MAX_ITEMS, MAX_QTY, LIMIT_MAX, BIG, MAX_PHOTOS, shops, shopLabel, soldOuts, soldOutLabel, items, amount, limit, title, missing, isBuy, parse, receiptNote, readReceipt, settle, money };

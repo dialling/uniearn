@@ -33,7 +33,7 @@ const isTrash = t => !!require('./feature-flags').tcTrashForm && /^\s*(Trash run
 // No room (older title-only posts) → room '' and the page shows the title instead. Not a Trash run → null.
 function plate(r, zh, hideRoom) {
   // 2026-12-07: Laundry is collected from and returned to the same door, so it shows the same plaque
-  if (!r || !['trash', 'laundry'].includes(r.service)) return null;
+  if (!r || !['trash', 'laundry', 'buy'].includes(r.service)) return null; // 2026-12-08: Buy for me is brought to the same door
   const room = !hideRoom && validRoom(r.room) ? cleanRoom(r.room) : '';
   const floor = Number(r.floor) || campus.floorOfRoom(room) || 0;
   const out = {

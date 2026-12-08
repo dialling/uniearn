@@ -50,11 +50,17 @@
     </view>
     <view wx:if="{{buyItems.length<10}}" class="by-add" role="button" hover-class="tp-press" bindtap="buyItemAdd">{{zh?'+ 再加一样':'+ Add another item'}}</view>
     <view class="tp-note">{{zh?'点相机给商品加图片，最多 3 张，跑手照着买。':'Tap the camera to add a photo of the product, up to 3 in all, so your runner gets the right one.'}}</view>
+    <!-- 2026-12-08 (user, option C): what the runner does when something is sold out, decided before posting -->
+    <view class="lw-head lw-head-dry"><text class="lw-head-name">{{zh?'如果卖完了':'If something is sold out'}}</text></view>
+    <view class="lw-chips" role="radiogroup" aria-label="{{zh?'如果卖完了':'If something is sold out'}}">
+     <view wx:for="{{buySoldOuts}}" wx:key="id" class="lw-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buySoldOutPick"><text class="lw-chip-name">{{item.label}}</text></view>
+    </view>
    </view>
    <view class="flow-card tp-card">
-    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{zh?'商品大概多少钱？':'About how much do the items cost?'}}</text></view>
-    <view class="by-est {{buyEstBad?'bad':''}}"><text class="by-est-yuan">¥</text><input always-embed class="by-est-input" type="digit" value="{{buyEst}}" data-field="buyEst" bindinput="buyField" maxlength="6" placeholder="0" placeholder-class="by-est-ph" aria-label="{{zh?'商品大概金额':'Estimated item cost'}}"/></view>
-    <view class="tp-note {{buyEstBad?'lt-error':''}}">{{buyEstBad?(zh?'请写 ¥1–300 之间的金额。':'Enter an amount from ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 需要跑手先垫不少钱，接单的人可能会少一些。':'Over ¥100 is a lot for a runner to pay first, so fewer runners may take it.'):(zh?'跑手先在店里付钱，送到时你按小票把商品钱还给跑手。':'Your runner pays at the shop. When they bring it, pay them back what the receipt says.')}}</view>
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{zh?'最多花多少钱？':'How much can they spend?'}}</text></view>
+    <view class="by-est {{buyLimitBad?'bad':''}}"><text class="by-est-label">{{zh?'最多':'Up to'}}</text><text class="by-est-yuan">¥</text><input always-embed class="by-est-input" type="digit" value="{{buyLimit}}" data-field="buyLimit" bindinput="buyField" maxlength="6" placeholder="0" placeholder-class="by-est-ph" aria-label="{{zh?'最多花多少钱':'Spend limit'}}"/></view>
+    <view class="tp-note {{buyLimitBad?'lt-error':''}}">{{buyLimitBad?(zh?'请写 ¥1–300 之间的金额。':'Enter an amount from ¥1 to ¥300.'):(zh?'发布时先付这笔钱。跑手按小票花，没花完的退给你。':'You pay this now. Your runner spends by the receipt, and anything not spent comes back to you.')}}</view>
+    <view wx:if="{{buyBig && !buyLimitBad}}" class="tp-note">{{zh?'超过 ¥100 需要跑手先垫不少钱，接单的人可能会少一些。':'Over ¥100 is a lot for a runner to pay at the till, so fewer runners may take it.'}}</view>
    </view>
   </block>
   <!-- 2026-12-07 Laundry (user screenshots of the campus laundry app): the student picks the exact programs, with the machine
@@ -227,7 +233,7 @@
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center">{{buy?(zh?'这是跑腿费。商品钱另按小票付。':'This is the runner fee. The items are paid back by receipt.'):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
+  <view class="tp-note tp-center">{{buy?(validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：最多花 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'这是跑腿费，商品钱另算。':'This is the runner fee. The items are on top.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
  </view>
 
  <view class="flow-bottom task-bottom tp-bottom">

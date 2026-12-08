@@ -301,3 +301,7 @@
 .by-pic-img{width:64rpx;height:64rpx;border-radius:18rpx}
 .by-pic-x{position:absolute;top:-12rpx;right:-12rpx;width:32rpx;height:32rpx;border-radius:50%;background:#16181c;color:#fff;font-size:22rpx;line-height:1;display:flex;align-items:center;justify-content:center}
 .page-dark .by-pic-x{background:#f0f2ee;color:#16181c}
+
+/* 2026-12-08 (user, option C): "Up to ¥20" spend limit */
+.by-est-label{margin-right:8rpx;font-size:26rpx;font-weight:700;color:#6b6860}
+.page-dark .by-est-label{color:#a3a89f}

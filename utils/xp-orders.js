@@ -313,7 +313,7 @@ function toRequest(order, opts = {}) {
     night: order.type === 'night',
     title: order.title || '',
     // 2026-12-06: kind of task for its icon; guessed from the title until the server stores it (utils/trash-run.js)
-    service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : category === 'task' && require('./gym-coupon').isGym(order.title) ? 'gym' : category === 'task' && require('./laundry').isLaundry(order.title) ? 'laundry' : ''),
+    service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : category === 'task' && require('./gym-coupon').isGym(order.title) ? 'gym' : category === 'task' && require('./laundry').isLaundry(order.title) ? 'laundry' : category === 'task' && require('./buy-for-me').isBuy(order.title) ? 'buy' : ''),
     note: order.description || order.note || '',
     shop: order.shop || '',
     station,
@@ -368,6 +368,8 @@ function toRequest(order, opts = {}) {
     collected,
     arrived: !!order.arrived,
     photo: fullAvatar(order.delivery_photo || order.photo || ''),
+    // 2026-12-08: the runner's finishing note (the server keeps it as completion_note); Buy for me puts the receipt total in it
+    completionNote: String(order.completion_note || order.completionNote || ''),
     riderPhoto: riderPhotos[0] || '',
     riderPhotos,
     orderPictures,
