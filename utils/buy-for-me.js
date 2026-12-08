@@ -6,11 +6,11 @@
 // yet. Until it can, the receipt total travels in the runner's completion note and the refund is only shown, not made.
 // No new order fields: shop, list, limit and the sold-out rule travel in the title; the door as dorm/room like Laundry.
 const enabled = serviceId => serviceId === 'market';
+// 2026-12-08 (user): the real shops here, two convenience stores and the one supermarket
 const SHOPS = [
-  ['campus', '校内超市', 'Campus shop'],
-  ['store', '便利店', 'Convenience store'],
-  ['super', '大超市', 'Supermarket'],
-  ['pharmacy', '药店', 'Pharmacy']
+  ['seven', '7-11', '7-Eleven'],
+  ['family', '全家', 'FamilyMart'],
+  ['super', '超市', 'Supermarket']
 ];
 // what the runner does if something is sold out
 const SOLD_OUT = [
@@ -43,7 +43,7 @@ function title(sel, zh) {
     : 'Buy for me · ' + where + ': ' + what + ' · spend up to ¥' + money(l) + ' · if sold out: ' + rule;
 }
 function missing(sel, hasDoor, zh) {
-  if (!shopLabel(sel && sel.shop, zh)) return zh ? '选一种商店' : 'Choose a kind of shop';
+  if (!shopLabel(sel && sel.shop, zh)) return zh ? '选一家店' : 'Choose a shop';
   if (!items(sel.items).length) return zh ? '写下要买什么' : 'Add something to buy';
   const l = limit(sel.limit);
   if (l < 0) return zh ? '最多花 ¥1–' + LIMIT_MAX : 'Spend limit must be ¥1–' + LIMIT_MAX;

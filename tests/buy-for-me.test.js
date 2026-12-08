@@ -8,27 +8,27 @@ assert.equal(svc.service('market', true).label, '购物');
 assert.ok(b.enabled('market') && !b.enabled('laundry'));
 
 // 2026-12-08 (user, option C): a spend limit paid up front, a sold-out rule, receipt split at confirm
-const sel = { shop: 'store', shopName: 'FamilyMart', items: [{ name: ' Nongfu  water ', qty: 2 }, { name: '', qty: 3 }, { name: 'Bread', qty: 1 }], limit: '20', soldOut: 'similar' };
+const sel = { shop: 'family', items: [{ name: ' Nongfu  water ', qty: 2 }, { name: '', qty: 3 }, { name: 'Bread', qty: 1 }], limit: '20', soldOut: 'similar' };
 const en = b.title(sel, false), zhT = b.title({ ...sel, shopName: '', soldOut: 'ask' }, true);
-assert.equal(en, 'Buy for me · Convenience store (FamilyMart): Nongfu water ×2, Bread ×1 · spend up to ¥20 · if sold out: similar is fine');
-assert.equal(zhT, '帮我买 · 便利店：Nongfu water ×2、Bread ×1 · 最多花 ¥20 · 缺货：问我');
+assert.equal(en, 'Buy for me · FamilyMart: Nongfu water ×2, Bread ×1 · spend up to ¥20 · if sold out: similar is fine');
+assert.equal(zhT, '帮我买 · 全家：Nongfu water ×2、Bread ×1 · 最多花 ¥20 · 缺货：问我');
 assert.equal(b.title({ ...sel, limit: '' }, false), '', 'no limit, no title');
 assert.equal(b.title({ ...sel, shop: '' }, false), '', 'no shop, no title');
 assert.equal(b.title({ ...sel, items: [{ name: ' ' }] }, false), '', 'no item, no title');
 assert.equal(b.limit('12.5'), 12.5); assert.equal(b.limit(''), 0); assert.equal(b.limit('301'), -1); assert.equal(b.limit('abc'), -1); assert.equal(b.limit('1.234'), -1);
 assert.equal(b.items([{ name: 'x', qty: 99 }])[0].qty, b.MAX_QTY);
 assert.equal(b.items([{ name: 'a, b、c' }])[0].name, 'a b c', 'commas would split the list');
-assert.equal(b.missing({ shop: '' }, true, false), 'Choose a kind of shop');
-assert.equal(b.missing({ shop: 'store', items: [] }, true, false), 'Add something to buy');
-assert.equal(b.missing({ shop: 'store', items: [{ name: 'a' }], limit: '' }, true, false), 'Set how much they can spend');
-assert.equal(b.missing({ shop: 'store', items: [{ name: 'a' }], limit: '999' }, true, false), 'Spend limit must be ¥1–300');
-assert.equal(b.missing({ shop: 'store', items: [{ name: 'a' }], limit: '5' }, false, false), 'Add your dorm address');
-assert.equal(b.missing({ shop: 'store', items: [{ name: 'a' }], limit: '5' }, true, false), '');
+assert.equal(b.missing({ shop: '' }, true, false), 'Choose a shop');
+assert.equal(b.missing({ shop: 'seven', items: [] }, true, false), 'Add something to buy');
+assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '' }, true, false), 'Set how much they can spend');
+assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '999' }, true, false), 'Spend limit must be ¥1–300');
+assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '5' }, false, false), 'Add your dorm address');
+assert.equal(b.missing({ shop: 'seven', items: [{ name: 'a' }], limit: '5' }, true, false), '');
 // read back in either language, with the fee = order price − limit
 const p = b.parse(en, true, 22);
-assert.deepEqual([p.shop, p.items.map(x => x.name + x.qty).join('|'), p.limit, p.fee, p.soldOut, p.soldOutText], ['便利店（FamilyMart）', 'Nongfu water2|Bread1', 20, 2, 'similar', '买类似的']);
+assert.deepEqual([p.shop, p.items.map(x => x.name + x.qty).join('|'), p.limit, p.fee, p.soldOut, p.soldOutText], ['全家', 'Nongfu water2|Bread1', 20, 2, 'similar', '买类似的']);
 assert.equal(b.parse(zhT, false, 23.5).feeText, '3.50');
-assert.equal(b.parse('Buy for me · Convenience store: Water ×1 · items about ¥15, paid back by receipt', false, 2), null, 'older estimate posts stay plain tasks');
+assert.equal(b.parse('Buy for me · 7-Eleven: Water ×1 · items about ¥15, paid back by receipt', false, 2), null, 'older estimate posts stay plain tasks');
 assert.equal(b.parse('Trash run · Building 1 · Room 2', false, 2), null);
 // the receipt travels in the completion note; the split
 assert.equal(b.readReceipt(b.receiptNote(17.4, 'thanks', false)), 17.4);
@@ -58,7 +58,7 @@ console.log('buy-for-me ok');
 {
   const rows = b.items([{ name: 'a', photo: 'p1' }, { name: '', photo: 'lost' }, { name: 'b' }, { name: 'c', photo: 'p2' }, { name: 'd', photo: 'p3' }, { name: 'e', photo: 'p4' }]);
   assert.deepEqual(rows.map(x => x.pic), [1, 0, 2, 3, 0], 'numbered in order, a nameless row and a 4th photo are dropped');
-  assert.equal(b.title({ shop: 'store', items: [{ name: 'Water', qty: 1, photo: 'p' }, { name: 'Bread' }], limit: '5' }, false), 'Buy for me · Convenience store: Water ×1 (photo 1), Bread ×1 · spend up to ¥5 · if sold out: skip it');
+  assert.equal(b.title({ shop: 'seven', items: [{ name: 'Water', qty: 1, photo: 'p' }, { name: 'Bread' }], limit: '5' }, false), 'Buy for me · 7-Eleven: Water ×1 (photo 1), Bread ×1 · spend up to ¥5 · if sold out: skip it');
   assert.ok(w.includes('data-index="{{index}}" bindtap="buyPhoto"') && w.includes('data-index="{{index}}" catchtap="buyPhotoRemove"') && w.includes('data-index="{{index}}" bindtap="buyPhotoView"'), 'photo buttons bound with their row');
   assert.ok(w.includes('<view wx:if="{{!buy && !photos.length}}" class="tp-photo-add tr-photo-add"'), 'no second photo button in the note card');
   // tap the camera on row 2 with a stubbed photo picker: the photo lands on that row and in the orderʼs photos
@@ -71,7 +71,7 @@ console.log('buy-for-me ok');
   global.Page = keepPage; global.wx = keepWx;
   if (realUi) require.cache[uiPath] = realUi; else delete require.cache[uiPath];
   assert.ok(captured, 'page loaded');
-  const pg = { ...captured, data: { zh: false, buy: true, buyShop: 'store', buyLimit: '5', buyPicLeft: 3, trashDorm: '', trashRoom: '', buyItems: [{ id: 1, name: 'Water', qty: 1 }, { id: 2, name: 'Bread', qty: 1 }] }, setData(p, cb) { Object.assign(this.data, p); cb && cb(); }, handleTotal() {} };
+  const pg = { ...captured, data: { zh: false, buy: true, buyShop: 'seven', buyLimit: '5', buyPicLeft: 3, trashDorm: '', trashRoom: '', buyItems: [{ id: 1, name: 'Water', qty: 1 }, { id: 2, name: 'Bread', qty: 1 }] }, setData(p, cb) { Object.assign(this.data, p); cb && cb(); }, handleTotal() {} };
   pg.buyPhoto({ currentTarget: { dataset: { index: 1 } } }).then(() => {
     assert.equal(pg.data.buyItems[1].photo, 'tmp/pic.jpg'); assert.deepEqual(pg.data.photos, ['tmp/pic.jpg']); assert.equal(pg.data.buyPicLeft, 2);
     pg.buyPhotoRemove({ currentTarget: { dataset: { index: 1 } } });
@@ -94,3 +94,9 @@ console.log('buy-for-me ok');
   assert.ok(tr.plate({ service: 'buy', dorm: '1号楼', room: '942' }, false), 'door plaque for Buy for me');
 }
 console.log('buy-for-me option C ok');
+
+// 2026-12-08 (user): only 7-Eleven, FamilyMart and the one supermarket; no free-text shop name
+assert.deepEqual(b.shops('', false).map(x => x.label), ['7-Eleven', 'FamilyMart', 'Supermarket']);
+assert.deepEqual(b.shops('', true).map(x => x.label), ['7-11', '全家', '超市']);
+assert.ok(!fs.readFileSync('pages/task-post/index.wxml', 'utf8').includes('data-field="buyShopName"'));
+console.log('shops ok');
