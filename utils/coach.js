@@ -24,14 +24,11 @@ const TIPS = {
   ],
   parcel: [
     { target: '.notice-upload', pose: 'look', zh: ['上传截图就行', '上传驿站短信或取件 App 的截图，Yuni 会帮你识别驿站和取件码。只有接单的跑手能看到。'], en: ['Just upload a screenshot', 'Add a screenshot of the station SMS or app. Yuni reads the station and pickup codes for you. Only the runner who takes your order sees them.'] }
-  ],
-  task: [
-    { target: '.deadline-card', pose: 'think', zh: ['订单会展示到什么时候？', '到截止时间仍无人接单，订单会从接单大厅移除，并自动关闭、全额退款。如果你要求跑手在指定时间前完成任务，请在任务描述中写明。'], en: ['How long will your order stay listed?', 'If no runner accepts by the deadline, your order will be removed from the order hall and closed automatically with a full refund. If the task needs to be completed by a specific time, please include that time in the task description.'] }
   ]
 };
 const who = () => { const p = store.get().profile || {}; return p.accountId || 'local'; };
 // Bump a version when a tip set changes so everyone sees the new one once.
-const VERSION = { night: 1, trip: 2, takeaway: 2, parcel: 2, task: 2 }, key = n => VERSION[n] ? n + '@' + VERSION[n] : n;
+const VERSION = { night: 1, trip: 2, takeaway: 2, parcel: 2 }, key = n => VERSION[n] ? n + '@' + VERSION[n] : n;
 function seen(name) { return ((store.get().coachSeen || {})[who()] || []).includes(key(name)); }
 function mark(name) { const k = key(name); store.update(s => { const id = who(), all = { ...(s.coachSeen || {}) }; all[id] = (all[id] || []).filter(n => n !== k).concat(k); s.coachSeen = all; }); }
 function reset() { store.update(s => { const all = { ...(s.coachSeen || {}) }; delete all[who()]; s.coachSeen = all; }); }

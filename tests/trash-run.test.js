@@ -13,7 +13,7 @@ const wxml=fs.readFileSync(path.join(root,'pages/task-post/index.wxml'),'utf8');
 const trash=wxml.slice(wxml.indexOf('<block wx:if="{{trash||laundry||buy}}">'),wxml.indexOf('<block wx:elif="{{gym}}">'));
 assert.ok(trash.includes('wx:for="{{trashAddrs}}"')&&trash.includes('data-id="{{item.id}}" bindtap="trashPick"'),'saved dorm addresses, tap to choose');
 assert.ok(trash.includes('bindtap="trashAdd"')&&trash.includes('class="tr-change" role="button" bindtap="trashManage"')&&trash.includes('{{item.place}}')&&trash.includes('{{item.genderLabel}}'));
-assert.ok(wxml.includes('<view wx:if="{{!tripId && !trash && !gym && !laundry}}" class="flow-card deadline-card">'),'no deadline on Trash run (or Gym coupon, Laundry)');
+assert.ok(!wxml.includes('deadline-card'),'no deadline card on any task (removed 2026-12-08)');
 assert.ok(trash.includes('data-field="note" bindinput="text"')&&trash.includes('bindtap="handlePhoto"'));
 assert.ok(!trash.includes('setTaskMode'),'no Offline/Online choice on the trash form');
 assert.ok(wxml.includes('<view wx:else class="flow-card tp-card">'),'the normal task card stays for other tasks');

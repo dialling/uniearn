@@ -191,24 +191,7 @@
    <view class="tp-note">{{photos.length}}/3 {{zh?'，点照片右上角的 × 删除':', tap × to remove a photo'}}</view>
   </block>
  </view>
-
- <!-- 2 When -->
- <view wx:if="{{!tripId && !trash && !gym && !laundry}}" class="flow-card deadline-card">
-  <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{ui.doneBy}}</text></view>
-  <view class="tp-seg" role="radiogroup">
-   <view class="tp-seg-item {{deadlineMode==='none'?'on':''}}" role="radio" aria-checked="{{deadlineMode==='none'}}" data-mode="none" bindtap="setDeadlineMode">{{ui.noDeadline}}</view>
-   <view class="tp-seg-item {{deadlineMode==='timed'?'on':''}}" role="radio" aria-checked="{{deadlineMode==='timed'}}" data-mode="timed" bindtap="setDeadlineMode">{{ui.withDeadline}}</view>
-  </view>
-  <block wx:if="{{deadlineMode==='timed'}}">
-   <!-- Full-width rows (approved 2026-11-15); each opens WeChat's own wheel: date = month | day | year, time = hour | minute | AM/PM. -->
-   <view class="tp-pickers">
-    <picker mode="date" value="{{deadlineDate}}" start="{{today}}" bindchange="deadlineDateChange"><view class="tp-picker"><text class="tp-picker-label">{{ui.date}}</text><text class="tp-picker-value">{{deadlineDate}}</text><view class="tp-chev"/></view></picker>
-    <picker mode="time" value="{{deadlineTime}}" bindchange="deadlineTimeChange"><view class="tp-picker"><text class="tp-picker-label">{{ui.time}}</text><text class="tp-picker-value">{{deadlineTime}}</text><view class="tp-chev"/></view></picker>
-   </view>
-   <view class="deadline-policy tp-policy"><text class="tp-policy-icon">i</text><text>{{ui.closeHint}}</text></view>
-  </block>
-  <view wx:else class="deadline-policy no-deadline-active"><text class="tp-policy-icon">✓</text><text>{{ui.noDeadlineActiveHint}}</text></view>
- </view>
+ <!-- 2026-12-08 (user): Acceptance deadline card removed; every task is posted with no deadline (deadlineMode stays 'none') -->
 
  <!-- 2026-11-26 phone: required like the parcel and takeaway forms -->
  <!-- 2026-12-07 (user): Laundry hides the phone (it is in the address info); it comes back only when no valid number is saved -->
@@ -242,5 +225,4 @@
  </view>
 </view>
 <yuni-assistant topic=""/>
-<coach-tip name="task" when="{{!tripId}}"/>
 </view>
