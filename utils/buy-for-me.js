@@ -13,6 +13,8 @@ const KINDS = [
   ['store', '便利店', 'Convenience store', [['seven', '7-11', '7-Eleven'], ['family', '全家', 'FamilyMart'], ['super', '超市', 'Supermarket']]],
   ['campus', '校内商店', 'Campus shop', [['molly', '茉莉奶白', 'Molly Tea'], ['mcd', '麦当劳', "McDonald's"]]]
 ];
+const KIND_ICON = { store: 'market', campus: 'takeout' };
+const MARK = { seven: ['7', 'g'], family: ['F', 'b'], super: ['S', 'o'], molly: ['M', 'g'], mcd: ['M', 'y'] };
 const SHOPS = KINDS.reduce((all, k) => all.concat(k[3]), []);
 // what the runner does if something is sold out
 const SOLD_OUT = [
@@ -26,9 +28,9 @@ const cleanQty = q => Math.max(1, Math.min(MAX_QTY, Math.floor(Number(q) || 1)))
 const money = n => { const s = (Math.round(n * 100) / 100).toFixed(2); return s.endsWith('.00') ? s.slice(0, -3) : s; };
 const cents = n => Math.round(Number(n) * 100);
 
-function kinds(sel, zh) { return KINDS.map(([id, z, e]) => ({ id, label: zh ? z : e, on: id === sel })); }
+function kinds(sel, zh) { return KINDS.map(([id, z, e]) => ({ id, label: zh ? z : e, icon: KIND_ICON[id], on: id === sel })); }
 // the named shops of one kind; a chip is on while the name box says its name (in either language)
-function shops(kind, name, zh) { const k = KINDS.find(x => x[0] === kind), n = shopName(name).toLowerCase(); return k ? k[3].map(([id, z, e]) => ({ id, label: zh ? z : e, on: !!n && (n === z.toLowerCase() || n === e.toLowerCase()) })) : []; }
+function shops(kind, name, zh) { const k = KINDS.find(x => x[0] === kind), n = shopName(name).toLowerCase(); return k ? k[3].map(([id, z, e]) => ({ id, label: zh ? z : e, mark: MARK[id][0], tint: MARK[id][1], on: !!n && (n === z.toLowerCase() || n === e.toLowerCase()) })) : []; }
 function shopLabel(id, zh) { const s = SHOPS.find(x => x[0] === id); return s ? (zh ? s[1] : s[2]) : ''; }
 // what the student typed, safe for the title (no list separators or colons); a known shop shows in the reader's language
 function shopName(v) { return String(v || '').replace(/[,，、·:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); }
