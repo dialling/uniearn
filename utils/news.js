@@ -131,6 +131,13 @@ async function call(action,extra={}){
   };
 }
 
+function formatDate(item){
+  if(!item||item.permanent)return '';
+  const ts=Number(item.publishedAt);
+  if(!Number.isFinite(ts)||ts<=0||ts>=4000000000000)return '';
+  return new Date(ts+28800000).toISOString().slice(0,10);
+}
+
 async function display(items,zh){
   const ids=[...new Set(items.filter(x=>!x.coverURL&&x.cover&&!resolveMediaUrl(x.cover)).map(x=>x.cover).filter(Boolean))];
   let urls={};
@@ -144,7 +151,7 @@ async function display(items,zh){
       title:(zh?x.titleZh:x.titleEn)||x.titleZh||x.titleEn,
       body:(zh?x.bodyZh:x.bodyEn)||x.bodyZh||x.bodyEn,
       coverURL:x.coverURL||resolveMediaUrl(x.cover)||urls[x.cover]||'',
-      date:new Date(x.publishedAt+28800000).toISOString().slice(0,10),
+      date:formatDate(x),
     };
   });
 }
