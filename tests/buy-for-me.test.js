@@ -168,3 +168,10 @@ console.log('shops ok');
   assert.ok(w.includes('<input always-embed class="by-item"') && !w.includes('<input always-embed class="by-name" value="{{item.name}}"'), 'item box no longer shares the shop name box style');
   console.log('picture icon ok');
 }
+
+// 2026-12-08 (user): + Add item sits on the right of the list footer
+{
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), f = w.indexOf('class="by-foot"');
+  assert.ok(f > 0 && w.indexOf('class="by-pic-left"', f) < w.indexOf('class="by-add"', f), 'pictures count left, Add item right');
+  console.log('add item right ok');
+}

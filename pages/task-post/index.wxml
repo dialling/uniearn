@@ -59,8 +59,8 @@
       <view wx:if="{{buyItems.length>1}}" class="by-x" role="button" aria-label="{{zh?'删除这一样':'Remove this item'}}" hover-class="gy-press" data-index="{{index}}" bindtap="buyItemRemove">×</view>
      </view>
     </view>
-    <!-- 2026-12-08 (user): a light add link; the picture tiles explain themselves, so no hint line -->
-    <view class="by-foot"><view wx:if="{{buyItems.length<10}}" class="by-add" role="button" hover-class="tp-press" bindtap="buyItemAdd">{{zh?'+ 再加一样':'+ Add item'}}</view><text class="by-pic-left">{{zh?'图片 '+(3-buyPicLeft)+'/3':'Pictures '+(3-buyPicLeft)+'/3'}}</text></view>
+    <!-- 2026-12-08 (user): pictures count on the left, a light + Add item link on the right; no hint line -->
+    <view class="by-foot"><text class="by-pic-left">{{zh?'图片 '+(3-buyPicLeft)+'/3':'Pictures '+(3-buyPicLeft)+'/3'}}</text><view wx:if="{{buyItems.length<10}}" class="by-add" role="button" hover-class="tp-press" bindtap="buyItemAdd">{{zh?'+ 再加一样':'+ Add item'}}</view></view>
     <!-- 2026-12-08 (user, option C): what the runner does when something is sold out, decided before posting -->
     <view class="by-sold" role="radiogroup" aria-label="{{zh?'如果卖完了':'If something is sold out'}}">
      <text class="by-sold-label">{{zh?'卖完了':'If sold out'}}</text>
