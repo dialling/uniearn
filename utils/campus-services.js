@@ -7,7 +7,7 @@ const SERVICES = [
   { id: 'trash', icon: 'trash', zh: '扔垃圾', en: 'Trash run', startZh: '扔垃圾：', startEn: 'Trash run: ', hintZh: '写清垃圾在哪、有几袋、什么时候拿', hintEn: 'Say where the bags are, how many, and when to collect them' },
   { id: 'gym', icon: 'gym', zh: '健身券', en: 'Gym coupon', startZh: '健身券：', startEn: 'Gym coupon: ', hintZh: '写清要买还是卖、几张、价格', hintEn: 'Say if you are buying or selling, how many, and your price' },
   { id: 'laundry', icon: 'laundry', zh: '洗衣服', en: 'Laundry', startZh: '洗衣服：', startEn: 'Laundry: ', hintZh: '写清衣服在哪、洗完送回哪里', hintEn: 'Say where the clothes are and where to bring them back' },
-  { id: 'market', icon: 'market', zh: '超市代买', en: 'Supermarket', startZh: '超市代买：', startEn: 'Supermarket: ', hintZh: '写清要买什么、去哪家超市', hintEn: 'List what to buy and which supermarket' },
+  { id: 'market', icon: 'market', zh: '购物', en: 'Shopping', startZh: '帮我买：', startEn: 'Buy for me: ', hintZh: '写清要买什么、去哪家店', hintEn: 'List what to buy and which shop' }, // 2026-12-08 (user): was Supermarket; inside are Group buy and Buy for me
   { id: 'carpool', icon: 'carpool', zh: '拼车', en: 'Car pool', startZh: '拼车：', startEn: 'Car pool: ', hintZh: '写清出发地、目的地、时间和人数', hintEn: 'Say from where, to where, when, and how many seats' },
   { id: 'task', icon: 'task', url: '/pages/task-post/index', zh: '其他任务', en: 'Other task' }
 ];
