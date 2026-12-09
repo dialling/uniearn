@@ -59,7 +59,7 @@ assert.equal(c.label(c.toList('together'), 'tc', false), 'TC campus');
 assert.deepEqual(c.toList('together')[2], ['szc', '苏州中心', 'Suzhou Center'], 'Suzhou Center after the campuses');
 // 2026-12-10 (user, redesign): one set of places (no clipped rows); a chosen place is marked as the pick-up or the destination
 assert.ok(j.includes("carPlaces:c.placeChips(a.carMode,a.carFrom,a.carTo,a.zh)"));
-assert.deepEqual(c.places('together').map(p => p[0]), ['sip', 'tc', 'szc', 'gate', 'dorm', 'tcs', 'tcss', 'hq', 'sz'], 'no duplicates');
+assert.deepEqual(c.places('together').map(p => p[0]), ['sip', 'tc', 'szc', 'gate', 'dorm', 'tcs', 'tcss', 'hq'], 'no duplicates; Suzhou city removed 2026-12-10 (user)');
 assert.deepEqual(c.placeChips('together', 'SIP campus', 'TC campus', false).slice(0, 3).map(p => p.role), ['from', 'to', '']);
 { // tapping a place: fills the empty box, then the next; tapping it again clears it
   let data = { carMode: 'together', carFrom: '', carTo: '', zh: false };
