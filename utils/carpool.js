@@ -15,8 +15,9 @@ const places = m => { const seen = {}; return fromList(m).concat(toList(m)).filt
 const placeChips = (m, from, to, zh) => places(m).map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, role: place(from) === label ? 'from' : place(to) === label ? 'to' : '' }; });
 // 2026-12-09 (user): two ways. Take me to: a student with a car drives you. Go together: find students going the same
 // way and share the ride. The count is people riding (take, counting you) or people wanted (together, not counting you).
-const MODES = [['take', '送我去', 'Take me to'], ['together', '找人同路', 'Go together']];
-const HEADS = { take: ['拼车·送我去：', 'Car pool · Take me to: '], together: ['拼车·找同路：', 'Car pool · Go together: '] };
+// 2026-12-10 (user): Take me to → Get a ride (找人送我), a plainer name for asking someone to take you
+const MODES = [['take', '找人送我', 'Get a ride'], ['together', '找人同路', 'Go together']];
+const HEADS = { take: ['拼车·找人送我：', 'Car pool · Get a ride: '], together: ['拼车·找同路：', 'Car pool · Go together: '] };
 const MAX_SEATS = 4, MAX_WANTED = 3;
 const mode = m => (m === 'together' ? 'together' : 'take');
 const modes = (sel, zh) => MODES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: mode(sel) === id }));
@@ -25,7 +26,7 @@ const place = s => String(s || '').replace(/[·→:：]/g, ' ').replace(/\s+/g, 
 // Either allow one person; Car allows up to 4.
 const VEHICLES = [['car', '汽车', 'Car'], ['ebike', '电动车', 'E-bike'], ['either', '都可以', 'Either']];
 const vehicle = v => (v === 'car' || v === 'ebike' ? v : 'either');
-const vehicles = (sel, zh) => VEHICLES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: vehicle(sel) === id }));
+const vehicles = (sel, zh) => VEHICLES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, cap: id === 'car' ? (zh ? '最多 4 人' : 'Up to 4') : (zh ? '1 人' : '1 person'), on: vehicle(sel) === id }));
 const vehicleText = (v, zh) => ({ car: zh ? '汽车' : 'by car', ebike: zh ? '电动车' : 'by e-bike', either: zh ? '汽车或电动车' : 'car or e-bike' })[vehicle(v)];
 const maxSeats = (m, v) => (mode(m) === 'together' ? MAX_WANTED : vehicle(v) === 'car' ? MAX_SEATS : 1);
 const seats = (n, m, v) => Math.max(1, Math.min(maxSeats(m, v), Math.floor(Number(n) || 1)));
@@ -49,7 +50,7 @@ function parse(t) {
   const s = String(t || '');
   if (!isCarpool(s)) return null;
   const m = /^(Car pool · Go together: |拼车·找同路：)/.test(s) ? 'together' : 'take';
-  const parts = s.replace(/^(Car pool · (Take me to|Go together): |拼车·(送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
+  const parts = s.replace(/^(Car pool · (Get a ride|Take me to|Go together): |拼车·(找人送我|送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
   return { mode: m, from: route[0] || '', to: route[1] || '', when: parts[1] || '', vehicle: parts.length > 3 ? parts[2] : '', seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
 module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, places, placeChips, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };

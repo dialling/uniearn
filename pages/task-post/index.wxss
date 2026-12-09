@@ -414,17 +414,24 @@
 .cp-free-name{font-size:29rpx;font-weight:800;color:#1f231e}
 .page-dark .cp-free-name{color:#eef0ea}
 
-/* 2026-12-10 (user): Take me to: Car / E-bike / Either as 3D icon tiles */
-.cp-ride{margin-top:24rpx;padding-top:24rpx;border-top:2rpx solid #efede7}
-.cp-rides{display:flex;gap:14rpx;margin-top:16rpx}
-.cp-ride-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6rpx;padding:16rpx 8rpx 14rpx;border-radius:26rpx;background:#fff;border:3rpx solid #e8e5dc}
+/* 2026-12-10 (user): Get a ride: Car / E-bike / Either as 3D icon tiles. Each icon stands on a soft round
+   plate; the chosen tile turns green with a tick; the line under the name says how many people it takes */
+.cp-ride{margin-top:26rpx;padding-top:26rpx;border-top:2rpx solid #efede7}
+.cp-rides{display:flex;gap:14rpx;margin-top:18rpx}
+.cp-ride-item{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:18rpx 6rpx 18rpx;border-radius:28rpx;background:#fff;border:3rpx solid #ebe8e0;transition:var(--ue-transition,border-color .14s ease,background .14s ease)}
 .cp-ride-item.on{background:#f1f7f3;border-color:#1d6b47}
-.cp-ride-pic{position:relative;width:120rpx;height:84rpx}
-.cp-ride-img{position:absolute;left:18rpx;top:0;width:84rpx;height:84rpx}
-.cp-ride-a{left:-2rpx;top:6rpx;width:72rpx;height:72rpx}
-.cp-ride-b{left:50rpx;top:10rpx;width:70rpx;height:70rpx}
-.cp-ride-name{font-size:25rpx;font-weight:750;color:#4c5148}
-.cp-ride-item.on .cp-ride-name{color:#1d6b47}
+.cp-ride-pic{position:relative;width:132rpx;height:96rpx;margin-bottom:8rpx}
+.cp-ride-pic::before{content:'';position:absolute;left:16rpx;right:16rpx;bottom:2rpx;height:46rpx;border-radius:50%;background:#f3f1ea}
+.cp-ride-item.on .cp-ride-pic::before{background:#dcebe2}
+.cp-ride-img{position:absolute;left:22rpx;top:0;width:88rpx;height:88rpx}
+.cp-ride-a{left:0;top:8rpx;width:74rpx;height:74rpx}
+.cp-ride-b{left:56rpx;top:12rpx;width:72rpx;height:72rpx}
+.cp-ride-name{font-size:27rpx;font-weight:800;color:#1f231e;line-height:1.3}
+.cp-ride-cap{font-size:21rpx;font-weight:600;color:#8a877e;line-height:1.4}
+.cp-ride-item.on .cp-ride-name,.cp-ride-item.on .cp-ride-cap{color:#1d6b47}
+.cp-ride-tick{position:absolute;top:12rpx;right:12rpx;width:34rpx;height:34rpx;border-radius:50%;background:#1d6b47}
+.cp-ride-tick::after{content:'';position:absolute;left:12rpx;top:7rpx;width:8rpx;height:14rpx;border:solid #fff;border-width:0 4rpx 4rpx 0;transform:rotate(45deg)}
 .page-dark .cp-ride-item{background:#262b25;border-color:#3d443c}
 .page-dark .cp-ride-item.on{background:#203a2c;border-color:#3f9a6b}
-.page-dark .cp-ride-name{color:#d5d9d0}
+.page-dark .cp-ride-pic::before{background:#30362f}
+.page-dark .cp-ride-name{color:#eef0ea}

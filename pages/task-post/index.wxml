@@ -186,7 +186,7 @@
  <block wx:elif="{{car}}">
   <!-- 2026-12-09 (user): two ways to go: a ride from a student with a car, or friends going the same way -->
   <view class="tp-modes sh-modes cp-modes" role="radiogroup" aria-label="{{zh?'怎么去':'How to go'}}">
-   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'steering'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
+   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'pickme'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/map.svg"/><text>{{zh?'从哪里到哪里？':'Where from, where to?'}}</text></view>
@@ -216,11 +216,13 @@
      <view wx:for="{{carVehicles}}" wx:key="id" class="cp-ride-item {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carVehiclePick">
       <view class="cp-ride-pic"><image wx:if="{{item.id!=='either'}}" class="cp-ride-img" mode="aspectFit" src="/assets/icons3d/{{item.id==='car'?'carpool':'ebike'}}.svg"/><block wx:else><image class="cp-ride-img cp-ride-a" mode="aspectFit" src="/assets/icons3d/carpool.svg"/><image class="cp-ride-img cp-ride-b" mode="aspectFit" src="/assets/icons3d/ebike.svg"/></block></view>
       <text class="cp-ride-name">{{item.label}}</text>
+      <text class="cp-ride-cap">{{item.cap}}</text>
+      <view wx:if="{{item.on}}" class="cp-ride-tick" aria-hidden="true"/>
      </view>
     </view>
    </view>
-   <view class="cp-seats">
-    <view class="cp-seats-text"><text class="cp-seats-name">{{carMode==='together'?(zh?'想找几个人':'People wanted'):(zh?'几个人坐车':'People riding')}}</text><text class="cp-seats-sub">{{carMode==='together'?(zh?'不算你自己':'Not counting you'):carVehicle!=='car'?(zh?'电动车只能带一个人':'An e-bike carries one person'):(zh?'算上你自己':'Count yourself')}}</text></view>
+   <view wx:if="{{carMode==='together' || carVehicle==='car'}}" class="cp-seats">
+    <view class="cp-seats-text"><text class="cp-seats-name">{{carMode==='together'?(zh?'想找几个人':'People wanted'):(zh?'几个人坐车':'People riding')}}</text><text class="cp-seats-sub">{{carMode==='together'?(zh?'不算你自己':'Not counting you'):(zh?'算上你自己':'Count yourself')}}</text></view>
     <view class="cp-stepper" role="group" aria-label="{{zh?'人数':'People'}}: {{carSeats}}">
      <view class="cp-step {{carSeats<=1?'off':''}}" role="button" aria-label="{{zh?'少一个':'One fewer'}}" hover-class="gy-press" data-step="-1" bindtap="carSeat">−</view>
      <text class="cp-seat-num">{{carSeats}}</text>
