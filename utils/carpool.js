@@ -6,6 +6,10 @@ const enabled = serviceId => serviceId === 'carpool';
 // quick picks under each box; the boxes stay editable for any other place
 const FROM = [['gate', '校门口', 'Campus gate'], ['dorm', '宿舍区', 'Dorm area'], ['tcs', '太仓站', 'Taicang Station']];
 const TO = [['tcs', '太仓站', 'Taicang Station'], ['tcss', '太仓南站', 'Taicang South Station'], ['hq', '上海虹桥', 'Shanghai Hongqiao'], ['sz', '苏州市区', 'Suzhou city'], ['gate', '校门口', 'Campus gate']];
+// 2026-12-10 (user): many students move between the SIP and Taicang campuses, so Go together shows both campuses first
+const CAMPUSES = [['sip', '园区校区', 'SIP campus'], ['tc', '太仓校区', 'TC campus']];
+const fromList = m => (m === 'together' ? CAMPUSES.concat(FROM) : FROM);
+const toList = m => (m === 'together' ? CAMPUSES.concat(TO) : TO);
 // 2026-12-09 (user): two ways. Take me to: a student with a car drives you. Go together: find students going the same
 // way and share the ride. The count is people riding (take, counting you) or people wanted (together, not counting you).
 const MODES = [['take', '送我去', 'Take me to'], ['together', '找人同路', 'Go together']];
@@ -38,4 +42,4 @@ function parse(t) {
   const parts = s.replace(/^(Car pool · (Take me to|Go together): |拼车·(送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
   return { mode: m, from: route[0] || '', to: route[1] || '', when: (parts.length > 3 ? parts.slice(1, -1) : parts.slice(1, 2)).join(' · '), seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
-module.exports = { enabled, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };
+module.exports = { enabled, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };

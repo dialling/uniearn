@@ -51,4 +51,10 @@ assert.equal(require('../utils/feature-flags').carpoolFree, false, 'stays off un
 assert.ok(w.includes("<view wx:if=\"{{car && carMode==='together'}}\" class=\"flow-card tp-card cp-free\">") && w.includes('<view wx:else class="flow-card task-fee-card tp-card">'), 'free card replaces the price card');
 assert.ok(fs.readFileSync('utils/xp-orders.js', 'utf8').includes('if (data.free === true) { body.price_cents = 0; body.unit_reward_cents = 0; body.free = true; }'));
 assert.ok(fs.existsSync('docs/carpool-server.md'));
+// 2026-12-10 (user): Go together lists SIP campus and TC campus first, in both rows; Take me to does not
+assert.deepEqual(c.fromList('together').slice(0, 2).map(p => p[2]), ['SIP campus', 'TC campus']);
+assert.deepEqual(c.toList('together').slice(0, 2).map(p => p[1]), ['园区校区', '太仓校区']);
+assert.ok(!c.fromList('take').some(p => p[0] === 'sip') && !c.toList('take').some(p => p[0] === 'tc'));
+assert.equal(c.label(c.toList('together'), 'tc', false), 'TC campus');
+assert.ok(j.includes("carFromChips:c.chips(c.fromList(a.carMode),") && j.includes("c.label(field==='carFrom'?c.fromList(this.data.carMode):c.toList(this.data.carMode),"));
 console.log('carpool ok');
