@@ -181,7 +181,9 @@
       "root": "pages/night-market",
       "name": "night-market",
       "pages": [
-        "index"
+        "index",
+        "menu",
+        "checkout"
       ]
     },
     {

@@ -112,7 +112,15 @@ assert.equal(nm.isWithinBusinessHours('20:00–次日04:00', Date.parse('2026-12
 assert.equal(nm.isWithinBusinessHours('23:30–次日02:00', Date.parse('2026-12-09T21:00:00+08:00')), false, '21:00 is closed for 23:30-02:00');
 assert.equal(nm.isWithinBusinessHours('23:30–次日02:00', Date.parse('2026-12-10T00:30:00+08:00')), true, '00:30 is open for 23:30-02:00');
 
-// 7. Templates wire dual amount card in jobs, checklist + receipts in trip, manual fallback in night-market, and breakdown in request
+// 7. Native 3-page stack (index -> menu -> checkout + manual order via navigateTo) so back returns step-by-step
+const appJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../app.json'), 'utf8'));
+const nmSub = (appJson.subpackages || []).find(s => s.root === 'pages/night-market');
+assert(nmSub && nmSub.pages.includes('index') && nmSub.pages.includes('menu') && nmSub.pages.includes('checkout'));
+const nmIndexJs = fs.readFileSync(path.join(__dirname, '../pages/night-market/index.js'), 'utf8');
+assert(nmIndexJs.includes("nav.navigateTo({ url: '/pages/night-market/menu?shopId='"));
+assert(nmIndexJs.includes("nav.navigateTo({ url: '/pages/takeaway/index?night=1"));
+const nmMenuJs = fs.readFileSync(path.join(__dirname, '../pages/night-market/menu.js'), 'utf8');
+assert(nmMenuJs.includes("nav.navigateTo({ url: '/pages/night-market/checkout' })"));
 const nmWxml = fs.readFileSync(path.join(__dirname, '../pages/night-market/index.wxml'), 'utf8');
 assert(nmWxml.includes('没有找到想要的店铺，自己去下单'));
 assert(nmWxml.includes('goCustomNightOrder'));
