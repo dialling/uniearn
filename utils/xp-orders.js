@@ -371,6 +371,8 @@ function toRequest(order, opts = {}) {
     collected,
     arrived: !!order.arrived,
     photo: fullAvatar(order.delivery_photo || order.photo || ''),
+    // 2026-12-10: Buy for me sends two finishing photos, [receipt, at the door] (docs/buy-for-me-server.md)
+    deliveryPhotos: fullMediaList(Array.isArray(order.delivery_photos) ? order.delivery_photos : []),
     // 2026-12-08: the runner's finishing note (the server keeps it as completion_note); Buy for me puts the receipt total in it
     completionNote: String(order.completion_note || order.completionNote || ''),
     riderPhoto: riderPhotos[0] || '',
@@ -986,8 +988,9 @@ async function runAct(action, payload = {}) {
     if (action === 'taskDone' || (row && row.status === 'taken')) {
       await api.post('/api/orders/' + id + '/status', { status: 'picked_up' }).catch(() => null);
     }
-    const res = await api.post('/api/orders/' + id + '/status', { status: 'completed', photo: payload.photo || '', note: payload.note || '' });
-    updateRequestLocally(reqId, { status: 'delivered', deliveredAt: Date.now(), ...(payload.photo ? { photo: fullAvatar(payload.photo) } : {}), ...(payload.note ? { completionNote: payload.note } : {}) });
+    const photos = Array.isArray(payload.photos) ? payload.photos.filter(Boolean) : [];
+    const res = await api.post('/api/orders/' + id + '/status', { status: 'completed', photo: payload.photo || '', note: payload.note || '', ...(photos.length > 1 ? { photos } : {}) });
+    updateRequestLocally(reqId, { status: 'delivered', deliveredAt: Date.now(), ...(payload.photo ? { photo: fullAvatar(payload.photo) } : {}), ...(photos.length > 1 ? { deliveryPhotos: photos.map(fullAvatar) } : {}), ...(payload.note ? { completionNote: payload.note } : {}) });
     return res;
   }
   if (action === 'confirm') {

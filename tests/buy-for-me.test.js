@@ -192,3 +192,17 @@ console.log('shops ok');
   assert.equal(tw.split("(buyInfo?(zh?'帮我买':'Buy for me'):laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?").length - 1, 3, 'posted pop-up says Buy for me, not Trash run');
   console.log('hall card ok');
 }
+
+// 2026-12-10 (user): a second finishing photo, the bag at the door, held behind buyDoorPhoto until the server keeps two photos
+{
+  const fs = require('fs');
+  const flags = require('../utils/feature-flags');
+  assert.equal(flags.buyDoorPhoto, false, 'door photo waits for the server (docs/buy-for-me-server.md)');
+  const w = fs.readFileSync('pages/task/index.wxml', 'utf8'), j = fs.readFileSync('pages/task/index.js', 'utf8'), x = fs.readFileSync('utils/xp-orders.js', 'utf8');
+  assert.ok(w.includes('<view wx:if="{{buyDoor}}" class="by-proof">') && w.includes('bindtap="handleDoorPhoto"') && w.includes('<view wx:if="{{!buyDoor}}" class="tt-proof">'));
+  assert.ok(fs.existsSync('assets/receipt.svg') && fs.existsSync('assets/door-drop.svg'));
+  assert.ok(j.includes('async handleDoorPhoto(){') && j.includes("Take a photo of the bag at the door too.") && j.includes('photos:[shot,doorShot]'));
+  assert.ok(x.includes('...(photos.length > 1 ? { photos } : {})') && x.includes('deliveryPhotos: fullMediaList('));
+  assert.ok(w.includes('<view wx:if="{{request.deliveryPhotos.length>1}}" class="by-proofs">') && w.includes('<image wx:elif="{{request.photo}}"'));
+  console.log('door photo ok');
+}

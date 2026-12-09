@@ -427,3 +427,24 @@ button.tk-confirm::after{border:none}
 .page-dark .by-receipt-label,.page-dark .by-settle-row{color:#d7dcd5}
 .page-dark .by-receipt-yuan,.page-dark .by-receipt-input{color:#e3e8ff}
 .page-dark .by-settle-back{color:#9fd9b8;border-top-color:#454c44}
+
+/* 2026-12-10 (user): Buy for me finishes with two photos, receipt and door. Two equal tiles, each says what to capture;
+   once taken the photo fills the tile and a small tag keeps its name */
+.by-proof{display:flex;gap:16rpx;margin-top:20rpx}
+.by-shot{position:relative;flex:1;min-width:0;height:236rpx;box-sizing:border-box;border-radius:24rpx;border:3rpx dashed #a9cdb7;background:#f2f8f4;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.by-shot.has{border:none}
+.by-shot-img{position:absolute;left:0;top:0;width:100%;height:100%}
+.by-shot-icon{width:52rpx;height:52rpx;margin-bottom:10rpx}
+.by-shot-name{font-size:27rpx;font-weight:800;color:#1d6b47;line-height:1.3}
+.by-shot-sub{font-size:21rpx;color:#5f7d6c;line-height:1.4;margin-bottom:34rpx}
+.by-shot-tag{position:absolute;left:12rpx;bottom:12rpx;padding:3rpx 14rpx;border-radius:999rpx;background:#fff1e6;color:#c2410c;font-size:20rpx;font-weight:700}
+.by-shot.has .by-shot-tag{background:rgba(20,30,24,.62);color:#fff}
+.by-memo{display:block;width:100%;height:120rpx;margin-top:16rpx}
+.by-proofs{display:flex;gap:14rpx;margin-top:22rpx}
+.by-proofs-item{position:relative;flex:1;min-width:0;height:300rpx;border-radius:16rpx;overflow:hidden;background:#e3e8f4}
+.by-proofs-img{width:100%;height:100%}
+.by-proofs-tag{position:absolute;left:12rpx;bottom:12rpx;padding:3rpx 14rpx;border-radius:999rpx;background:rgba(20,30,24,.62);color:#fff;font-size:21rpx;font-weight:700}
+.page-dark .by-shot{background:#24382d;border-color:#3f6a52}
+.page-dark .by-shot-name{color:#9fd9b8}
+.page-dark .by-shot-sub{color:#8fb3a0}
+.page-dark .by-shot-tag{background:#3a2a1c;color:#f3a46d}
