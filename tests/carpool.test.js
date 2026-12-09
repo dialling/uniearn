@@ -1,30 +1,44 @@
-// 2026-12-09 (user): Car pool post page: pick-up spot, where to go, the time, and seats
+// 2026-12-09 (user): Car pool post page: Take me to (a student with a car drives you) or Go together (friends going
+// the same way); pick-up spot, where to go, the time, and how many people
 const assert = require('assert'), fs = require('fs');
 const c = require('../utils/carpool');
 assert.equal(c.enabled('carpool'), true); assert.equal(c.enabled('task'), false);
 const at = Date.now() + 3 * 3600000;
+// Take me to (the default)
 const t = c.title({ from: 'Campus gate', to: 'Shanghai Hongqiao', at, seats: 2 }, false);
-assert.ok(t.startsWith('Car pool: Campus gate → Shanghai Hongqiao · ') && t.endsWith(' · 2 seats'), t);
-assert.ok(c.title({ from: '校门口', to: '太仓站', at, seats: 1 }, true).startsWith('拼车：校门口 → 太仓站 · '));
-assert.equal(c.title({ from: 'A', to: '', at, seats: 1 }, false), '', 'no title until both stops and a time');
+assert.ok(t.startsWith('Car pool · Take me to: Campus gate → Shanghai Hongqiao · ') && t.endsWith(' · 2 people'), t);
+assert.ok(c.title({ from: '校门口', to: '太仓站', at, seats: 1 }, true).startsWith('拼车·送我去：校门口 → 太仓站 · '));
+assert.ok(c.title({ from: 'A', to: 'B', at: Date.parse('2026-12-10T15:30:00+08:00'), seats: 1 }, false).endsWith(' · Thu 10 Dec 15:30 · 1 person'), 'real date in the title');
+// Go together
+const g = c.title({ mode: 'together', from: 'A', to: 'B', at, seats: 2 }, false);
+assert.ok(g.startsWith('Car pool · Go together: A → B · ') && g.endsWith(' · looking for 2'), g);
+assert.ok(c.title({ mode: 'together', from: 'A', to: 'B', at, seats: 2 }, true).endsWith(' · 找 2 人'));
+assert.deepEqual(c.modes('together', false).map(m => m.label + (m.on ? '*' : '')), ['Take me to', 'Go together*']);
+assert.deepEqual(c.modes('', true).map(m => m.label + (m.on ? '*' : '')), ['送我去*', '找人同路']);
+assert.deepEqual([c.seats(0), c.seats(9), c.seats(3), c.seats(4, 'together')], [1, 4, 3, 3], 'riding 1-4, wanted 1-3');
+// incomplete posts have no title; the button says what is missing
+assert.equal(c.title({ from: 'A', to: '', at, seats: 1 }, false), '');
 assert.equal(c.title({ from: 'A', to: 'B', at: 0, seats: 1 }, false), '');
 assert.equal(c.missing({ from: '', to: 'B' }, false), 'Add a pick-up spot');
 assert.equal(c.missing({ from: 'A', to: '' }, false), 'Add where you are going');
 assert.equal(c.missing({ from: 'A', to: 'B' }, false), 'Choose a time');
-assert.deepEqual([c.seats(0), c.seats(9), c.seats(3)], [1, 4, 3]);
 assert.equal(c.place(' Gate · A → B: x '), 'Gate A B x', 'title separators are stripped from typed places');
-const p = c.parse(t); assert.deepEqual([p.from, p.to, p.seats], ['Campus gate', 'Shanghai Hongqiao', '2 seats']);
+// parse for cards
+assert.deepEqual((p => [p.mode, p.from, p.to, p.seats])(c.parse(t)), ['take', 'Campus gate', 'Shanghai Hongqiao', '2 people']);
+assert.deepEqual((p => [p.mode, p.from, p.to, p.seats])(c.parse(g)), ['together', 'A', 'B', 'looking for 2']);
+assert.ok(c.isCarpool(g) && c.isCarpool('Car pool: an older post') && !c.isCarpool('Laundry: x'));
 assert.equal(c.chips(c.TO, 'Taicang Station', false).filter(x => x.on).length, 1);
-// the page: route card, time card, seats, note; the generic task box and service tile are hidden
+// the page
 const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8');
 assert.ok(w.includes('<block wx:elif="{{car}}">'));
-for (const bit of ['class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-picks cp-picks-from"', 'class="cp-picks cp-picks-to"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', 'bindtap="carNoteAdd"'])
+for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-picks cp-picks-from"', 'class="cp-picks cp-picks-to"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
 assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
-assert.equal((w.match(/icons3d\/carpool\.svg/g) || []).length, 1, 'the car icon once');
+assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
+assert.ok(!w.includes('icons3d/carpool.svg'), 'the car only on its tile; the route card uses the map');
 assert.ok(j.includes("if(sv&&require('../../utils/carpool').enabled(sv.id))this.carInit();"));
+assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',"), 'Take me to first');
 assert.ok(j.includes("if(a.car)orderData.dueAt=a.carAt;"), 'the ride time is the due time');
 assert.ok(j.includes("a.car?(zh?'发布拼车 · ¥':'Post car pool · ¥')"));
-// handlers bound in the template exist
-for (const h of ['carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
+for (const h of ['carModePick', 'carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
 console.log('carpool ok');
