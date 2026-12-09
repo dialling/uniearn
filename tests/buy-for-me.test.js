@@ -175,3 +175,20 @@ console.log('shops ok');
   assert.ok(f > 0 && w.indexOf('class="by-pic-left"', f) < w.indexOf('class="by-add"', f), 'pictures count left, Add item right');
   console.log('add item right ok');
 }
+
+// 2026-12-08 (user): the Buy for me card in the Jobs hall, and the posted pop-up
+{
+  const jw = fs.readFileSync('pages/jobs/index.wxml', 'utf8'), jj = fs.readFileSync('pages/jobs/index.js', 'utf8');
+  assert.ok(jj.includes("buy=task&&rs.length===1&&rs[0].service==='buy'?require('../../utils/buy-for-me').parse(rs[0].title,zh,rs[0].reward):null"));
+  assert.ok(jj.includes("buyFee:buy?Number(buy.fee).toFixed(2):''"), 'the card price is the runner fee');
+  assert.ok(jw.includes("{{item.buy?item.buyFee:item.total}}") && jw.includes("{{zh?'另付商品，最多 ¥':'+ items up to ¥'}}{{item.buyLimit}}"), 'fee big, spend limit under it');
+  assert.ok(jw.includes('<block wx:elif="{{item.buy}}"><view class="nj-a"><text class="job-route-origin">{{item.buyShop}}</text><text class="nj-buy-count">{{item.buyCount}}</text></view>'), 'shop to the door route');
+  assert.ok(jw.includes('class="nj-buy-list">{{item.buyList}}</view>'));
+  assert.equal((jw.match(/item\.buy\?'market':item\.trash\?'trash'/g) || []).length, 2, 'cart icon on the card and the Done row');
+  assert.ok(jw.includes("&&!item.laundry&&!item.buy?'nj-task':''"), 'the route keeps its dots');
+  const p = b.parse('Buy for me · FamilyMart: Water ×2, Bread ×1, Oreo ×1, Tissues ×1 · spend up to ¥30 · if sold out: similar is fine', false, 32);
+  assert.deepEqual([p.shop, p.items.length, p.fee, p.limitText], ['FamilyMart', 4, 2, '30']);
+  const tw = fs.readFileSync('pages/task/index.wxml', 'utf8');
+  assert.equal(tw.split("(buyInfo?(zh?'帮我买':'Buy for me'):laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?").length - 1, 3, 'posted pop-up says Buy for me, not Trash run');
+  console.log('hall card ok');
+}

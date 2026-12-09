@@ -425,3 +425,9 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* 2026-12-07 (user): online tasks show the poster too; a small tag says it is online help */
 .job-poster-tag{flex:none;padding:4rpx 14rpx;border-radius:999rpx;background:#eaf0ff;color:#2747a8;font-size:20rpx;font-weight:650}
 .page-dark .job-poster-tag{background:#1d2a4a;color:#9db6ff}
+
+/* 2026-12-08 (user): Buy for me hall card. The item count beside the shop, and a short list under the route */
+.nj-buy-count{margin-left:12rpx;padding:2rpx 14rpx;border-radius:99rpx;background:#eef2fb;color:#1d3fae;font-size:21rpx;font-weight:750;white-space:nowrap}
+.nj-buy-list{margin:16rpx 0 0 -44rpx;padding:14rpx 18rpx;border-radius:20rpx;background:#f6f5f1;color:#4c5148;font-size:24rpx;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.page-dark .nj-buy-count{background:#26304a;color:#c9d4ff}
+.page-dark .nj-buy-list{background:#30362f;color:#e3e6df}

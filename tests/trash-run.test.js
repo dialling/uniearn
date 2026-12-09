@@ -51,7 +51,7 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
  assert.equal(xp.toRequest({id:11,type:'food',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'','only tasks');
  const jobsWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8');
  assert.equal((jobsWxml.match(/item\.trash\?'trash':(item\.laundry\?'laundry':)?(item\.gym\?'gym':)?item\.category==='task'\?'task'/g)||[]).length,2,'job cards and Done rows');/* 2026-12-06: Gym coupon sits between Trash run and plain tasks */
- assert.ok(jobsWxml.includes(`{{item.trash?(zh?'扔垃圾':'Trash run'):`)&&jobsWxml.includes(`:item.type}}</text>`));
+ assert.ok(jobsWxml.includes(`{{item.buy?(zh?'帮我买':'Buy for me'):item.trash?(zh?'扔垃圾':'Trash run'):`)&&jobsWxml.includes(`:item.type}}</text>`));
  assert.ok(fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8').includes('now),trash,items:'),'the job card carries trash');
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/runner-card.wxml'),'utf8').includes(`item.service==='trash'?'trash'`));
  assert.ok(fs.readFileSync(path.join(root,'pages/requests/index.js'),'utf8').includes(`v.service==='trash'?'trash':`));/* 2026-12-06: Gym coupon comes next, then plain tasks */
