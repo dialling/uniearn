@@ -10,6 +10,9 @@ const TO = [['tcs', '太仓站', 'Taicang Station'], ['tcss', '太仓南站', 'T
 const CAMPUSES = [['sip', '园区校区', 'SIP campus'], ['tc', '太仓校区', 'TC campus'], ['szc', '苏州中心', 'Suzhou Center']]; // 2026-12-10 (user): + Suzhou Center
 const fromList = m => (m === 'together' ? CAMPUSES.concat(FROM) : FROM);
 const toList = m => (m === 'together' ? CAMPUSES.concat(TO) : TO);
+// 2026-12-10 (user, redesign): one set of places instead of two rows; a place can be the pick-up or the destination
+const places = m => { const seen = {}; return fromList(m).concat(toList(m)).filter(p => (seen[p[0]] ? false : (seen[p[0]] = true))); };
+const placeChips = (m, from, to, zh) => places(m).map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, role: place(from) === label ? 'from' : place(to) === label ? 'to' : '' }; });
 // 2026-12-09 (user): two ways. Take me to: a student with a car drives you. Go together: find students going the same
 // way and share the ride. The count is people riding (take, counting you) or people wanted (together, not counting you).
 const MODES = [['take', '送我去', 'Take me to'], ['together', '找人同路', 'Go together']];
@@ -42,4 +45,4 @@ function parse(t) {
   const parts = s.replace(/^(Car pool · (Take me to|Go together): |拼车·(送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
   return { mode: m, from: route[0] || '', to: route[1] || '', when: (parts.length > 3 ? parts.slice(1, -1) : parts.slice(1, 2)).join(' · '), seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
-module.exports = { enabled, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };
+module.exports = { enabled, places, placeChips, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };

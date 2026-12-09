@@ -190,15 +190,16 @@
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/map.svg"/><text>{{zh?'从哪里到哪里？':'Where from, where to?'}}</text></view>
+   <!-- 2026-12-10 (user, redesign): both stops in one joined box with the swap button on the line between them, then one set of places; a chosen place shows a green ring (pick-up) or an orange dot (destination) -->
    <view class="cp-route">
-    <view class="cp-fields">
-     <view class="cp-field cp-from {{carFrom?'filled':''}}"><input always-embed class="cp-input" value="{{carFrom}}" data-field="carFrom" bindinput="carField" maxlength="24" placeholder="{{zh?'上车地点':'Pick-up spot'}}" placeholder-class="ue-ph" aria-label="{{zh?'上车地点':'Pick-up spot'}}"/></view>
-     <view class="cp-field cp-to {{carTo?'filled':''}}"><input always-embed class="cp-input" value="{{carTo}}" data-field="carTo" bindinput="carField" maxlength="24" placeholder="{{zh?'要去哪里':'Where to'}}" placeholder-class="ue-ph" aria-label="{{zh?'目的地':'Destination'}}"/></view>
-    </view>
+    <view class="cp-field cp-from {{carFrom?'filled':''}}"><text class="cp-tag">{{zh?'上车':'From'}}</text><input always-embed class="cp-input" value="{{carFrom}}" data-field="carFrom" bindinput="carField" bindfocus="carFocus" maxlength="24" placeholder="{{zh?'上车地点':'Pick-up spot'}}" placeholder-class="ue-ph" aria-label="{{zh?'上车地点':'Pick-up spot'}}"/></view>
+    <view class="cp-field cp-to {{carTo?'filled':''}}"><text class="cp-tag">{{zh?'去':'To'}}</text><input always-embed class="cp-input" value="{{carTo}}" data-field="carTo" bindinput="carField" bindfocus="carFocus" maxlength="24" placeholder="{{zh?'要去哪里':'Where to'}}" placeholder-class="ue-ph" aria-label="{{zh?'目的地':'Destination'}}"/></view>
     <view class="cp-swap" role="button" aria-label="{{zh?'交换上车地点和目的地':'Swap pick-up and destination'}}" hover-class="gy-press" bindtap="carSwap"><view class="cp-swap-up"/><view class="cp-swap-down"/></view>
    </view>
-   <view class="cp-picks cp-picks-from"><view class="cp-pick-dot" aria-hidden="true"/><scroll-view scroll-x enable-flex enhanced show-scrollbar="{{false}}" class="cp-pick-row" role="radiogroup" aria-label="{{zh?'常用上车地点':'Common pick-up spots'}}"><view wx:for="{{carFromChips}}" wx:key="id" class="cp-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-field="carFrom" data-value="{{item.id}}" bindtap="carPick">{{item.label}}</view></scroll-view></view>
-   <view class="cp-picks cp-picks-to"><view class="cp-pick-dot" aria-hidden="true"/><scroll-view scroll-x enable-flex enhanced show-scrollbar="{{false}}" class="cp-pick-row" role="radiogroup" aria-label="{{zh?'常用目的地':'Common destinations'}}"><view wx:for="{{carToChips}}" wx:key="id" class="cp-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-field="carTo" data-value="{{item.id}}" bindtap="carPick">{{item.label}}</view></scroll-view></view>
+   <view class="cp-places" aria-label="{{zh?'常用地点':'Popular places'}}">
+    <view wx:for="{{carPlaces}}" wx:key="id" class="cp-place {{item.role?'is-'+item.role:''}}" role="button" aria-pressed="{{!!item.role}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carPick"><view wx:if="{{item.role}}" class="cp-place-dot"/><text>{{item.label}}</text></view>
+   </view>
+   <view class="tp-note cp-places-note">{{zh?'点一个地点填进空的格子，再点一次取消。':'Tap a place to fill the empty box. Tap it again to clear it.'}}</view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{carMode==='together'?(zh?'什么时候出发？':'When do you leave?'):(zh?'几点来接你？':'When should they pick you up?')}}</text></view>

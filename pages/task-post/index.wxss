@@ -369,30 +369,30 @@
 
 /* 2026-12-09 (user): Car pool. The two stops sit on one line like the Jobs hall route: a green ring for the pick-up spot,
    an orange dot for the destination, joined by a dashed line; the swap button is beside them */
-.cp-route{display:flex;align-items:center;gap:16rpx}
-.cp-fields{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:12rpx;padding-left:46rpx}
-.cp-fields::before{content:'';position:absolute;left:15rpx;top:56rpx;bottom:56rpx;border-left:3rpx dashed #cfccc2}
-.cp-field{position:relative;display:flex;align-items:center;min-height:92rpx;padding:0 24rpx;border-radius:24rpx;background:#f6f5f1;border:3rpx solid transparent}
-.cp-field.filled{background:#fff;border-color:#e8e5dc}
-.cp-field:focus-within{background:#fff;border-color:#1d6b47}
-.cp-field::before{content:'';position:absolute;left:-46rpx;top:50%;width:22rpx;height:22rpx;margin-top:-11rpx;box-sizing:border-box;border-radius:50%}
+.cp-route{position:relative;border-radius:28rpx;background:#fff;border:3rpx solid #e8e5dc}
+.cp-route::before{content:'';position:absolute;left:39rpx;top:62rpx;bottom:62rpx;border-left:3rpx dashed #cfccc2}
+.cp-field{position:relative;display:flex;align-items:center;gap:14rpx;min-height:104rpx;padding:0 112rpx 0 78rpx}
+.cp-field::before{content:'';position:absolute;left:30rpx;top:50%;width:22rpx;height:22rpx;margin-top:-11rpx;box-sizing:border-box;border-radius:50%}
 .cp-from::before{background:#fff;border:5rpx solid #1d6b47}
 .cp-to::before{background:#c2410c;box-shadow:0 0 0 5rpx rgba(194,65,12,.14)}
-.cp-input{flex:1;min-width:0;height:88rpx;font-size:29rpx;font-weight:650;color:#1f231e}
-.cp-swap{flex:none;position:relative;width:72rpx;height:72rpx;border-radius:50%;background:#fff;border:3rpx solid #e8e5dc}
-.cp-swap-up,.cp-swap-down{position:absolute;top:20rpx;width:3rpx;height:30rpx;background:#4c5148}
-.cp-swap-up{left:25rpx}.cp-swap-down{right:25rpx}
+.cp-to::after{content:'';position:absolute;left:78rpx;right:0;top:0;border-top:2rpx solid #efede7}
+.cp-tag{flex:none;width:64rpx;font-size:23rpx;font-weight:700;color:#9a978e}
+.cp-input{flex:1;min-width:0;height:100rpx;font-size:30rpx;font-weight:700;color:#1f231e}
+.cp-route:focus-within{border-color:#1d6b47}
+.cp-swap{position:absolute;right:20rpx;top:50%;width:72rpx;height:72rpx;margin-top:-36rpx;border-radius:50%;background:#fff;border:3rpx solid #e8e5dc;box-sizing:border-box}
+.cp-swap-up,.cp-swap-down{position:absolute;top:18rpx;width:3rpx;height:30rpx;background:#4c5148}
+.cp-swap-up{left:23rpx}.cp-swap-down{right:23rpx}
 .cp-swap-up::before,.cp-swap-down::after{content:'';position:absolute;left:-6rpx;width:10rpx;height:10rpx;border:3rpx solid #4c5148;border-width:3rpx 0 0 3rpx}
 .cp-swap-up::before{top:0;transform:rotate(45deg)}
 .cp-swap-down::after{bottom:0;transform:rotate(225deg)}
-.cp-picks{display:flex;align-items:center;gap:12rpx;margin-top:18rpx}
-.cp-pick-dot{flex:none;width:16rpx;height:16rpx;margin-left:7rpx;box-sizing:border-box;border-radius:50%}
-.cp-picks-from .cp-pick-dot{border:4rpx solid #1d6b47}
-.cp-picks-to .cp-pick-dot{background:#c2410c}
-.cp-pick-row{flex:1;min-width:0;display:flex;flex-wrap:nowrap;gap:10rpx;white-space:nowrap}
-.cp-chip{flex:none;display:inline-block;padding:10rpx 20rpx;border-radius:99rpx;background:#fff;border:2rpx solid #e4e1d8;color:#4c5148;font-size:24rpx;font-weight:650;line-height:1.3}
-.cp-picks-from .cp-chip.on{background:#f1f7f3;border-color:#1d6b47;color:#1d6b47}
-.cp-picks-to .cp-chip.on{background:#fff4ee;border-color:#c2410c;color:#c2410c}
+.cp-places{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:22rpx}
+.cp-place{display:flex;align-items:center;gap:10rpx;padding:12rpx 22rpx;border-radius:99rpx;background:#f6f5f1;border:2rpx solid transparent;color:#4c5148;font-size:25rpx;font-weight:650;line-height:1.3}
+.cp-place-dot{flex:none;width:16rpx;height:16rpx;box-sizing:border-box;border-radius:50%}
+.cp-place.is-from{background:#f1f7f3;border-color:#1d6b47;color:#1d6b47}
+.cp-place.is-from .cp-place-dot{border:4rpx solid #1d6b47;background:#fff}
+.cp-place.is-to{background:#fff4ee;border-color:#c2410c;color:#c2410c}
+.cp-place.is-to .cp-place-dot{background:#c2410c}
+.cp-places-note{margin-top:14rpx}
 .cp-seats{display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin-top:24rpx;padding-top:24rpx;border-top:2rpx solid #efede7}
 .cp-seats-text{display:flex;flex-direction:column}
 .cp-seats-name{font-size:28rpx;font-weight:750;color:#1f231e}
@@ -402,10 +402,11 @@
 .cp-step.off{color:#cfccc2;box-shadow:none;background:transparent}
 .cp-seat-num{min-width:52rpx;text-align:center;font-size:34rpx;font-weight:850;color:#1f231e;font-variant-numeric:tabular-nums}
 .cp-note-add{margin:0 0 24rpx;padding:8rpx 6rpx;color:#1d6b47;font-size:26rpx;font-weight:700}
-.page-dark .cp-field,.page-dark .cp-stepper{background:#30362f}
-.page-dark .cp-field.filled,.page-dark .cp-swap,.page-dark .cp-chip,.page-dark .cp-step{background:#262b25;border-color:#3d443c}
+.page-dark .cp-route,.page-dark .cp-swap,.page-dark .cp-step{background:#262b25;border-color:#3d443c}
+.page-dark .cp-stepper,.page-dark .cp-place{background:#30362f}
+.page-dark .cp-to::after{border-color:#3d443c}
 .page-dark .cp-input,.page-dark .cp-seats-name,.page-dark .cp-seat-num{color:#eef0ea}
-.page-dark .cp-chip{color:#d5d9d0}
+.page-dark .cp-place{color:#d5d9d0}
 
 /* 2026-12-09 (user): Go together is free */
 .cp-free{display:flex;align-items:center;gap:22rpx}

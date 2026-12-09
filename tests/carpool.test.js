@@ -31,7 +31,7 @@ assert.equal(c.chips(c.TO, 'Taicang Station', false).filter(x => x.on).length, 1
 // the page
 const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8');
 assert.ok(w.includes('<block wx:elif="{{car}}">'));
-for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-picks cp-picks-from"', 'class="cp-picks cp-picks-to"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
+for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places"', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
 assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
 assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
@@ -57,5 +57,19 @@ assert.deepEqual(c.toList('together').slice(0, 2).map(p => p[1]), ['园区校区
 assert.ok(!c.fromList('take').some(p => p[0] === 'sip') && !c.toList('take').some(p => p[0] === 'tc'));
 assert.equal(c.label(c.toList('together'), 'tc', false), 'TC campus');
 assert.deepEqual(c.toList('together')[2], ['szc', '苏州中心', 'Suzhou Center'], 'Suzhou Center after the campuses');
-assert.ok(j.includes("carFromChips:c.chips(c.fromList(a.carMode),") && j.includes("c.label(field==='carFrom'?c.fromList(this.data.carMode):c.toList(this.data.carMode),"));
+// 2026-12-10 (user, redesign): one set of places (no clipped rows); a chosen place is marked as the pick-up or the destination
+assert.ok(j.includes("carPlaces:c.placeChips(a.carMode,a.carFrom,a.carTo,a.zh)"));
+assert.deepEqual(c.places('together').map(p => p[0]), ['sip', 'tc', 'szc', 'gate', 'dorm', 'tcs', 'tcss', 'hq', 'sz'], 'no duplicates');
+assert.deepEqual(c.placeChips('together', 'SIP campus', 'TC campus', false).slice(0, 3).map(p => p.role), ['from', 'to', '']);
+{ // tapping a place: fills the empty box, then the next; tapping it again clears it
+  let data = { carMode: 'together', carFrom: '', carTo: '', zh: false };
+  const page = { data, _carFocus: '', setData(o, cb) { Object.assign(this.data, o); cb && cb(); }, carTitle() {} };
+  const src = j.split('\n').find(l => l.startsWith(' carPick(e){')).trim().replace(/^carPick\(e\)/, 'function(e)').replace(/,$/, '');
+  const pick = new Function('require', 'return ' + src)(p => require(p.replace('../../', '../')));
+  const tap = id => pick.call(page, { currentTarget: { dataset: { value: id } } });
+  tap('sip'); tap('tc'); assert.deepEqual([page.data.carFrom, page.data.carTo], ['SIP campus', 'TC campus']);
+  tap('sip'); assert.deepEqual([page.data.carFrom, page.data.carTo], ['', 'TC campus'], 'tap again clears');
+  tap('szc'); assert.equal(page.data.carFrom, 'Suzhou Center', 'fills the empty box');
+  page._carFocus = 'carTo'; page.data.carTo = ''; tap('hq'); assert.equal(page.data.carTo, 'Shanghai Hongqiao', 'fills the box you were in');
+}
 console.log('carpool ok');
