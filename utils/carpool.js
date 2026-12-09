@@ -7,7 +7,7 @@ const enabled = serviceId => serviceId === 'carpool';
 const FROM = [['gate', '校门口', 'Campus gate'], ['dorm', '宿舍区', 'Dorm area'], ['tcs', '太仓站', 'Taicang Station']];
 const TO = [['tcs', '太仓站', 'Taicang Station'], ['tcss', '太仓南站', 'Taicang South Station'], ['hq', '上海虹桥', 'Shanghai Hongqiao'], ['sz', '苏州市区', 'Suzhou city'], ['gate', '校门口', 'Campus gate']];
 // 2026-12-10 (user): many students move between the SIP and Taicang campuses, so Go together shows both campuses first
-const CAMPUSES = [['sip', '园区校区', 'SIP campus'], ['tc', '太仓校区', 'TC campus']];
+const CAMPUSES = [['sip', '园区校区', 'SIP campus'], ['tc', '太仓校区', 'TC campus'], ['szc', '苏州中心', 'Suzhou Center']]; // 2026-12-10 (user): + Suzhou Center
 const fromList = m => (m === 'together' ? CAMPUSES.concat(FROM) : FROM);
 const toList = m => (m === 'together' ? CAMPUSES.concat(TO) : TO);
 // 2026-12-09 (user): two ways. Take me to: a student with a car drives you. Go together: find students going the same

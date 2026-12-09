@@ -56,5 +56,6 @@ assert.deepEqual(c.fromList('together').slice(0, 2).map(p => p[2]), ['SIP campus
 assert.deepEqual(c.toList('together').slice(0, 2).map(p => p[1]), ['园区校区', '太仓校区']);
 assert.ok(!c.fromList('take').some(p => p[0] === 'sip') && !c.toList('take').some(p => p[0] === 'tc'));
 assert.equal(c.label(c.toList('together'), 'tc', false), 'TC campus');
+assert.deepEqual(c.toList('together')[2], ['szc', '苏州中心', 'Suzhou Center'], 'Suzhou Center after the campuses');
 assert.ok(j.includes("carFromChips:c.chips(c.fromList(a.carMode),") && j.includes("c.label(field==='carFrom'?c.fromList(this.data.carMode):c.toList(this.data.carMode),"));
 console.log('carpool ok');
