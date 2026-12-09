@@ -14,23 +14,56 @@ function mediaUrl(raw) {
   return '';
 }
 
-function normalizeShop(raw) {
+const CN_OFFSET_MS = 8 * 3600 * 1000;
+
+function isWithinBusinessHours(hoursStr, nowMs = Date.now()) {
+  const raw = String(hoursStr || '').trim();
+  if (!raw || /24\s*小时|全天/.test(raw)) return true;
+  const cn = new Date(nowMs + CN_OFFSET_MS);
+  const nowMin = cn.getUTCHours() * 60 + cn.getUTCMinutes();
+  const segments = raw.split(/[,，、;；/]/).map(s => s.trim()).filter(Boolean);
+  let matchedAny = false;
+  for (const seg of segments) {
+    const m = seg.match(/(\d{1,2})\s*[:：]\s*(\d{2})\s*[–—\-~～至]+\s*(?:至\s*)?(次日)?\s*(\d{1,2})\s*[:：]\s*(\d{2})/);
+    if (!m) continue;
+    matchedAny = true;
+    const sh = Number(m[1]), sm = Number(m[2]), nextDay = !!m[3], eh = Number(m[4]), em = Number(m[5]);
+    if (sh > 24 || sm > 59 || eh > 24 || em > 59) continue;
+    const startMin = sh * 60 + sm;
+    const endMin = eh * 60 + em;
+    if (nextDay || endMin <= startMin) {
+      if (nowMin >= startMin || nowMin < endMin) return true;
+    } else {
+      if (nowMin >= startMin && nowMin < endMin) return true;
+    }
+  }
+  return matchedAny ? false : true;
+}
+
+function normalizeShop(raw, nowMs = Date.now()) {
   if (!raw || typeof raw !== 'object') return null;
   const pack = Number(raw.packing_fee_cents) || 0;
+  const hours = String(raw.business_hours || '');
+  const status = raw.status || 'open';
+  const isOpen = typeof raw.is_open === 'boolean'
+    ? raw.is_open
+    : (status === 'open' && isWithinBusinessHours(hours, nowMs));
+  const closedReason = String(raw.closed_reason || (status !== 'open' ? 'paused' : (!isOpen ? 'out_of_hours' : '')));
   return {
     id: Number(raw.id) || 0,
     campus: raw.campus || 'sip',
     name: String(raw.name || ''),
     stallAddress: String(raw.stall_address || ''),
-    businessHours: String(raw.business_hours || ''),
+    businessHours: hours,
     intro: String(raw.intro || ''),
     cover: mediaUrl(raw.cover),
     packingFeeCents: pack,
     packingFeeYuan: (pack / 100).toFixed(2),
     categories: Array.isArray(raw.categories) ? raw.categories : [],
     shopOptions: Array.isArray(raw.shop_options) ? raw.shop_options : [],
-    status: raw.status || 'open',
-    isOpen: raw.status === 'open',
+    status,
+    isOpen,
+    closedReason,
     dishCount: Number(raw.dish_count) || 0,
     onSaleCount: Number(raw.on_sale_count) || 0,
   };
@@ -99,6 +132,7 @@ function cartSummary(cart, shop) {
 
 module.exports = {
   mediaUrl,
+  isWithinBusinessHours,
   normalizeShop,
   normalizeDish,
   listShops,

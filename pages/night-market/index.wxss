@@ -30,6 +30,14 @@
 .nm-shop-foot{display:flex;align-items:center;gap:10rpx;margin-top:12rpx;flex-wrap:wrap}
 .nm-chip-tag{font-size:20rpx;background:#f5f2eb;color:#5c5850;padding:4rpx 12rpx;border-radius:10rpx}
 .nm-shop-enter{margin-left:auto;font-size:23rpx;font-weight:700;color:#0b7a55}
+.nm-shop-enter.is-closed{color:#8a857c;font-weight:600}
+.nm-custom-entry{margin:24rpx 24rpx 0;padding:24rpx;border-radius:24rpx;background:#fff;border:2rpx dashed #c9c3b6;display:flex;align-items:center;justify-content:space-between;gap:16rpx}
+.nm-custom-press{background:#f8f6f0}
+.nm-custom-copy{flex:1;min-width:0}
+.nm-custom-title{font-size:27rpx;font-weight:800;color:#1e201d;line-height:1.4}
+.nm-custom-sub{font-size:22rpx;color:#78746b;margin-top:6rpx;line-height:1.45}
+.nm-custom-arrow{flex:none;font-size:38rpx;color:#0b7a55;font-weight:700;line-height:1}
+.nm-closed-banner{margin:14rpx 24rpx 0;padding:14rpx 18rpx;border-radius:16rpx;background:#fdf0ea;border:1rpx solid #f3d2c3;color:#a8390b;font-size:22rpx;line-height:1.5}
 .nm-empty{text-align:center;color:#7c786f;font-size:25rpx;padding:80rpx 36rpx}
 .nm-empty-small{text-align:center;color:#8a857c;font-size:24rpx;padding:60rpx 24rpx}
 .nm-retry-btn{margin-top:18rpx;display:inline-block;padding:0 36rpx;height:68rpx;line-height:68rpx;border-radius:999rpx;background:#0b7a55;color:#fff;font-size:25rpx}

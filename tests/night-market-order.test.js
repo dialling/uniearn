@@ -103,7 +103,19 @@ assert(pub.fields.some(f => f.label === '结单合计入账' && f.value === '¥2
 assert.equal(walletCopy('zh', true).advance_refund, '夜市垫付款返还');
 assert.equal(walletCopy('en', true).advance_refund, 'Night market reimbursement');
 
-// 6. Templates wire dual amount card in jobs, checklist + receipts in trip, and breakdown in request
+// 6. Business-hours evaluation (China time UTC+8)
+assert.equal(nm.isWithinBusinessHours('20:00–次日04:00', Date.parse('2026-12-09T13:23:00+08:00')), false, '13:23 is closed for 20:00-04:00');
+assert.equal(nm.isWithinBusinessHours('19:00–次日02:00', Date.parse('2026-12-09T13:23:00+08:00')), false, '13:23 is closed for 19:00-02:00');
+assert.equal(nm.isWithinBusinessHours('20:00–次日04:00', Date.parse('2026-12-09T20:00:00+08:00')), true, '20:00 is open for 20:00-04:00');
+assert.equal(nm.isWithinBusinessHours('20:00–次日04:00', Date.parse('2026-12-10T01:30:00+08:00')), true, '01:30 is open for 20:00-04:00');
+assert.equal(nm.isWithinBusinessHours('20:00–次日04:00', Date.parse('2026-12-10T04:00:00+08:00')), false, '04:00 is closed for 20:00-04:00');
+assert.equal(nm.isWithinBusinessHours('23:30–次日02:00', Date.parse('2026-12-09T21:00:00+08:00')), false, '21:00 is closed for 23:30-02:00');
+assert.equal(nm.isWithinBusinessHours('23:30–次日02:00', Date.parse('2026-12-10T00:30:00+08:00')), true, '00:30 is open for 23:30-02:00');
+
+// 7. Templates wire dual amount card in jobs, checklist + receipts in trip, manual fallback in night-market, and breakdown in request
+const nmWxml = fs.readFileSync(path.join(__dirname, '../pages/night-market/index.wxml'), 'utf8');
+assert(nmWxml.includes('没有找到想要的店铺，自己去下单'));
+assert(nmWxml.includes('goCustomNightOrder'));
 const jobsWxml = fs.readFileSync(path.join(__dirname, '../pages/jobs/index.wxml'), 'utf8');
 assert(jobsWxml.includes('跑腿费 · 本单收入'));
 assert(jobsWxml.includes('菜品垫付金 · 到店需先付'));

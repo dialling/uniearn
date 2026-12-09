@@ -115,6 +115,10 @@ Page({
     wx.redirectTo({ url: '/pages/create/index?mode=request&category=parcel&coupon=' + encodeURIComponent(this.data.couponId || '') });
   },
 
+  goCustomNightOrder() {
+    wx.redirectTo({ url: '/pages/takeaway/index?night=1&coupon=' + encodeURIComponent(this.data.couponId || '') });
+  },
+
   async loadShops() {
     this.setData({ shopsLoading: true, shopsError: '' });
     try {
@@ -148,8 +152,8 @@ Page({
     const id = Number(e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id);
     if (!id) return;
     const hit = (this.data.shops || []).find(s => s.id === id);
-    if (hit && !hit.isOpen) {
-      ui.toast(this.data.zh ? '该店铺当前休息中，暂不可下单' : 'This stall is currently closed');
+    if (hit && !hit.isOpen && !hit.onSaleCount) {
+      ui.toast(this.data.zh ? '该店铺当前休息中，暂未上架菜品' : 'This stall is closed with no dishes listed yet');
       return;
     }
     this._currentShopId = id;
@@ -240,6 +244,9 @@ Page({
   },
 
   quickStep(e) {
+    if (this.data.shop && !this.data.shop.isOpen) {
+      return ui.toast(this.data.zh ? '当前休息中，暂不可下单' : 'Currently closed');
+    }
     const id = Number(e.currentTarget.dataset.id);
     const delta = Number(e.currentTarget.dataset.delta);
     const dish = (this.data.dishes || []).find(d => d.id === id);
@@ -266,6 +273,9 @@ Page({
   },
 
   openSpecPicker(e) {
+    if (this.data.shop && !this.data.shop.isOpen) {
+      return ui.toast(this.data.zh ? '当前休息中，暂不可下单' : 'Currently closed');
+    }
     const id = Number(e.currentTarget.dataset.id);
     const dish = (this.data.dishes || []).find(d => d.id === id);
     if (!dish || !dish.onSale) return;
@@ -403,6 +413,9 @@ Page({
   },
 
   goCheckout() {
+    if (this.data.shop && !this.data.shop.isOpen) {
+      return ui.toast(this.data.zh ? '当前休息中，暂不可下单' : 'Currently closed');
+    }
     if (!this.data.cartCount) return;
     this.setData({ step: 'checkout', cartOpen: false });
     this.refreshAddressView();

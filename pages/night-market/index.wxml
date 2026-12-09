@@ -46,10 +46,18 @@
           <view class="nm-shop-foot">
             <text class="nm-chip-tag">{{item.onSaleCount}} {{zh?'款在售':'items'}}</text>
             <text wx:if="{{item.packingFeeCents>0}}" class="nm-chip-tag">{{zh?'打包费 ¥'+item.packingFeeYuan:'Packing ¥'+item.packingFeeYuan}}</text>
-            <text class="nm-shop-enter">{{item.isOpen?(zh?'去选菜 ›':'Order ›'):(zh?'暂不可点':'Unavailable')}}</text>
+            <text class="nm-shop-enter {{item.isOpen?'':'is-closed'}}">{{item.isOpen?(zh?'去选菜 ›':'Order ›'):(item.onSaleCount>0?(zh?'休息中 · 看菜单 ›':'Closed · menu ›'):(zh?'休息中':'Closed'))}}</text>
           </view>
         </view>
       </view>
+    </view>
+
+    <view class="nm-custom-entry" hover-class="nm-custom-press" bindtap="goCustomNightOrder">
+      <view class="nm-custom-copy">
+        <view class="nm-custom-title">{{zh?'没有找到想要的店铺，自己去下单':'Canʼt find the stall you want? Order manually'}}</view>
+        <view class="nm-custom-sub">{{zh?'手动填写店名 / 摊位与想买的内容，由跑手去代买':'Enter the stall name and items yourself for a runner to buy'}}</view>
+      </view>
+      <text class="nm-custom-arrow">›</text>
     </view>
   </block>
 
@@ -62,6 +70,8 @@
       </view>
       <view class="nm-switch-btn" bindtap="backToShops">{{zh?'换店铺':'Change'}}</view>
     </view>
+
+    <view wx:if="{{shop && !shop.isOpen}}" class="nm-closed-banner">{{zh?'当前休息中（营业时间：'+(shop.businessHours||'夜间营业')+'），可先浏览菜单，营业时间开放下单':'Currently closed ('+(shop.businessHours||'Night hours')+'). Browse the menu now and order during open hours.'}}</view>
 
     <view class="nm-dish-search">
       <input always-embed class="nm-search-input" placeholder-class="ue-ph" value="{{dishQuery}}" bindinput="onDishSearch" placeholder="{{zh?'在本店搜索菜品…':'Search dishes in this stall…'}}"/>
@@ -91,6 +101,9 @@
               <block wx:if="{{!item.onSale}}">
                 <text class="nm-sold-tag">{{zh?'已售罄':'Sold out'}}</text>
               </block>
+              <block wx:elif="{{shop && !shop.isOpen}}">
+                <text class="nm-sold-tag">{{zh?'休息中':'Closed'}}</text>
+              </block>
               <block wx:elif="{{item.hasSpecs}}">
                 <view class="nm-spec-btn" data-id="{{item.id}}" bindtap="openSpecPicker">
                   <text>{{zh?'选规格':'Options'}}</text>
@@ -119,11 +132,11 @@
           <text wx:if="{{cartCount>0}}" class="nm-cart-count">{{cartCount}}</text>
         </view>
         <view class="nm-cart-prices">
-          <view class="nm-cart-total">{{cartCount>0?('¥'+foodYuan):(zh?'未选菜品':'Cart is empty')}}</view>
-          <view class="nm-cart-sub">{{cartCount>0?((packingFeeCents>0?(zh?'含打包费 ¥'+packingFeeYuan+' · ':'Incl. packing ¥'+packingFeeYuan+' · '):'')+(zh?'另加跑腿费 ¥'+price+' 起':'+ delivery from ¥'+price)):(zh?'每单只买一家店':'One stall per order')}}</view>
+          <view class="nm-cart-total">{{shop && !shop.isOpen?(zh?'当前休息中':'Currently closed'):cartCount>0?('¥'+foodYuan):(zh?'未选菜品':'Cart is empty')}}</view>
+          <view class="nm-cart-sub">{{shop && !shop.isOpen?(zh?'营业时间：'+(shop.businessHours||'夜间营业'):'Hours: '+(shop.businessHours||'Night hours')):cartCount>0?((packingFeeCents>0?(zh?'含打包费 ¥'+packingFeeYuan+' · ':'Incl. packing ¥'+packingFeeYuan+' · '):'')+(zh?'另加跑腿费 ¥'+price+' 起':'+ delivery from ¥'+price)):(zh?'每单只买一家店':'One stall per order')}}</view>
         </view>
       </view>
-      <button class="nm-cart-go {{cartCount>0?'':'disabled'}}" disabled="{{cartCount===0}}" bindtap="goCheckout">{{zh?'去结算':'Checkout'}}</button>
+      <button class="nm-cart-go {{(shop && shop.isOpen && cartCount>0)?'':'disabled'}}" disabled="{{!shop || !shop.isOpen || cartCount===0}}" bindtap="goCheckout">{{shop && !shop.isOpen?(zh?'休息中':'Closed'):(zh?'去结算':'Checkout')}}</button>
     </view>
   </block>
 
