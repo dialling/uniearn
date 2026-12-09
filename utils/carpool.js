@@ -1,0 +1,35 @@
+// 2026-12-09 (user): Car pool post form: the pick-up spot, where to go, the day and time, and how many seats.
+// No new order fields: everything travels in the title (it starts with "Car pool: " / "拼车：" like the other
+// services), and the ride time is the order's dueAt, the same as Laundry's pickup time.
+const laundry = require('./laundry');
+const enabled = serviceId => serviceId === 'carpool';
+const HEAD_EN = 'Car pool: ', HEAD_ZH = '拼车：';
+// quick picks under each box; the boxes stay editable for any other place
+const FROM = [['gate', '校门口', 'Campus gate'], ['dorm', '宿舍区', 'Dorm area'], ['tcs', '太仓站', 'Taicang Station']];
+const TO = [['tcs', '太仓站', 'Taicang Station'], ['tcss', '太仓南站', 'Taicang South Station'], ['hq', '上海虹桥', 'Shanghai Hongqiao'], ['sz', '苏州市区', 'Suzhou city'], ['gate', '校门口', 'Campus gate']];
+const MAX_SEATS = 4;
+const place = s => String(s || '').replace(/[·→:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
+const seats = n => Math.max(1, Math.min(MAX_SEATS, Math.floor(Number(n) || 1)));
+const chips = (list, value, zh) => list.map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, on: place(value) === label }; });
+const label = (list, id, zh) => { const p = list.find(x => x[0] === id); return p ? (zh ? p[1] : p[2]) : ''; };
+const seatText = (n, zh) => (zh ? seats(n) + ' 人' : seats(n) + (seats(n) === 1 ? ' seat' : ' seats'));
+// the title keeps the real date ("Thu 10 Dec 15:30"), so it still reads right on later days
+const stamp = (at, zh) => { const time = require('./china-time'), p = time.parts(Number(at)), pad = n => String(n).padStart(2, '0'); return require('./gym-coupon').dayLabel(time.dayKey(Number(at)), zh) + ' ' + pad(p.hour) + ':' + pad(p.minute); };
+// "Car pool: Campus gate → Taicang Station · Thu 10 Dec 15:30 · 2 seats"
+function title(o, zh) {
+  const from = place(o.from), to = place(o.to);
+  if (!from || !to || !(Number(o.at) > 0)) return '';
+  return (zh ? HEAD_ZH : HEAD_EN) + from + ' → ' + to + ' · ' + stamp(o.at, zh) + ' · ' + seatText(o.seats, zh);
+}
+function missing(o, zh) {
+  return !place(o.from) ? (zh ? '写上车地点' : 'Add a pick-up spot') : !place(o.to) ? (zh ? '写目的地' : 'Add where you are going') : (zh ? '选出发时间' : 'Choose a time');
+}
+const isCarpool = t => /^(Car pool: |拼车：)/.test(String(t || ''));
+// title → { from, to, when, seats } for cards
+function parse(t) {
+  const s = String(t || '');
+  if (!isCarpool(s)) return null;
+  const parts = s.replace(/^(Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
+  return { from: route[0] || '', to: route[1] || '', when: parts[1] || '', seats: parts[2] || '' };
+}
+module.exports = { enabled, stamp, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };

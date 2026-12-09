@@ -4,8 +4,8 @@
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
-  <view class="tp-title">{{buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
-  <view class="tp-lead">{{buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
+  <view class="tp-title">{{car?(zh?'拼车':'Car pool'):buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
+  <view class="tp-lead">{{car?(zh?'找同路的同学，一起打车去。':'Find students going the same way and share the ride.'):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -14,7 +14,7 @@
  </view>
  <view wx:if="{{tripId && !tripReady}}" class="tp-error">{{tripError}}</view>
 
- <view wx:if="{{service && !trash && !gym && !laundry && !buy}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
+ <view wx:if="{{service && !trash && !gym && !laundry && !buy && !car}}" class="tp-service"><image src="{{service.icon}}" mode="aspectFit"/><view class="tp-grow"><view class="tp-service-name">{{service.label}}</view><view class="tp-note">{{service.hint}}</view></view></view>
  <!-- 2026-12-08 (user): Shopping has Buy for me (default) and Group buy, which is coming soon -->
  <view wx:if="{{buy}}" class="tp-modes sh-modes" role="radiogroup" aria-label="{{zh?'购物方式':'How to shop'}}">
   <view class="tp-mode on" role="radio" aria-checked="true"><image src="/assets/icons3d/market.svg" mode="aspectFit"/><text>{{zh?'帮我买':'Buy for me'}}</text></view>
@@ -179,6 +179,43 @@
   <view wx:if="{{gymSlip.time}}" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'给跑手的备注（选填）':'Note for your runner (optional)'}}</text></view>
    <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：靠窗的场地，2 个人':'e.g. a court by the window, 2 players'}}" placeholder-class="tp-placeholder"/>
+  </view>
+ </block>
+ <!-- 2026-12-09 (user): Car pool: the two stops on one line like the Jobs hall route (pick-up ring, destination dot), a swap
+      button, quick picks under them; then the day, the time and the seats -->
+ <block wx:elif="{{car}}">
+  <view class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/carpool.svg"/><text>{{zh?'从哪里到哪里？':'Where from, where to?'}}</text></view>
+   <view class="cp-route">
+    <view class="cp-fields">
+     <view class="cp-field cp-from {{carFrom?'filled':''}}"><input always-embed class="cp-input" value="{{carFrom}}" data-field="carFrom" bindinput="carField" maxlength="24" placeholder="{{zh?'上车地点':'Pick-up spot'}}" placeholder-class="ue-ph" aria-label="{{zh?'上车地点':'Pick-up spot'}}"/></view>
+     <view class="cp-field cp-to {{carTo?'filled':''}}"><input always-embed class="cp-input" value="{{carTo}}" data-field="carTo" bindinput="carField" maxlength="24" placeholder="{{zh?'要去哪里':'Where to'}}" placeholder-class="ue-ph" aria-label="{{zh?'目的地':'Destination'}}"/></view>
+    </view>
+    <view class="cp-swap" role="button" aria-label="{{zh?'交换上车地点和目的地':'Swap pick-up and destination'}}" hover-class="gy-press" bindtap="carSwap"><view class="cp-swap-up"/><view class="cp-swap-down"/></view>
+   </view>
+   <view class="cp-picks cp-picks-from"><view class="cp-pick-dot" aria-hidden="true"/><scroll-view scroll-x enable-flex enhanced show-scrollbar="{{false}}" class="cp-pick-row" role="radiogroup" aria-label="{{zh?'常用上车地点':'Common pick-up spots'}}"><view wx:for="{{carFromChips}}" wx:key="id" class="cp-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-field="carFrom" data-value="{{item.id}}" bindtap="carPick">{{item.label}}</view></scroll-view></view>
+   <view class="cp-picks cp-picks-to"><view class="cp-pick-dot" aria-hidden="true"/><scroll-view scroll-x enable-flex enhanced show-scrollbar="{{false}}" class="cp-pick-row" role="radiogroup" aria-label="{{zh?'常用目的地':'Common destinations'}}"><view wx:for="{{carToChips}}" wx:key="id" class="cp-chip {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-field="carTo" data-value="{{item.id}}" bindtap="carPick">{{item.label}}</view></scroll-view></view>
+  </view>
+  <view class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'什么时候出发？':'When do you leave?'}}</text></view>
+   <view class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
+    <view wx:for="{{carDays}}" wx:key="key" class="gy-day {{carDay===item.key?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{carDay===item.key}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-value="{{item.key}}" bindtap="carDayPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
+   </view>
+   <view wx:if="{{carDay}}" class="lt-time {{carTimeInvalid?'invalid':''}} {{carAt&&!carTimeFocus?'set':''}}"><view class="lt-seq"><text class="{{carDigits.length>=1?'filled':''}}">{{carD1}}</text><text class="{{carDigits.length>=2?'filled':''}}">{{carD2}}</text><text class="lt-colon">:</text><text class="{{carDigits.length>=3?'filled':''}}">{{carD3}}</text><text class="{{carDigits.length>=4?'filled':''}}">{{carD4}}</text></view><input always-embed class="lt-input" type="number" maxlength="4" value="{{carDigits}}" focus="{{carTimeFocus}}" bindfocus="startCarTime" bindinput="inputCarTime" bindblur="blurCarTime" confirm-type="done" aria-label="{{zh?'四位出发时间':'Four-digit time to leave'}}"/></view>
+   <view class="tp-note {{carTimeError?'lt-error':''}}">{{carTimeError?carTimeError:carWhen?(zh?'出发时间：'+carWhen:'Leaving '+carWhen):(zh?'输入出发时间，例如 1530，至少 30 分钟后。':'Type the time you leave, like 1530, at least 30 minutes from now.')}}</view>
+   <view class="cp-seats">
+    <view class="cp-seats-text"><text class="cp-seats-name">{{zh?'需要几个座位':'Seats needed'}}</text><text class="cp-seats-sub">{{zh?'算上你自己':'Count yourself'}}</text></view>
+    <view class="cp-stepper" role="group" aria-label="{{zh?'座位':'Seats'}}: {{carSeats}}">
+     <view class="cp-step {{carSeats<=1?'off':''}}" role="button" aria-label="{{zh?'少一个':'One fewer'}}" hover-class="gy-press" data-step="-1" bindtap="carSeat">−</view>
+     <text class="cp-seat-num">{{carSeats}}</text>
+     <view class="cp-step {{carSeats>=4?'off':''}}" role="button" aria-label="{{zh?'多一个':'One more'}}" hover-class="gy-press" data-step="1" bindtap="carSeat">+</view>
+    </view>
+   </view>
+  </view>
+  <view wx:if="{{!note && !carNoteOpen}}" class="cp-note-add" role="button" hover-class="gy-press" bindtap="carNoteAdd">{{zh?'+ 加备注（选填）':'+ Add a note (optional)'}}</view>
+  <view wx:else class="flow-card tp-card">
+   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{zh?'备注':'Note'}}</text></view>
+   <textarea focus="{{carNoteOpen && !note}}" class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：带两个行李箱':'e.g. I have two suitcases'}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
  <!-- 1 What -->
