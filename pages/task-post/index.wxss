@@ -406,3 +406,9 @@
 .page-dark .cp-field.filled,.page-dark .cp-swap,.page-dark .cp-chip,.page-dark .cp-step{background:#262b25;border-color:#3d443c}
 .page-dark .cp-input,.page-dark .cp-seats-name,.page-dark .cp-seat-num{color:#eef0ea}
 .page-dark .cp-chip{color:#d5d9d0}
+
+/* 2026-12-09 (user): Go together is free */
+.cp-free{display:flex;align-items:center;gap:22rpx}
+.cp-free-tag{flex:none;padding:14rpx 22rpx;border-radius:20rpx;background:#1d6b47;color:#fff;font-size:28rpx;font-weight:850}
+.cp-free-name{font-size:29rpx;font-weight:800;color:#1f231e}
+.page-dark .cp-free-name{color:#eef0ea}

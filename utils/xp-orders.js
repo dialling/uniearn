@@ -171,6 +171,9 @@ function bodyOf(data) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
+    // 2026-12-09 (user): Car pool · Go together is free: ¥0 and no payment. Sent only when feature-flags carpoolFree is on,
+    // after the server accepts it (docs/carpool-server.md).
+    if (data.free === true) { body.price_cents = 0; body.unit_reward_cents = 0; body.free = true; }
     body.task_mode = data.taskMode === 'online' ? 'online' : 'offline';
     const due = Number(data.dueAt);
     if (Number.isSafeInteger(due) && due > 0) body.task_due_at = due;

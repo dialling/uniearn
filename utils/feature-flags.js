@@ -7,4 +7,5 @@
 // 2026-12-06: tcTrashForm = Trash run post page asks only building + room (door plate), optional photo and note; no Offline/Online. Set false for the plain task form.
 // 2026-12-07: tcLaundryForm = Laundry post page asks Wash / Dry and the dorm room door (utils/laundry.js). Set false for the plain task form.
 // 2026-12-06: tcGymForm = Gym coupon post page asks sports centre first, then sport, day and time (utils/gym-coupon.js). Set false for the plain task form.
-module.exports={lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};
+// 2026-12-09 (user): carpoolFree = Car pool · Go together posts for free (¥0, no payment). Keep false until the server accepts it (docs/carpool-server.md).
+module.exports={carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};

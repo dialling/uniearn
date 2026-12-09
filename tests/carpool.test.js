@@ -41,4 +41,14 @@ assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',"), 'Take 
 assert.ok(j.includes("if(a.car)orderData.dueAt=a.carAt;"), 'the ride time is the due time');
 assert.ok(j.includes("a.car?(zh?'发布拼车 · ¥':'Post car pool · ¥')"));
 for (const h of ['carModePick', 'carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
+// 2026-12-09 (user): Take me to starts at ¥2; Go together is free (held until the server accepts ¥0, docs/carpool-server.md)
+assert.ok(j.includes("return this.data&&this.data.car?2:") && j.includes("carInit(){this.setData({car:true,carMode:'take',priceText:'2',"), 'Take me to from ¥2');
+assert.ok(j.includes("free=!!(a.car&&a.carMode==='together'),validPrice=free||") && j.includes('sum=free?0:'), 'Go together: no price, total ¥0');
+assert.ok(j.includes("postLabel:free&&validTitle&&deadlineReady&&a.agreed?(zh?'免费发布':'Post for free')"));
+assert.ok(j.includes("price:a.car&&a.carMode==='together'?0:") && j.includes("if(a.car&&a.carMode==='together')orderData.free=true;"));
+assert.ok(j.includes("if(a.carMode==='together'&&!require('../../utils/feature-flags').carpoolFree)return ui.toast("), 'held behind the switch');
+assert.equal(require('../utils/feature-flags').carpoolFree, false, 'stays off until the server is ready');
+assert.ok(w.includes("<view wx:if=\"{{car && carMode==='together'}}\" class=\"flow-card tp-card cp-free\">") && w.includes('<view wx:else class="flow-card task-fee-card tp-card">'), 'free card replaces the price card');
+assert.ok(fs.readFileSync('utils/xp-orders.js', 'utf8').includes('if (data.free === true) { body.price_cents = 0; body.unit_reward_cents = 0; body.free = true; }'));
+assert.ok(fs.existsSync('docs/carpool-server.md'));
 console.log('carpool ok');

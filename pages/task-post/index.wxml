@@ -248,7 +248,12 @@
  </view>
 
  <!-- 3 Offer -->
- <view class="flow-card task-fee-card tp-card">
+ <!-- 2026-12-09 (user): Go together is free; the riders split the taxi fare themselves -->
+ <view wx:if="{{car && carMode==='together'}}" class="flow-card tp-card cp-free">
+  <view class="cp-free-tag">{{zh?'免费':'Free'}}</view>
+  <view class="tp-grow"><view class="cp-free-name">{{zh?'发布不收费':'Free to post'}}</view><view class="tp-note">{{zh?'Uniearn 不收钱。车费你们见面后自己平摊。':'Uniearn takes nothing. You split the taxi fare between you.'}}</view></view>
+ </view>
+ <view wx:else class="flow-card task-fee-card tp-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{buy?(zh?'付款':'Payment'):ui.price}}</text></view>
   <!-- 2026-12-08 (user, shorter form): Buy for me puts the spend limit and the runner fee in one card -->
   <view wx:if="{{buy}}" class="by-pay {{buyLimitBad?'bad':''}}"><view class="tp-grow"><view class="by-pay-name">{{zh?'商品最多花':'Items, up to'}}</view><view class="by-pay-sub">{{zh?'没花完的退给你':'What isnʼt spent comes back'}}</view></view><view class="by-pay-box"><text class="by-pay-yuan">¥</text><input always-embed class="by-pay-input" type="digit" value="{{buyLimit}}" data-field="buyLimit" bindinput="buyField" maxlength="6" placeholder="0" placeholder-class="by-est-ph" aria-label="{{zh?'商品最多花多少钱':'Most to spend on the items'}}"/></view></view>
@@ -264,7 +269,7 @@
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center {{buy&&buyLimitBad?'lt-error':''}}">{{buy?(buyLimitBad?(zh?'商品金额请写 ¥1–300。':'Items: enter ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 跑手要先垫不少钱，接单的人可能少一些。':'Over ¥100 is a lot to pay at the till, so fewer runners may take it.'):validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：商品最多 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'写下商品最多花多少。':'Set the most to spend on the items.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):ui.typeAny}}</view>
+  <view class="tp-note tp-center {{buy&&buyLimitBad?'lt-error':''}}">{{buy?(buyLimitBad?(zh?'商品金额请写 ¥1–300。':'Items: enter ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 跑手要先垫不少钱，接单的人可能少一些。':'Over ¥100 is a lot to pay at the till, so fewer runners may take it.'):validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：商品最多 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'写下商品最多花多少。':'Set the most to spend on the items.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):car?(zh?'从 ¥2 起，路远可以多给一点。':'From ¥2. Offer more for a longer trip.'):ui.typeAny}}</view>
  </view>
 
  <view class="flow-bottom task-bottom tp-bottom">
