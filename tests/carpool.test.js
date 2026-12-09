@@ -5,17 +5,17 @@ const c = require('../utils/carpool');
 assert.equal(c.enabled('carpool'), true); assert.equal(c.enabled('task'), false);
 const at = Date.now() + 3 * 3600000;
 // Take me to (the default)
-const t = c.title({ from: 'Campus gate', to: 'Shanghai Hongqiao', at, seats: 2 }, false);
-assert.ok(t.startsWith('Car pool · Take me to: Campus gate → Shanghai Hongqiao · ') && t.endsWith(' · 2 people'), t);
+const t = c.title({ vehicle: 'car', from: 'Campus gate', to: 'Shanghai Hongqiao', at, seats: 2 }, false);
+assert.ok(t.startsWith('Car pool · Take me to: Campus gate → Shanghai Hongqiao · ') && t.endsWith(' · by car · 2 people'), t);
 assert.ok(c.title({ from: '校门口', to: '太仓站', at, seats: 1 }, true).startsWith('拼车·送我去：校门口 → 太仓站 · '));
-assert.ok(c.title({ from: 'A', to: 'B', at: Date.parse('2026-12-10T15:30:00+08:00'), seats: 1 }, false).endsWith(' · Thu 10 Dec 15:30 · 1 person'), 'real date in the title');
+assert.ok(c.title({ from: 'A', to: 'B', at: Date.parse('2026-12-10T15:30:00+08:00'), seats: 1 }, false).endsWith(' · Thu 10 Dec 15:30 · car or e-bike · 1 person'), 'real date in the title');
 // Go together
 const g = c.title({ mode: 'together', from: 'A', to: 'B', at, seats: 2 }, false);
 assert.ok(g.startsWith('Car pool · Go together: A → B · ') && g.endsWith(' · looking for 2'), g);
 assert.ok(c.title({ mode: 'together', from: 'A', to: 'B', at, seats: 2 }, true).endsWith(' · 找 2 人'));
 assert.deepEqual(c.modes('together', false).map(m => m.label + (m.on ? '*' : '')), ['Take me to', 'Go together*']);
 assert.deepEqual(c.modes('', true).map(m => m.label + (m.on ? '*' : '')), ['送我去*', '找人同路']);
-assert.deepEqual([c.seats(0), c.seats(9), c.seats(3), c.seats(4, 'together')], [1, 4, 3, 3], 'riding 1-4, wanted 1-3');
+assert.deepEqual([c.seats(0), c.seats(9, 'take', 'car'), c.seats(3, 'take', 'car'), c.seats(4, 'together')], [1, 4, 3, 3], 'riding 1-4, wanted 1-3');
 // incomplete posts have no title; the button says what is missing
 assert.equal(c.title({ from: 'A', to: '', at, seats: 1 }, false), '');
 assert.equal(c.title({ from: 'A', to: 'B', at: 0, seats: 1 }, false), '');
@@ -34,15 +34,15 @@ assert.ok(w.includes('<block wx:elif="{{car}}">'));
 for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places"', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
 assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
-assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
-assert.ok(!w.includes('icons3d/carpool.svg'), 'the car only on its tile; the route card uses the map');
+assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'steering'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the steering wheel and two people');
+assert.ok(w.indexOf('icons3d/carpool.svg') > w.indexOf('class="cp-rides"'), 'the car only in the Ride by tiles; the route card uses the map');
 assert.ok(j.includes("if(sv&&require('../../utils/carpool').enabled(sv.id))this.carInit();"));
 assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',"), 'Take me to first');
 assert.ok(j.includes("if(a.car)orderData.dueAt=a.carAt;"), 'the ride time is the due time');
 assert.ok(j.includes("a.car?(zh?'发布拼车 · ¥':'Post car pool · ¥')"));
 for (const h of ['carModePick', 'carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
 // 2026-12-09 (user): Take me to starts at ¥2; Go together is free (held until the server accepts ¥0, docs/carpool-server.md)
-assert.ok(j.includes("return this.data&&this.data.car?2:") && j.includes("carInit(){this.setData({car:true,carMode:'take',priceText:'2',"), 'Take me to from ¥2');
+assert.ok(j.includes("return this.data&&this.data.car?2:") && j.includes("carVehicle:'either',priceText:'2',"), 'Take me to from ¥2');
 assert.ok(j.includes("free=!!(a.car&&a.carMode==='together'),validPrice=free||") && j.includes('sum=free?0:'), 'Go together: no price, total ¥0');
 assert.ok(j.includes("postLabel:free&&validTitle&&deadlineReady&&a.agreed?(zh?'免费发布':'Post for free')"));
 assert.ok(j.includes("price:a.car&&a.carMode==='together'?0:") && j.includes("if(a.car&&a.carMode==='together')orderData.free=true;"));
@@ -73,3 +73,25 @@ assert.deepEqual(c.placeChips('together', 'SIP campus', 'TC campus', false).slic
   page._carFocus = 'carTo'; page.data.carTo = ''; tap('hq'); assert.equal(page.data.carTo, 'Shanghai Hongqiao', 'fills the box you were in');
 }
 console.log('carpool ok');
+
+// 2026-12-10 (user): Take me to: by car, by e-bike, or either. An e-bike carries one person.
+{
+  const c = require('../utils/carpool'), at = Date.parse('2026-12-10T15:30:00+08:00');
+  assert.equal(c.title({ mode: 'take', vehicle: 'car', from: 'A', to: 'B', at, seats: 3 }, false), 'Car pool · Take me to: A → B · Thu 10 Dec 15:30 · by car · 3 people');
+  assert.ok(c.title({ mode: 'take', vehicle: 'ebike', from: 'A', to: 'B', at, seats: 3 }, false).endsWith(' · by e-bike · 1 person'), 'e-bike: one person');
+  assert.ok(c.title({ mode: 'take', from: 'A', to: 'B', at, seats: 1 }, true).endsWith(' · 汽车或电动车 · 1 人'), 'Either is the default');
+  assert.ok(!c.title({ mode: 'together', vehicle: 'car', from: 'A', to: 'B', at, seats: 2 }, false).includes('by car'), 'Go together has no vehicle');
+  assert.deepEqual([c.maxSeats('take', 'car'), c.maxSeats('take', 'ebike'), c.maxSeats('take', 'either'), c.maxSeats('together', 'car')], [4, 1, 1, 3]);
+  const p = c.parse(c.title({ mode: 'take', vehicle: 'ebike', from: 'A', to: 'B', at, seats: 1 }, false));
+  assert.deepEqual([p.when, p.vehicle, p.seats], ['Thu 10 Dec 15:30', 'by e-bike', '1 person']);
+  assert.deepEqual(c.vehicles('', false).map(v => v.label + (v.on ? '*' : '')), ['Car', 'E-bike', 'Either*']);
+  const fs = require('fs'), w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8');
+  assert.ok(w.includes(`<view wx:if="{{carMode!=='together'}}" class="cp-ride">`) && w.includes('bindtap="carVehiclePick"'));
+  assert.ok(w.includes("carVehicle!=='car'?(zh?'电动车只能带一个人':'An e-bike carries one person')"));
+  assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',carVehicle:'either',") && j.includes('\n carVehiclePick(e){'));
+  // 2026-12-10 (user): 3D icon tiles; Either shows the car and the e-bike together
+  assert.ok(w.includes('class="cp-rides"') && w.includes("src=\"/assets/icons3d/{{item.id==='car'?'carpool':'ebike'}}.svg\"") && w.includes('cp-ride-a') && w.includes('cp-ride-b'));
+  assert.ok(fs.existsSync('assets/icons3d/ebike.svg') && fs.existsSync('assets/icons3d/steering.svg'));
+  assert.ok(j.includes('carMax:c.maxSeats(a.carMode,a.carVehicle)'));
+  console.log('vehicle ok');
+}

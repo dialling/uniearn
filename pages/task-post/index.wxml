@@ -5,7 +5,7 @@
 <view class="flow-page task-post-page tp-page {{darkClass}}">
  <view class="tp-head">
   <view class="tp-title">{{car?(zh?'拼车':'Car pool'):buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
-  <view class="tp-lead">{{car?(carMode==='together'?(zh?'找同路的同学，一起打车，车费平摊。':'Find students going the same way and share the taxi fare.'):(zh?'有车的同学开车送你过去。':'A student with a car drives you there.')):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
+  <view class="tp-lead">{{car?(carMode==='together'?(zh?'找同路的同学，一起打车，车费平摊。':'Find students going the same way and share the taxi fare.'):(zh?'同学开汽车或电动车送你过去。':'A student takes you there by car or e-bike.')):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -186,7 +186,7 @@
  <block wx:elif="{{car}}">
   <!-- 2026-12-09 (user): two ways to go: a ride from a student with a car, or friends going the same way -->
   <view class="tp-modes sh-modes cp-modes" role="radiogroup" aria-label="{{zh?'怎么去':'How to go'}}">
-   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
+   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'steering'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/map.svg"/><text>{{zh?'从哪里到哪里？':'Where from, where to?'}}</text></view>
@@ -208,8 +208,19 @@
    </view>
    <view wx:if="{{carDay}}" class="lt-time {{carTimeInvalid?'invalid':''}} {{carAt&&!carTimeFocus?'set':''}}"><view class="lt-seq"><text class="{{carDigits.length>=1?'filled':''}}">{{carD1}}</text><text class="{{carDigits.length>=2?'filled':''}}">{{carD2}}</text><text class="lt-colon">:</text><text class="{{carDigits.length>=3?'filled':''}}">{{carD3}}</text><text class="{{carDigits.length>=4?'filled':''}}">{{carD4}}</text></view><input always-embed class="lt-input" type="number" maxlength="4" value="{{carDigits}}" focus="{{carTimeFocus}}" bindfocus="startCarTime" bindinput="inputCarTime" bindblur="blurCarTime" confirm-type="done" aria-label="{{zh?'四位出发时间':'Four-digit time to leave'}}"/></view>
    <view class="tp-note {{carTimeError?'lt-error':''}}">{{carTimeError?carTimeError:carWhen?(carMode==='together'?(zh?'出发时间：'+carWhen:'Leaving '+carWhen):(zh?'接你时间：'+carWhen:'Pickup '+carWhen)):(zh?'输入时间，例如 1530，至少 30 分钟后。':'Type a time, like 1530, at least 30 minutes from now.')}}</view>
+   <!-- 2026-12-10 (user): Take me to: by car, by e-bike, or either -->
+   <view wx:if="{{carMode!=='together'}}" class="cp-ride">
+    <text class="cp-seats-name">{{zh?'怎么送':'Ride by'}}</text>
+    <!-- 2026-12-10 (user): 3D icon tiles; Either shows the car and the e-bike together -->
+    <view class="cp-rides" role="radiogroup" aria-label="{{zh?'交通工具':'Ride by'}}">
+     <view wx:for="{{carVehicles}}" wx:key="id" class="cp-ride-item {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" aria-label="{{item.label}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carVehiclePick">
+      <view class="cp-ride-pic"><image wx:if="{{item.id!=='either'}}" class="cp-ride-img" mode="aspectFit" src="/assets/icons3d/{{item.id==='car'?'carpool':'ebike'}}.svg"/><block wx:else><image class="cp-ride-img cp-ride-a" mode="aspectFit" src="/assets/icons3d/carpool.svg"/><image class="cp-ride-img cp-ride-b" mode="aspectFit" src="/assets/icons3d/ebike.svg"/></block></view>
+      <text class="cp-ride-name">{{item.label}}</text>
+     </view>
+    </view>
+   </view>
    <view class="cp-seats">
-    <view class="cp-seats-text"><text class="cp-seats-name">{{carMode==='together'?(zh?'想找几个人':'People wanted'):(zh?'几个人坐车':'People riding')}}</text><text class="cp-seats-sub">{{carMode==='together'?(zh?'不算你自己':'Not counting you'):(zh?'算上你自己':'Count yourself')}}</text></view>
+    <view class="cp-seats-text"><text class="cp-seats-name">{{carMode==='together'?(zh?'想找几个人':'People wanted'):(zh?'几个人坐车':'People riding')}}</text><text class="cp-seats-sub">{{carMode==='together'?(zh?'不算你自己':'Not counting you'):carVehicle!=='car'?(zh?'电动车只能带一个人':'An e-bike carries one person'):(zh?'算上你自己':'Count yourself')}}</text></view>
     <view class="cp-stepper" role="group" aria-label="{{zh?'人数':'People'}}: {{carSeats}}">
      <view class="cp-step {{carSeats<=1?'off':''}}" role="button" aria-label="{{zh?'少一个':'One fewer'}}" hover-class="gy-press" data-step="-1" bindtap="carSeat">−</view>
      <text class="cp-seat-num">{{carSeats}}</text>

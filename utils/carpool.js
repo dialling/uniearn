@@ -21,28 +21,35 @@ const MAX_SEATS = 4, MAX_WANTED = 3;
 const mode = m => (m === 'together' ? 'together' : 'take');
 const modes = (sel, zh) => MODES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: mode(sel) === id }));
 const place = s => String(s || '').replace(/[·→:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
-const seats = (n, m) => Math.max(1, Math.min(mode(m) === 'together' ? MAX_WANTED : MAX_SEATS, Math.floor(Number(n) || 1)));
+// 2026-12-10 (user): Take me to asks how: by car, by e-bike, or either. An e-bike carries one person, so E-bike and
+// Either allow one person; Car allows up to 4.
+const VEHICLES = [['car', '汽车', 'Car'], ['ebike', '电动车', 'E-bike'], ['either', '都可以', 'Either']];
+const vehicle = v => (v === 'car' || v === 'ebike' ? v : 'either');
+const vehicles = (sel, zh) => VEHICLES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: vehicle(sel) === id }));
+const vehicleText = (v, zh) => ({ car: zh ? '汽车' : 'by car', ebike: zh ? '电动车' : 'by e-bike', either: zh ? '汽车或电动车' : 'car or e-bike' })[vehicle(v)];
+const maxSeats = (m, v) => (mode(m) === 'together' ? MAX_WANTED : vehicle(v) === 'car' ? MAX_SEATS : 1);
+const seats = (n, m, v) => Math.max(1, Math.min(maxSeats(m, v), Math.floor(Number(n) || 1)));
 const chips = (list, value, zh) => list.map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, on: place(value) === label }; });
 const label = (list, id, zh) => { const p = list.find(x => x[0] === id); return p ? (zh ? p[1] : p[2]) : ''; };
-const seatText = (n, zh, m) => { const k = seats(n, m); return mode(m) === 'together' ? (zh ? '找 ' + k + ' 人' : 'looking for ' + k) : (zh ? k + ' 人' : k + (k === 1 ? ' person' : ' people')); };
+const seatText = (n, zh, m, v) => { const k = seats(n, m, v); return mode(m) === 'together' ? (zh ? '找 ' + k + ' 人' : 'looking for ' + k) : (zh ? k + ' 人' : k + (k === 1 ? ' person' : ' people')); };
 // the title keeps the real date ("Thu 10 Dec 15:30"), so it still reads right on later days
 const stamp = (at, zh) => { const time = require('./china-time'), p = time.parts(Number(at)), pad = n => String(n).padStart(2, '0'); return require('./gym-coupon').dayLabel(time.dayKey(Number(at)), zh) + ' ' + pad(p.hour) + ':' + pad(p.minute); };
 // "Car pool: Campus gate → Taicang Station · Thu 10 Dec 15:30 · 2 seats"
 function title(o, zh) {
   const from = place(o.from), to = place(o.to);
   if (!from || !to || !(Number(o.at) > 0)) return '';
-  return HEADS[mode(o.mode)][zh ? 0 : 1] + from + ' → ' + to + ' · ' + stamp(o.at, zh) + ' · ' + seatText(o.seats, zh, o.mode);
+  return HEADS[mode(o.mode)][zh ? 0 : 1] + from + ' → ' + to + ' · ' + stamp(o.at, zh) + (mode(o.mode) === 'take' ? ' · ' + vehicleText(o.vehicle, zh) : '') + ' · ' + seatText(o.seats, zh, o.mode, o.vehicle);
 }
 function missing(o, zh) {
   return !place(o.from) ? (zh ? '写上车地点' : 'Add a pick-up spot') : !place(o.to) ? (zh ? '写目的地' : 'Add where you are going') : (zh ? '选出发时间' : 'Choose a time');
 }
 const isCarpool = t => /^(Car pool[ :·]|拼车[：·])/.test(String(t || ''));
-// title → { from, to, when, seats } for cards
+// title → { mode, from, to, when, vehicle, seats } for cards
 function parse(t) {
   const s = String(t || '');
   if (!isCarpool(s)) return null;
   const m = /^(Car pool · Go together: |拼车·找同路：)/.test(s) ? 'together' : 'take';
   const parts = s.replace(/^(Car pool · (Take me to|Go together): |拼车·(送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
-  return { mode: m, from: route[0] || '', to: route[1] || '', when: (parts.length > 3 ? parts.slice(1, -1) : parts.slice(1, 2)).join(' · '), seats: parts.length > 2 ? parts[parts.length - 1] : '' };
+  return { mode: m, from: route[0] || '', to: route[1] || '', when: parts[1] || '', vehicle: parts.length > 3 ? parts[2] : '', seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
-module.exports = { enabled, places, placeChips, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };
+module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, places, placeChips, CAMPUSES, fromList, toList, stamp, MODES, mode, modes, MAX_WANTED, FROM, TO, MAX_SEATS, place, seats, chips, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check: laundry.check, when: laundry.when };

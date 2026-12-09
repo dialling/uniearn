@@ -413,3 +413,18 @@
 .cp-free-tag{flex:none;padding:14rpx 22rpx;border-radius:20rpx;background:#1d6b47;color:#fff;font-size:28rpx;font-weight:850}
 .cp-free-name{font-size:29rpx;font-weight:800;color:#1f231e}
 .page-dark .cp-free-name{color:#eef0ea}
+
+/* 2026-12-10 (user): Take me to: Car / E-bike / Either as 3D icon tiles */
+.cp-ride{margin-top:24rpx;padding-top:24rpx;border-top:2rpx solid #efede7}
+.cp-rides{display:flex;gap:14rpx;margin-top:16rpx}
+.cp-ride-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6rpx;padding:16rpx 8rpx 14rpx;border-radius:26rpx;background:#fff;border:3rpx solid #e8e5dc}
+.cp-ride-item.on{background:#f1f7f3;border-color:#1d6b47}
+.cp-ride-pic{position:relative;width:120rpx;height:84rpx}
+.cp-ride-img{position:absolute;left:18rpx;top:0;width:84rpx;height:84rpx}
+.cp-ride-a{left:-2rpx;top:6rpx;width:72rpx;height:72rpx}
+.cp-ride-b{left:50rpx;top:10rpx;width:70rpx;height:70rpx}
+.cp-ride-name{font-size:25rpx;font-weight:750;color:#4c5148}
+.cp-ride-item.on .cp-ride-name{color:#1d6b47}
+.page-dark .cp-ride-item{background:#262b25;border-color:#3d443c}
+.page-dark .cp-ride-item.on{background:#203a2c;border-color:#3f9a6b}
+.page-dark .cp-ride-name{color:#d5d9d0}
