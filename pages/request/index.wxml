@@ -18,9 +18,28 @@
  </view>
 </view>
 
-<view wx:if="{{request.category==='takeout' && request.night}}" class="flow-card">
+<view wx:if="{{request.category==='takeout' && request.night && !request.nightOrder}}" class="flow-card">
 <view class="strong">{{zh?'订单状态':'Order status'}}</view>
 <view class="hint">{{request.purchaseStatus==='needs_purchase'?(zh?'未下单（需跑手垫付）':'Not ordered · runner pays upfront'):(zh?'已下单':'Already ordered')}}</view>
+</view>
+<view wx:if="{{request.nightOrder && request.nightOrder.items && request.nightOrder.items.length}}" class="flow-card nm-req-card">
+ <view class="nm-req-head"><text class="strong">{{request.nightOrder.shop_name}}</text><text class="hint">{{request.nightOrder.item_count}} {{zh?'份':'items'}}</text></view>
+ <view wx:if="{{request.nightOrder.stall_address}}" class="hint nm-req-addr">{{request.nightOrder.stall_address}}</view>
+ <view wx:for="{{request.nightOrder.items}}" wx:for-item="dish" wx:key="dish_id" class="nm-req-row">
+  <view class="nm-req-left"><view class="nm-req-name">{{dish.name}}</view><view wx:if="{{dish.specText}}" class="hint">{{dish.specText}}</view></view>
+  <view class="nm-req-right"><text class="hint">×{{dish.qty}}</text><text class="nm-req-price">¥{{dish.subtotalYuan}}</text></view>
+ </view>
+ <view class="nm-req-bill">
+  <view class="nm-req-brow"><text>{{zh?'菜品费':'Food subtotal'}}</text><text>¥{{request.foodYuan}}</text></view>
+  <view wx:if="{{request.packingFeeCents>0}}" class="nm-req-brow"><text>{{zh?'打包费':'Packing fee'}}</text><text>¥{{request.packingFeeYuan}}</text></view>
+  <view class="nm-req-brow"><text>{{zh?'跑腿费':'Delivery fee'}}</text><text>¥{{request.rewardText}}</text></view>
+  <view wx:if="{{request.discount}}" class="nm-req-brow"><text>{{zh?'优惠券':'Coupon'}}</text><text>−¥{{request.discount}}</text></view>
+  <view class="nm-req-brow nm-req-total"><text>{{zh?'合计实付':'Total paid'}}</text><text>¥{{request.total}}</text></view>
+ </view>
+</view>
+<view wx:if="{{request.receiptPhotos && request.receiptPhotos.length}}" class="flow-card">
+ <view class="strong">{{zh?'小票 / 付款凭证':'Receipt / payment proof'}}</view>
+ <view class="order-picture-list"><image wx:for="{{request.receiptPhotos}}" wx:for-item="rp" wx:key="*this" class="order-picture" src="{{rp}}" mode="aspectFill" data-index="{{index}}" bindtap="previewReceipt"/></view>
 </view>
 <view wx:if="{{request.runnerId}}" class="flow-card row">
 <view class="contact-person"><contact-avatar name="{{runner}}" src="{{request.isMine?request.runnerAvatar:request.ownerAvatar}}"/><view class="contact-person-copy value">{{runner}}</view></view>
@@ -104,9 +123,9 @@
 <view class="hint">{{zh?'送达照片':'Delivery photo'}} · {{request.deliveredTime}} · {{request.deliveryLocationLabel}}</view>
 </view>
 <view wx:if="{{request.isMine && request.status==='delivered'}}" class="flow-card">
-<view class="soft hint">{{zh?'合计 ¥'+request.total+'。确认收货后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'}}</view>
+<view class="soft hint">{{request.hasAdvance?(zh?'合计 ¥'+request.total+'。确认收货后，垫付款 ¥'+request.advanceYuan+' 与跑腿费 ¥'+request.rewardText+'（合计 ¥'+request.totalPayoutText+'）将分两项结算给跑手。':'Total ¥'+request.total+'. Confirming settles ¥'+request.advanceYuan+' reimbursement + ¥'+request.rewardText+' delivery fee (¥'+request.totalPayoutText+' total) to the runner.'):(zh?'合计 ¥'+request.total+'。确认收货后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.')}}</view>
 
-<view class="confirm-row"><button class="btn confirm-main" bindtap="confirm">{{zh?'已收到 · 确认 ¥':'Got it · confirm ¥'}}{{request.rewardText}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'确认说明':'About confirming'}}" bindtap="confirmInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
+<view class="confirm-row"><button class="btn confirm-main" bindtap="confirm">{{zh?'已收到 · 确认 ¥':'Got it · confirm ¥'}}{{request.hasAdvance?request.totalPayoutText:request.rewardText}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'确认说明':'About confirming'}}" bindtap="confirmInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
 <view wx:if="{{request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="confirm-row"><button class="btn outline report-btn" disabled="{{!request.canReport}}" bindtap="issue">{{zh?'有问题':'Somethingʼs wrong'}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'投诉说明':'About reporting a problem'}}" bindtap="reportInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
 
 </view>

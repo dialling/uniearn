@@ -15,6 +15,7 @@ const MAP={
   'public-job':['订单公开详情','Public order details'],
   create:['发布代取','Request a parcel pickup'],
   takeaway:['发布外卖代取','Request a takeaway pickup'],
+  'night-market':['夜市代买','Night market'],
   'task-post':['发布任务','Post a task'],
   task:['任务详情','Task'],
   'trip-start':['发起行程','Start a trip'],
