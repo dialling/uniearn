@@ -40,7 +40,7 @@
   <view class="cp-campuses">
    <view class="cp-campus wide {{uniSelect==='suda'&&selectedCampus==='sip'?'on':''}}" bindtap="selectSuda">
     <image class="cp-icon" src="/pages/campus/img/school-red.svg" mode="aspectFit"/>
-    <view class="cp-copy"><view class="cp-name">{{language==='zh'?'天赐庄校区':'Tiancizhuang campus'}}</view><view class="cp-place">{{language==='zh'?'苏州姑苏区':'Gusu, Suzhou'}}</view></view>
+    <view class="cp-copy"><view class="cp-name">{{language==='zh'?'独墅湖校区':'Dushu Lake campus'}}</view><view class="cp-place">{{language==='zh'?'苏州工业园区':'Suzhou Industrial Park'}}</view></view>
     <view wx:if="{{uniSelect==='suda'&&selectedCampus==='sip'}}" class="cp-tick">✓</view>
    </view>
   </view>
