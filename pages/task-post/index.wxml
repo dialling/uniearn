@@ -186,7 +186,7 @@
  <block wx:elif="{{car}}">
   <!-- 2026-12-09 (user): two ways to go: a ride from a student with a car, or friends going the same way -->
   <view class="tp-modes sh-modes cp-modes" role="radiogroup" aria-label="{{zh?'怎么去':'How to go'}}">
-   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'pickme'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
+   <view wx:for="{{carModes}}" wx:key="id" class="tp-mode {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carModePick"><image src="/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg" mode="aspectFit"/><text>{{item.label}}</text></view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/map.svg"/><text>{{zh?'从哪里到哪里？':'Where from, where to?'}}</text></view>

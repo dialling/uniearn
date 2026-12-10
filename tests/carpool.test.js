@@ -34,7 +34,7 @@ assert.ok(w.includes('<block wx:elif="{{car}}">'));
 for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places"', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
 assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
-assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'pickme'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the pick-me-up pin and two people');
+assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
 assert.ok(w.indexOf('icons3d/carpool.svg') > w.indexOf('class="cp-rides"'), 'the car only in the Ride by tiles; the route card uses the map');
 assert.ok(j.includes("if(sv&&require('../../utils/carpool').enabled(sv.id))this.carInit();"));
 assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',"), 'Take me to first');
@@ -93,7 +93,7 @@ console.log('carpool ok');
   assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',carVehicle:'either',") && j.includes('\n carVehiclePick(e){'));
   // 2026-12-10 (user): 3D icon tiles; Either shows the car and the e-bike together
   assert.ok(w.includes('class="cp-rides"') && w.includes("src=\"/assets/icons3d/{{item.id==='car'?'carpool':'ebike'}}.svg\"") && w.includes('cp-ride-a') && w.includes('cp-ride-b'));
-  assert.ok(fs.existsSync('assets/icons3d/ebike.svg') && fs.existsSync('assets/icons3d/pickme.svg') && !fs.existsSync('assets/icons3d/steering.svg'));
+  assert.ok(fs.existsSync('assets/icons3d/ebike.svg') && !fs.existsSync('assets/icons3d/steering.svg'));
   assert.ok(j.includes('carMax:c.maxSeats(a.carMode,a.carVehicle)'));
   console.log('vehicle ok');
 }
