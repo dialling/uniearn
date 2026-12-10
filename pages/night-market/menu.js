@@ -4,6 +4,8 @@ const store = require('../../utils/store');
 const ui = require('../../utils/ui');
 const nav = require('../../utils/nav');
 
+const ALL_KEY = '__all__';
+
 function cartKey(dishId, specs) {
   const names = (specs || []).map(x => (typeof x === 'string' ? x : (x.group + ':' + (x.options || []).join(',')))).join('|');
   return dishId + '::' + names;
@@ -14,9 +16,12 @@ Page({
     ...require('../../utils/motion').data(),
     zh: true,
     shop: null,
+    shopDisplayName: '',
+    shopDisplayAddress: '',
+    shopDisplayHours: '',
     dishes: [],
     categories: [],
-    activeCategory: '',
+    activeCategory: ALL_KEY,
     dishQuery: '',
     visibleDishes: [],
     menuLoading: true,
@@ -28,6 +33,7 @@ Page({
     packingFeeYuan: '0.00',
     cartOpen: false,
     specDish: null,
+    specDishTitle: '',
     specGroups: [],
     specQty: 1,
     specUnitYuan: '0.00',
@@ -46,18 +52,50 @@ Page({
   },
 
   onShow() {
-    this.localize();
     const d = draft.get();
     if (d.shopId === this._shopId) {
-      this.setData({ cart: d.cart || [] }, () => this.syncCartAndMenu());
+      this.setData({ cart: d.cart || [] });
     }
+    this.localize();
+  },
+
+  buildCategories(shop, zh) {
+    const list = [{ key: ALL_KEY, label: zh ? '全部' : 'All' }];
+    const catsEn = (shop && shop.categoriesEn) || {};
+    for (const c of ((shop && shop.categories) || []).filter(Boolean)) {
+      list.push({ key: c, label: zh ? c : (catsEn[c] || c) });
+    }
+    return list;
   },
 
   localize() {
     const zh = store.get().language !== 'en';
-    this.setData({ zh });
+    const shop = this.data.shop;
+    const st = nm.shopText(shop, zh);
+    const categories = shop ? this.buildCategories(shop, zh) : this.data.categories;
+    const activeCategory = categories.some(c => c.key === this.data.activeCategory) ? this.data.activeCategory : ALL_KEY;
+    const patch = {
+      zh,
+      shopDisplayName: st.name,
+      shopDisplayAddress: st.address,
+      shopDisplayHours: st.hours,
+      categories,
+      activeCategory,
+    };
+    if (this.data.specDish) {
+      patch.specDishTitle = nm.dishText(this.data.specDish, zh).name;
+      patch.specGroups = (this.data.specGroups || []).map(g => ({
+        ...g,
+        displayName: zh ? g.name : (g.nameEn || g.name),
+        options: (g.options || []).map(o => ({
+          ...o,
+          displayName: zh ? o.name : (o.nameEn || o.name),
+        })),
+      }));
+    }
+    this.setData(patch, () => this.syncCartAndMenu());
     if (wx.setNavigationBarTitle) {
-      wx.setNavigationBarTitle({ title: (this.data.shop && this.data.shop.name) || (zh ? '选择菜品' : 'Menu') });
+      wx.setNavigationBarTitle({ title: st.name || (zh ? '选择菜品' : 'Menu') });
     }
   },
 
@@ -72,17 +110,24 @@ Page({
     try {
       const { shop, dishes } = await nm.getShopMenu(this._shopId);
       draft.setShop(shop);
-      const allLabel = this.data.zh ? '全部' : 'All';
-      const cats = [allLabel].concat((shop.categories || []).filter(Boolean));
+      const zh = store.get().language !== 'en';
+      const st = nm.shopText(shop, zh);
+      const categories = this.buildCategories(shop, zh);
       this.setData({
+        zh,
         shop,
+        shopDisplayName: st.name,
+        shopDisplayAddress: st.address,
+        shopDisplayHours: st.hours,
         dishes,
-        categories: cats,
-        activeCategory: cats[0],
+        categories,
+        activeCategory: ALL_KEY,
         cart: draft.get().cart || [],
         menuLoading: false,
       }, () => {
-        this.localize();
+        if (wx.setNavigationBarTitle) {
+          wx.setNavigationBarTitle({ title: st.name || (zh ? '选择菜品' : 'Menu') });
+        }
         this.syncCartAndMenu();
       });
     } catch (e) {
@@ -91,7 +136,9 @@ Page({
   },
 
   pickCategory(e) {
-    this.setData({ activeCategory: e.currentTarget.dataset.cat }, () => this.syncCartAndMenu());
+    const key = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cat;
+    if (!key) return;
+    this.setData({ activeCategory: key }, () => this.syncCartAndMenu());
   },
 
   onDishSearch(e) {
@@ -103,9 +150,12 @@ Page({
   },
 
   syncCartAndMenu() {
+    const zh = this.data.zh;
     const shop = this.data.shop;
     const cart = (this.data.cart || []).filter(x => Number(x.qty) > 0).map(x => ({
       ...x,
+      displayName: zh ? x.name : (x.nameEn || x.name),
+      displaySpecText: zh ? (x.specText || '') : (x.specTextEn || x.specText || ''),
       subtotalYuan: nm.yuan(Math.round(Number(x.priceCents) || 0) * Number(x.qty || 0)),
     }));
     draft.setCart(cart);
@@ -113,18 +163,27 @@ Page({
     for (const item of cart) qtyByDish[item.dishId] = (qtyByDish[item.dishId] || 0) + item.qty;
 
     const q = String(this.data.dishQuery || '').trim().toLowerCase();
-    const allLabel = this.data.zh ? '全部' : 'All';
     const cat = this.data.activeCategory;
     const visibleDishes = (this.data.dishes || [])
       .filter(d => {
-        if (q) return d.name.toLowerCase().includes(q) || d.description.toLowerCase().includes(q);
-        return !cat || cat === allLabel || d.category === cat;
+        if (q) {
+          return d.name.toLowerCase().includes(q) ||
+            (d.nameEn || '').toLowerCase().includes(q) ||
+            d.description.toLowerCase().includes(q) ||
+            (d.descriptionEn || '').toLowerCase().includes(q);
+        }
+        return !cat || cat === ALL_KEY || d.category === cat;
       })
-      .map(d => ({
-        ...d,
-        hasSpecs: nm.dishGroups(shop, d).length > 0,
-        cartQty: qtyByDish[d.id] || 0,
-      }));
+      .map(d => {
+        const dt = nm.dishText(d, zh);
+        return {
+          ...d,
+          displayName: dt.name,
+          displayDesc: dt.desc,
+          hasSpecs: nm.dishGroups(shop, d).length > 0,
+          cartQty: qtyByDish[d.id] || 0,
+        };
+      });
 
     const summary = nm.cartSummary(cart, shop);
     this.setData({
@@ -158,9 +217,11 @@ Page({
         key,
         dishId: dish.id,
         name: dish.name,
+        nameEn: dish.nameEn || dish.name,
         priceCents: dish.priceCents,
         specs: [],
         specText: '',
+        specTextEn: '',
         qty: 1,
       });
     }
@@ -174,26 +235,36 @@ Page({
     const id = Number(e.currentTarget.dataset.id);
     const dish = (this.data.dishes || []).find(d => d.id === id);
     if (!dish || !dish.onSale) return;
+    const zh = this.data.zh;
     const groups = nm.dishGroups(this.data.shop, dish).map(g => ({
       ...g,
+      displayName: zh ? g.name : (g.nameEn || g.name),
       options: (g.options || []).map((o, i) => ({
         ...o,
+        displayName: zh ? o.name : (o.nameEn || o.name),
         priceText: nm.yuan(o.price_cents).replace(/\.00$/, ''),
         selected: g.required && i === 0,
       })),
     }));
-    this.setData({ specDish: dish, specGroups: groups, specQty: 1 }, () => this.recalcSpecPrice());
+    this.setData({
+      specDish: dish,
+      specDishTitle: nm.dishText(dish, zh).name,
+      specGroups: groups,
+      specQty: 1,
+    }, () => this.recalcSpecPrice());
   },
 
   closeSpecPicker() {
-    this.setData({ specDish: null, specGroups: [] });
+    this.setData({ specDish: null, specDishTitle: '', specGroups: [] });
   },
 
   toggleSpecOption(e) {
     const gi = Number(e.currentTarget.dataset.gi);
     const optName = e.currentTarget.dataset.opt;
+    const zh = this.data.zh;
     const groups = (this.data.specGroups || []).map((g, idx) => {
       if (idx !== gi) return g;
+      const label = g.displayName || g.name;
       const curCount = g.options.filter(o => o.selected).length;
       if (g.max === 1) {
         return {
@@ -207,11 +278,11 @@ Page({
       const target = g.options.find(o => o.name === optName);
       if (!target) return g;
       if (!target.selected && curCount >= g.max) {
-        ui.toast(this.data.zh ? `${g.name}最多选 ${g.max} 项` : `Pick up to ${g.max} for ${g.name}`);
+        ui.toast(zh ? `${label}最多选 ${g.max} 项` : `Pick up to ${g.max} for ${label}`);
         return g;
       }
       if (target.selected && g.required && curCount <= (g.min || 1)) {
-        ui.toast(this.data.zh ? `${g.name}至少选 ${g.min || 1} 项` : `Pick at least ${g.min || 1} for ${g.name}`);
+        ui.toast(zh ? `${label}至少选 ${g.min || 1} 项` : `Pick at least ${g.min || 1} for ${label}`);
         return g;
       }
       return {
@@ -246,20 +317,24 @@ Page({
   confirmSpecAdd() {
     const dish = this.data.specDish;
     if (!dish) return;
+    const zh = this.data.zh;
     const specs = [];
-    const labels = [];
+    const labelsZh = [];
+    const labelsEn = [];
     let extra = 0;
     for (const g of (this.data.specGroups || [])) {
       const chosen = (g.options || []).filter(o => o.selected);
       if (g.required && chosen.length < (g.min || 1)) {
-        ui.toast(this.data.zh ? `请选择${g.name}` : `Choose ${g.name}`);
+        ui.toast(zh ? `请选择${g.name}` : `Choose ${g.nameEn || g.name}`);
         return;
       }
       if (chosen.length) {
         specs.push({ group: g.name, options: chosen.map(o => o.name) });
         for (const o of chosen) {
           extra += Number(o.price_cents) || 0;
-          labels.push(o.price_cents > 0 ? `${o.name}(+¥${o.priceText})` : o.name);
+          labelsZh.push(o.price_cents > 0 ? `${o.name}(+¥${o.priceText})` : o.name);
+          const enName = o.nameEn || o.name;
+          labelsEn.push(o.price_cents > 0 ? `${enName} (+¥${o.priceText})` : enName);
         }
       }
     }
@@ -274,13 +349,15 @@ Page({
         key,
         dishId: dish.id,
         name: dish.name,
+        nameEn: dish.nameEn || dish.name,
         priceCents,
         specs,
-        specText: labels.join(' / '),
+        specText: labelsZh.join(' / '),
+        specTextEn: labelsEn.join(' / '),
         qty: this.data.specQty || 1,
       });
     }
-    this.setData({ cart, specDish: null, specGroups: [] }, () => this.syncCartAndMenu());
+    this.setData({ cart, specDish: null, specDishTitle: '', specGroups: [] }, () => this.syncCartAndMenu());
   },
 
   toggleCartDrawer() {

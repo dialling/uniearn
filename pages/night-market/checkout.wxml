@@ -38,15 +38,15 @@
   <view wx:if="{{shop}}" class="nm-card">
     <view class="nm-card-head">
       <image class="nm-head-ico" src="/assets/icons3d/night.svg" mode="aspectFit"/>
-      <text class="nm-card-title">{{shop.name}}</text>
+      <text class="nm-card-title">{{shopDisplayName || shop.name}}</text>
       <text class="nm-count-tag">{{cartCount}} {{zh?'份':'items'}}</text>
     </view>
-    <view wx:if="{{shop.stallAddress}}" class="nm-stall-sub">{{shop.stallAddress}}</view>
+    <view wx:if="{{shopDisplayAddress || shop.stallAddress}}" class="nm-stall-sub">{{shopDisplayAddress || shop.stallAddress}}</view>
     <view class="nm-order-items">
       <view wx:for="{{cart}}" wx:key="key" class="nm-order-item">
         <view class="nm-order-item-left">
-          <view class="nm-order-item-name">{{item.name}}</view>
-          <view wx:if="{{item.specText}}" class="nm-order-item-spec">{{item.specText}}</view>
+          <view class="nm-order-item-name">{{item.displayName || item.name}}</view>
+          <view wx:if="{{item.displaySpecText || item.specText}}" class="nm-order-item-spec">{{item.displaySpecText || item.specText}}</view>
         </view>
         <view class="nm-order-item-right">
           <text class="nm-order-item-qty">×{{item.qty}}</text>

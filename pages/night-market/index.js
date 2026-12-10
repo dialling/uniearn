@@ -40,6 +40,7 @@ Page({
   },
 
   onShow() {
+    this._tabSwitching = false;
     this.localize();
     if (this.data.thumbIndex !== 2) this.setData({ thumbIndex: 2 });
     if (!this.data.shopsLoading && this.data.shops.length) {
@@ -54,7 +55,7 @@ Page({
 
   localize() {
     const zh = store.get().language !== 'en';
-    this.setData({ zh });
+    this.setData({ zh }, () => this.filterShops());
     if (wx.setNavigationBarTitle) {
       wx.setNavigationBarTitle({ title: zh ? '夜市代买' : 'Night market' });
     }
@@ -64,10 +65,15 @@ Page({
     if (this._tabSwitching) return;
     this._tabSwitching = true;
     this.setData({ thumbIndex: 0 });
+    const url = '/pages/takeaway/index?coupon=' + encodeURIComponent(this.data.couponId || '');
     const delay = this.data.motionEnabled ? 150 : 0;
     this._tabTimer = setTimeout(() => {
       this._tabSwitching = false;
-      wx.redirectTo({ url: '/pages/takeaway/index?coupon=' + encodeURIComponent(this.data.couponId || '') });
+      if (wx.redirectTo) {
+        wx.redirectTo({ url, fail: () => nav.navigateTo({ url }) });
+      } else {
+        nav.navigateTo({ url });
+      }
     }, delay);
   },
 
@@ -75,10 +81,15 @@ Page({
     if (this._tabSwitching) return;
     this._tabSwitching = true;
     this.setData({ thumbIndex: 1 });
+    const url = '/pages/create/index?mode=request&category=parcel&coupon=' + encodeURIComponent(this.data.couponId || '');
     const delay = this.data.motionEnabled ? 150 : 0;
     this._tabTimer = setTimeout(() => {
       this._tabSwitching = false;
-      wx.redirectTo({ url: '/pages/create/index?mode=request&category=parcel&coupon=' + encodeURIComponent(this.data.couponId || '') });
+      if (wx.redirectTo) {
+        wx.redirectTo({ url, fail: () => nav.navigateTo({ url }) });
+      } else {
+        nav.navigateTo({ url });
+      }
     }, delay);
   },
 
@@ -88,12 +99,13 @@ Page({
   },
 
   async loadShops(silent = false) {
-    if (!silent) this.setData({ shopsLoading: true, shopsError: '' });
+    const isSilent = silent === true;
+    if (!isSilent) this.setData({ shopsLoading: true, shopsError: '' });
     try {
       const shops = await nm.listShops();
       this.setData({ shops, shopsLoading: false, shopsError: '' }, () => this.filterShops());
     } catch (e) {
-      if (!silent) {
+      if (!isSilent) {
         this.setData({ shopsLoading: false, shopsError: (e && e.message) || (this.data.zh ? '加载失败，请重试' : 'Could not load stalls') });
       }
     }
@@ -108,13 +120,28 @@ Page({
   },
 
   filterShops() {
+    const zh = this.data.zh;
     const q = String(this.data.shopQuery || '').trim().toLowerCase();
-    const list = (this.data.shops || []).filter(s =>
-      !q ||
-      s.name.toLowerCase().includes(q) ||
-      s.stallAddress.toLowerCase().includes(q) ||
-      s.intro.toLowerCase().includes(q)
-    );
+    const list = (this.data.shops || [])
+      .filter(s =>
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        (s.nameEn || '').toLowerCase().includes(q) ||
+        s.stallAddress.toLowerCase().includes(q) ||
+        (s.stallAddressEn || '').toLowerCase().includes(q) ||
+        s.intro.toLowerCase().includes(q) ||
+        (s.introEn || '').toLowerCase().includes(q)
+      )
+      .map(s => {
+        const t = nm.shopText(s, zh);
+        return {
+          ...s,
+          displayName: t.name,
+          displayAddress: t.address,
+          displayHours: t.hours,
+          displayIntro: t.intro,
+        };
+      });
     this.setData({ filteredShops: list });
   },
 

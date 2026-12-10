@@ -62,6 +62,16 @@ function titleOf(page){
     if(lang()==='en')return mode==='sms'?'Read pickup SMS':mode==='list'?'Read pending pickup list':'Read parcel details';
     return mode==='sms'?'读取取件短信':mode==='list'?'读取待取件列表':'读取包裹详情';
   }
+  // Night market subpackage has 3 pages: index (stalls), menu (shop name), checkout.
+  if(key==='night-market'){
+    const route=routeOf(page);
+    if(/\/menu$/.test(route)){
+      const s=page&&page.data&&page.data.shop;
+      const nm=s?(lang()==='en'?(s.nameEn||s.name):s.name):'';
+      return nm||(lang()==='en'?'Menu':'选择菜品');
+    }
+    if(/\/checkout$/.test(route))return lang()==='en'?'Checkout':'确认订单';
+  }
   return lang()==='en'?entry[1]:entry[0];
 }
 function current(){if(typeof getCurrentPages!=='function')return null;const pages=getCurrentPages()||[];for(let i=pages.length-1;i>=0;i--){if(routeOf(pages[i]))return pages[i];}return pages[pages.length-1]||null;}

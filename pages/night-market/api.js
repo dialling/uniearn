@@ -1,5 +1,10 @@
 const api = require('../../utils/api');
 const tc = require('../../utils/taicang-campus');
+const store = require('../../utils/store');
+
+function isEn() {
+  try { return (store.get() || {}).language === 'en'; } catch (_) { return false; }
+}
 
 function mediaUrl(raw) {
   const u = String(raw || '').trim();
@@ -40,27 +45,60 @@ function isWithinBusinessHours(hoursStr, nowMs = Date.now()) {
   return matchedAny ? false : true;
 }
 
+function formatHoursEn(hoursStr) {
+  const s = String(hoursStr || '').trim();
+  if (!s) return '20:00–02:00 (+1d)';
+  return s
+    .replace(/24\s*小时|全天/g, 'Open 24h')
+    .replace(/\s*[-–—~～至]+\s*(?:至\s*)?次日\s*(\d{1,2}:\d{2})/g, '–$1 (+1d)')
+    .replace(/次日\s*/g, '+1d ')
+    .replace(/至/g, '–');
+}
+
+function normalizeSpecGroups(raw) {
+  return (Array.isArray(raw) ? raw : []).map(g => ({
+    ...g,
+    name: String((g && g.name) || ''),
+    nameEn: String((g && (g.name_en || g.nameEn || g.name)) || ''),
+    options: (Array.isArray(g && g.options) ? g.options : []).map(o => ({
+      ...o,
+      name: String((o && o.name) || ''),
+      nameEn: String((o && (o.name_en || o.nameEn || o.name)) || ''),
+      price_cents: Number(o && o.price_cents) || 0,
+    })),
+  }));
+}
+
 function normalizeShop(raw, nowMs = Date.now()) {
   if (!raw || typeof raw !== 'object') return null;
   const pack = Number(raw.packing_fee_cents) || 0;
   const hours = String(raw.business_hours || '');
+  const hoursEn = String(raw.business_hours_en || '') || formatHoursEn(hours);
   const status = raw.status || 'open';
   const isOpen = typeof raw.is_open === 'boolean'
     ? raw.is_open
     : (status === 'open' && isWithinBusinessHours(hours, nowMs));
   const closedReason = String(raw.closed_reason || (status !== 'open' ? 'paused' : (!isOpen ? 'out_of_hours' : '')));
+  const name = String(raw.name || '');
+  const stallAddress = String(raw.stall_address || '');
+  const intro = String(raw.intro || '');
   return {
     id: Number(raw.id) || 0,
     campus: raw.campus || 'sip',
-    name: String(raw.name || ''),
-    stallAddress: String(raw.stall_address || ''),
+    name,
+    nameEn: String(raw.name_en || name),
+    stallAddress,
+    stallAddressEn: String(raw.stall_address_en || stallAddress),
     businessHours: hours,
-    intro: String(raw.intro || ''),
+    businessHoursEn: hoursEn,
+    intro,
+    introEn: raw.intro_en !== undefined ? String(raw.intro_en || '') : intro,
     cover: mediaUrl(raw.cover),
     packingFeeCents: pack,
     packingFeeYuan: (pack / 100).toFixed(2),
     categories: Array.isArray(raw.categories) ? raw.categories : [],
-    shopOptions: Array.isArray(raw.shop_options) ? raw.shop_options : [],
+    categoriesEn: raw.categories_en && typeof raw.categories_en === 'object' ? raw.categories_en : {},
+    shopOptions: normalizeSpecGroups(raw.shop_options),
     status,
     isOpen,
     closedReason,
@@ -72,33 +110,61 @@ function normalizeShop(raw, nowMs = Date.now()) {
 function normalizeDish(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const cents = Number(raw.price_cents) || 0;
-  const specGroups = Array.isArray(raw.spec_groups) ? raw.spec_groups : [];
+  const name = String(raw.name || '');
+  const description = String(raw.description || '');
+  const category = String(raw.category || '');
   return {
     id: Number(raw.id) || 0,
     shopId: Number(raw.shop_id) || 0,
-    category: String(raw.category || ''),
-    name: String(raw.name || ''),
-    description: String(raw.description || ''),
+    category,
+    categoryEn: String(raw.category_en || category),
+    name,
+    nameEn: String(raw.name_en || name),
+    description,
+    descriptionEn: raw.description_en !== undefined ? String(raw.description_en || '') : description,
     image: mediaUrl(raw.image),
     priceCents: cents,
     priceYuan: (cents / 100).toFixed(2),
     isFromPrice: !!raw.is_from_price,
-    specGroups,
+    specGroups: normalizeSpecGroups(raw.spec_groups),
     status: raw.status || 'on_sale',
     onSale: raw.status === 'on_sale',
+  };
+}
+
+function shopText(shop, zh) {
+  if (!shop) return { name: '', address: '', hours: '', intro: '' };
+  return {
+    name: zh ? shop.name : (shop.nameEn || shop.name),
+    address: zh ? (shop.stallAddress || '夜市摊位') : (shop.stallAddressEn || shop.stallAddress || 'Night market'),
+    hours: zh ? (shop.businessHours || '20:00–次日02:00') : (shop.businessHoursEn || formatHoursEn(shop.businessHours)),
+    intro: zh ? (shop.intro || '') : (shop.introEn || ''),
+  };
+}
+
+function dishText(dish, zh) {
+  if (!dish) return { name: '', desc: '', category: '' };
+  return {
+    name: zh ? dish.name : (dish.nameEn || dish.name),
+    desc: zh ? (dish.description || '') : (dish.descriptionEn || ''),
+    category: zh ? (dish.category || '') : (dish.categoryEn || dish.category || ''),
   };
 }
 
 async function listShops(campus) {
   const c = tc.normalizeCampusId(campus || tc.currentCampus(), 'sip');
   const res = await api.get('/api/night-market/shops?campus=' + encodeURIComponent(c));
-  if (!res || res.ok === false) throw Error((res && res.message) || '加载夜市店铺失败');
+  if (!res || res.ok === false) {
+    throw Error((!isEn() && res && res.message) || (isEn() ? 'Could not load night market stalls' : '加载夜市店铺失败'));
+  }
   return (res.shops || []).map(normalizeShop).filter(Boolean);
 }
 
 async function getShopMenu(shopId) {
   const res = await api.get('/api/night-market/shops/' + encodeURIComponent(String(shopId)));
-  if (!res || res.ok === false) throw Error((res && res.message) || '加载店铺菜单失败');
+  if (!res || res.ok === false) {
+    throw Error((!isEn() && res && res.message) || (isEn() ? 'Could not load stall menu' : '加载店铺菜单失败'));
+  }
   return {
     shop: normalizeShop(res.shop),
     dishes: (res.dishes || []).map(normalizeDish).filter(Boolean),
@@ -133,8 +199,11 @@ function cartSummary(cart, shop) {
 module.exports = {
   mediaUrl,
   isWithinBusinessHours,
+  formatHoursEn,
   normalizeShop,
   normalizeDish,
+  shopText,
+  dishText,
   listShops,
   getShopMenu,
   dishGroups,

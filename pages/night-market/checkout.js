@@ -13,6 +13,8 @@ Page({
     ...require('../../utils/motion').data(),
     zh: true,
     shop: null,
+    shopDisplayName: '',
+    shopDisplayAddress: '',
     cart: [],
     cartCount: 0,
     foodCents: 0,
@@ -89,7 +91,18 @@ Page({
 
   localize() {
     const zh = store.get().language !== 'en';
-    this.setData({ zh });
+    const st = nm.shopText(this.data.shop, zh);
+    const cart = (this.data.cart || []).map(x => ({
+      ...x,
+      displayName: zh ? x.name : (x.nameEn || x.name),
+      displaySpecText: zh ? (x.specText || '') : (x.specTextEn || x.specText || ''),
+    }));
+    this.setData({
+      zh,
+      shopDisplayName: st.name,
+      shopDisplayAddress: st.address,
+      cart,
+    });
     if (wx.setNavigationBarTitle) {
       wx.setNavigationBarTitle({ title: zh ? '确认订单' : 'Checkout' });
     }

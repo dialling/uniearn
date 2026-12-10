@@ -134,4 +134,48 @@ const reqWxml = fs.readFileSync(path.join(__dirname, '../pages/request/index.wxm
 assert(reqWxml.includes('nm-req-card'));
 assert(reqWxml.includes('previewReceipt'));
 
-console.log('Night market ordering, dual-fee hall display, immutable snapshot, receipts, and wallet labels passed.');
+// 8. Bilingual English support (shop, address, hours, categories, dishes, specs, page titles)
+const enShop = nm.normalizeShop({
+  id: 9,
+  name: '玉米大叔',
+  name_en: 'Uncle Corn Drinks',
+  stall_address: '文星夜市34号',
+  stall_address_en: 'Wenxing Night Market Stall #34',
+  business_hours: '20:00–次日02:00',
+  business_hours_en: '20:00–02:00 (+1d)',
+  intro: '用心做好每一杯饮品',
+  intro_en: 'Freshly crafted drinks',
+  categories: ['秋冬热饮'],
+  categories_en: { '秋冬热饮': 'Hot Drinks' },
+  shop_options: [{ name: '辣度', name_en: 'Spice Level', required: true, min: 1, max: 1, options: [{ name: '微辣', name_en: 'Mild', price_cents: 0 }] }],
+  status: 'open',
+});
+assert.equal(nm.shopText(enShop, false).name, 'Uncle Corn Drinks');
+assert.equal(nm.shopText(enShop, false).hours, '20:00–02:00 (+1d)');
+assert.equal(nm.formatHoursEn('20:00–次日02:30'), '20:00–02:30 (+1d)');
+assert.equal(enShop.shopOptions[0].nameEn, 'Spice Level');
+assert.equal(enShop.shopOptions[0].options[0].nameEn, 'Mild');
+const enDish = nm.normalizeDish({
+  id: 1,
+  shop_id: 9,
+  category: '秋冬热饮',
+  category_en: 'Hot Drinks',
+  name: '鲜榨玉米汁',
+  name_en: 'Freshly Pressed Corn Juice',
+  description: '热饮',
+  description_en: 'Hot drink',
+  price_cents: 990,
+  status: 'on_sale',
+});
+assert.equal(nm.dishText(enDish, false).name, 'Freshly Pressed Corn Juice');
+assert.equal(nm.dishText(enDish, true).name, '鲜榨玉米汁');
+const pageTitle = require('../utils/page-title');
+const store = require('../utils/store');
+store.update(s => { s.language = 'en'; });
+assert.equal(pageTitle.titleOf({ route: 'pages/night-market/menu', data: { shop: enShop } }), 'Uncle Corn Drinks');
+assert.equal(pageTitle.titleOf({ route: 'pages/night-market/checkout', data: {} }), 'Checkout');
+store.update(s => { s.language = 'zh'; });
+assert.equal(pageTitle.titleOf({ route: 'pages/night-market/menu', data: { shop: enShop } }), '玉米大叔');
+assert.equal(pageTitle.titleOf({ route: 'pages/night-market/checkout', data: {} }), '确认订单');
+
+console.log('Night market ordering, dual-fee hall display, immutable snapshot, receipts, bilingual EN and wallet labels passed.');

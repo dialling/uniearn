@@ -85,7 +85,8 @@ noteChip(e){const t=String(e.currentTarget.dataset.text||''),cur=String(this.dat
  openNightMarket(){
   if(require('../../utils/taicang-campus').isTaicang())return;
   if(this._joinedTrip||this.data.tripId||this.data.joinedTrip){require('../../utils/ui').toast(this.data.zh?'顺路行程只能发外卖或快递，夜市请单独发布':'Trips only accept takeaway or parcels; post night-market orders separately');return;}
-  if(wx.redirectTo){wx.redirectTo({url:'/pages/night-market/index?from=takeout&coupon='+encodeURIComponent(this.data.couponId||'')});return;}
+  const url='/pages/night-market/index?from=takeout&coupon='+encodeURIComponent(this.data.couponId||'');
+  if(wx.redirectTo){wx.redirectTo({url,fail:()=>require('../../utils/nav').navigateTo({url})});return;}
   this.setNight({currentTarget:{dataset:{night:'1'}}});
  },
  base(){return this.data.night?this.data.price:this.data.bags*this.data.price;},

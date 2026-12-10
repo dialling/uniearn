@@ -204,13 +204,15 @@
     "pages/takeaway/index": {
       "network": "all",
       "packages": [
-        "yuni"
+        "yuni",
+        "night-market"
       ]
     },
     "pages/create/index": {
       "network": "all",
       "packages": [
-        "yuni"
+        "yuni",
+        "night-market"
       ]
     },
     "pages/profile/index": {

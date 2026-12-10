@@ -3,13 +3,13 @@
 <view class="nm-page {{darkClass}}">
   <view class="nm-menu-head">
     <view class="nm-menu-head-main">
-      <view class="nm-menu-shop-name">{{shop ? shop.name : (zh?'加载中…':'Loading…')}}</view>
-      <view wx:if="{{shop}}" class="nm-menu-shop-meta">{{shop.stallAddress}} · {{shop.businessHours}}<text wx:if="{{shop.packingFeeCents>0}}"> · {{zh?'打包费 ¥'+shop.packingFeeYuan:'Packing ¥'+shop.packingFeeYuan}}</text></view>
+      <view class="nm-menu-shop-name">{{shopDisplayName || (shop ? shop.name : (zh?'加载中…':'Loading…'))}}</view>
+      <view wx:if="{{shop}}" class="nm-menu-shop-meta">{{shopDisplayAddress || shop.stallAddress}} · {{shopDisplayHours || shop.businessHours}}<text wx:if="{{shop.packingFeeCents>0}}"> · {{zh?'打包费 ¥'+shop.packingFeeYuan:'Packing ¥'+shop.packingFeeYuan}}</text></view>
     </view>
     <view class="nm-switch-btn" hover-class="glass-press" bindtap="backToShops">{{zh?'换店铺':'Change'}}</view>
   </view>
 
-  <view wx:if="{{shop && !shop.isOpen}}" class="nm-closed-banner">{{zh?'当前休息中（营业时间：'+(shop.businessHours||'夜间营业')+'），可先浏览菜单，营业时间开放下单':'Currently closed ('+(shop.businessHours||'Night hours')+'). Browse the menu now and order during open hours.'}}</view>
+  <view wx:if="{{shop && !shop.isOpen}}" class="nm-closed-banner">{{zh?'当前休息中（营业时间：'+(shopDisplayHours||shop.businessHours||'夜间营业')+'），可先浏览菜单，营业时间开放下单':'Currently closed ('+(shopDisplayHours||shop.businessHours||'Night hours')+'). Browse the menu now and order during open hours.'}}</view>
 
   <view class="nm-dish-search">
     <input always-embed class="nm-search-input" placeholder-class="ue-ph" value="{{dishQuery}}" bindinput="onDishSearch" placeholder="{{zh?'在本店搜索菜品…':'Search dishes in this stall…'}}"/>
@@ -23,8 +23,8 @@
   </view>
   <view wx:else class="nm-menu-body">
     <scroll-view wx:if="{{categories.length>1 && !dishQuery}}" scroll-y class="nm-cat-rail">
-      <view wx:for="{{categories}}" wx:key="*this" class="nm-cat-item {{activeCategory===item?'on':''}}" data-cat="{{item}}" bindtap="pickCategory">
-        <text>{{item}}</text>
+      <view wx:for="{{categories}}" wx:key="key" class="nm-cat-item {{activeCategory===item.key?'on':''}}" data-cat="{{item.key}}" bindtap="pickCategory">
+        <text>{{item.label}}</text>
       </view>
     </scroll-view>
     <scroll-view scroll-y class="nm-dish-scroll">
@@ -32,8 +32,8 @@
       <view wx:for="{{visibleDishes}}" wx:key="id" class="nm-dish-card {{item.onSale?'':'is-sold'}}">
         <image wx:if="{{item.image}}" class="nm-dish-img" src="{{item.image}}" mode="aspectFill"/>
         <view class="nm-dish-info">
-          <view class="nm-dish-name">{{item.name}}</view>
-          <view wx:if="{{item.description}}" class="nm-dish-desc">{{item.description}}</view>
+          <view class="nm-dish-name">{{item.displayName || item.name}}</view>
+          <view wx:if="{{item.displayDesc}}" class="nm-dish-desc">{{item.displayDesc}}</view>
           <view class="nm-dish-bottom">
             <view class="nm-dish-price"><text class="nm-yen">¥</text>{{item.priceYuan}}<text wx:if="{{item.isFromPrice}}" class="nm-from">{{zh?'起':'+'}}</text></view>
             <block wx:if="{{!item.onSale}}">
@@ -70,7 +70,7 @@
       </view>
       <view class="nm-cart-prices">
         <view class="nm-cart-total">{{shop && !shop.isOpen?(zh?'当前休息中':'Currently closed'):cartCount>0?('¥'+foodYuan):(zh?'未选菜品':'Cart is empty')}}</view>
-        <view class="nm-cart-sub">{{shop && !shop.isOpen?(zh?'营业时间：'+(shop.businessHours||'夜间营业'):'Hours: '+(shop.businessHours||'Night hours')):cartCount>0?((packingFeeCents>0?(zh?'含打包费 ¥'+packingFeeYuan+' · ':'Incl. packing ¥'+packingFeeYuan+' · '):'')+(zh?'另加跑腿费 ¥4 起':'+ delivery from ¥4')):(zh?'每单只买一家店':'One stall per order')}}</view>
+        <view class="nm-cart-sub">{{shop && !shop.isOpen?(zh?'营业时间：'+(shopDisplayHours||shop.businessHours||'夜间营业'):'Hours: '+(shopDisplayHours||shop.businessHours||'Night hours')):cartCount>0?((packingFeeCents>0?(zh?'含打包费 ¥'+packingFeeYuan+' · ':'Incl. packing ¥'+packingFeeYuan+' · '):'')+(zh?'另加跑腿费 ¥4 起':'+ delivery from ¥4')):(zh?'每单只买一家店':'One stall per order')}}</view>
       </view>
     </view>
     <button class="nm-cart-go {{(shop && shop.isOpen && cartCount>0)?'':'disabled'}}" hover-class="glass-press" disabled="{{!shop || !shop.isOpen || cartCount===0}}" bindtap="goCheckout">{{shop && !shop.isOpen?(zh?'休息中':'Closed'):(zh?'去结算':'Checkout')}}</button>
@@ -82,7 +82,7 @@
   <view class="nm-sheet">
     <view class="nm-sheet-head">
       <view>
-        <view class="nm-sheet-title">{{specDish.name}}</view>
+        <view class="nm-sheet-title">{{specDishTitle || specDish.name}}</view>
         <view class="nm-sheet-price">¥{{specUnitYuan}}</view>
       </view>
       <view class="nm-sheet-close" bindtap="closeSpecPicker">×</view>
@@ -90,12 +90,12 @@
     <scroll-view scroll-y class="nm-sheet-scroll">
       <view wx:for="{{specGroups}}" wx:for-item="grp" wx:for-index="gi" wx:key="name" class="nm-spec-group">
         <view class="nm-spec-ghead">
-          <text class="nm-spec-gname">{{grp.name}}</text>
+          <text class="nm-spec-gname">{{grp.displayName || grp.name}}</text>
           <text class="nm-spec-ghint">{{grp.required?(zh?'必选':'Required'):(zh?'选填':'Optional')}}{{grp.max>1?(zh?' · 最多选'+grp.max+'项':' · up to '+grp.max):(zh?' · 单选':' · pick 1')}}</text>
         </view>
         <view class="nm-spec-opts">
           <view wx:for="{{grp.options}}" wx:for-item="opt" wx:key="name" class="nm-spec-opt {{opt.selected?'on':''}}" hover-class="nm-step-press" data-gi="{{gi}}" data-opt="{{opt.name}}" bindtap="toggleSpecOption">
-            <text>{{opt.name}}</text>
+            <text>{{opt.displayName || opt.name}}</text>
             <text wx:if="{{opt.price_cents>0}}" class="nm-spec-add">+¥{{opt.priceText}}</text>
           </view>
         </view>
@@ -116,14 +116,14 @@
   <view class="nm-sheet-mask" bindtap="closeCartDrawer"/>
   <view class="nm-sheet">
     <view class="nm-sheet-head">
-      <view class="nm-sheet-title">{{zh?'已选菜品':'Your bag'}}（{{cartCount}}）</view>
+      <view class="nm-sheet-title">{{zh?'已选菜品（'+cartCount+'）':'Your bag ('+cartCount+')'}}</view>
       <view class="nm-clear-cart" bindtap="clearCart">{{zh?'清空':'Clear'}}</view>
     </view>
     <scroll-view scroll-y class="nm-sheet-scroll">
       <view wx:for="{{cart}}" wx:key="key" class="nm-cart-row">
         <view class="nm-cart-row-info">
-          <view class="nm-cart-row-name">{{item.name}}</view>
-          <view wx:if="{{item.specText}}" class="nm-cart-row-spec">{{item.specText}}</view>
+          <view class="nm-cart-row-name">{{item.displayName || item.name}}</view>
+          <view wx:if="{{item.displaySpecText || item.specText}}" class="nm-cart-row-spec">{{item.displaySpecText || item.specText}}</view>
           <view class="nm-cart-row-price">¥{{item.subtotalYuan}}</view>
         </view>
         <view class="nm-stepper">

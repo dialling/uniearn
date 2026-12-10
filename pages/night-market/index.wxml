@@ -35,11 +35,11 @@
       </view>
       <view class="nm-shop-body">
         <view class="nm-shop-top">
-          <text class="nm-shop-name">{{item.name}}</text>
+          <text class="nm-shop-name">{{item.displayName || item.name}}</text>
           <text class="nm-status-pill {{item.isOpen?'is-open':'is-rest'}}">{{item.isOpen?(zh?'营业中':'Open'):(zh?'休息中':'Closed')}}</text>
         </view>
-        <view class="nm-shop-meta">{{item.stallAddress || (zh?'夜市摊位':'Night market')}} · {{item.businessHours || '20:00–次日02:00'}}</view>
-        <view wx:if="{{item.intro}}" class="nm-shop-intro">{{item.intro}}</view>
+        <view class="nm-shop-meta">{{item.displayAddress || (zh?'夜市摊位':'Night market')}} · {{item.displayHours || (zh?'20:00–次日02:00':'20:00–02:00 (+1d)')}}</view>
+        <view wx:if="{{item.displayIntro}}" class="nm-shop-intro">{{item.displayIntro}}</view>
         <view class="nm-shop-foot">
           <text class="nm-chip-tag">{{item.onSaleCount}} {{zh?'款在售':'items'}}</text>
           <text wx:if="{{item.packingFeeCents>0}}" class="nm-chip-tag">{{zh?'打包费 ¥'+item.packingFeeYuan:'Packing ¥'+item.packingFeeYuan}}</text>
