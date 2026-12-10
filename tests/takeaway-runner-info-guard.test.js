@@ -57,23 +57,22 @@ function makePage(opts = {}) {
 }
 
 (async () => {
-  // 1. Takeaway with NO photo and NO note => blocked
+  // 1. Takeaway with NO photo and NO note => allowed (photo & note are optional for takeaway)
   toasts.length = 0;
   postedPayloads = [];
   let p = makePage();
   p.setData({ orderPictures: [], riderPhoto: '', note: '' });
   await p.post();
-  assert.equal(postedPayloads.length, 0, 'takeaway with neither photo nor note must be blocked');
-  assert.match(toasts.at(-1).title, /图片或填写备注/);
+  assert.equal(postedPayloads.length, 1, 'takeaway with neither photo nor note must be allowed');
 
-  // 2. Takeaway with placeholder note like "无", "没有", "none", "---" and NO photo => blocked
-  for (const bad of ['无', '没有', '暂无', '无备注', 'none', 'N/A', '---', '。']) {
+  // 2. Takeaway with placeholder note like "无", "没有", "none", "---" and NO photo => allowed
+  for (const text of ['无', '没有', '暂无', '无备注', 'none', 'N/A', '---', '。']) {
     toasts.length = 0;
     postedPayloads = [];
     p = makePage();
-    p.setData({ orderPictures: [], riderPhoto: '', note: bad });
+    p.setData({ orderPictures: [], riderPhoto: '', note: text });
     await p.post();
-    assert.equal(postedPayloads.length, 0, `placeholder note "${bad}" with no photo must be blocked`);
+    assert.equal(postedPayloads.length, 1, `takeaway with note "${text}" and no photo must be allowed`);
   }
 
   // 3. Takeaway with note ONLY (no photo) => allowed
@@ -91,7 +90,7 @@ function makePage(opts = {}) {
   assert.equal(postedPayloads.length, 1, 'takeaway with photo and empty note must be allowed');
   assert.deepEqual(postedPayloads[0].orderPictures, ['https://pararouter.cn/uploads/orders/food.jpg']);
 
-  // 5. Night market with mealCode only => allowed; neither photo/note/mealCode => blocked
+  // 5. Night market manual order still requires photo/note/mealCode; mealCode only => allowed
   postedPayloads = [];
   p = makePage({ night: '1' });
   p.setData({ orderPictures: [], note: '', mealCode: '' });
@@ -102,9 +101,9 @@ function makePage(opts = {}) {
   await p.post();
   assert.equal(postedPayloads.length, 1, 'night market with meal code must be allowed');
 
-  // 6. WXML shows the requirement badge and does not add any extra input
+  // 6. WXML marks takeaway runner info as optional while keeping night market badge
   const wxml = fs.readFileSync(path.join(__dirname, '../pages/takeaway/index.wxml'), 'utf8');
-  assert.ok(wxml.includes('图片或备注至少填一项'), 'WXML must indicate photo or note is required');
+  assert.ok(wxml.includes("night?(zh?'图片或备注至少填一项':'Photo or note required'):(zh?'选填':'Optional')"), 'WXML must mark takeaway photo/note as optional');
 
   console.log('Takeaway runner-info guard tests passed');
 })().catch((e) => {
