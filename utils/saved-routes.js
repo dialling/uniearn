@@ -10,7 +10,7 @@ const suggestions=['In front of the main entrance','Outside the library','Classr
 function normalize(a={}){
  const place=a.destinationType==='place';const out={accountId:a.accountId||'',campusId:tc.normalizeCampusId(a.campusId,'sip'),default:!!a.default};
  for(const k of ['id','name','station','dorm','room','owner','phone','pickupNote','dropNote','deliveryAddress','deliveryNote','area','locker'])out[k]=String(a[k]||'').trim();
- out.floor=place?0:(Number(a.floor)||0);if(!out.area&&out.dorm){const ar=campus.areaOfBuilding(out.dorm)||tc.areaOfBuilding(out.dorm);if(ar)out.area=ar.id;}
+ out.floor=place?0:(Number(a.floor)||campus.floorOfRoom(out.room)||0);if(!out.area&&out.dorm){const ar=campus.areaOfBuilding(out.dorm)||tc.areaOfBuilding(out.dorm);if(ar)out.area=ar.id;}
  out.phone=out.phone.replace(/\s/g,'');out.destinationType=place?'place':'dorm';
  out.dormGender=!place&&['male','female'].includes(a.dormGender)?a.dormGender:'';
  out.recipientGender=place&&['male','female'].includes(a.recipientGender)?a.recipientGender:'';
@@ -19,7 +19,7 @@ function normalize(a={}){
  else out.dropNote=out.dropMode==='lobby'?'Lobby · Iʼll come down':'At my door';
  return out;
 }
-function validate(a){const x=normalize(a);if(!x.station)throw Error('Choose where to collect.');if(x.destinationType==='place'){if(!x.deliveryAddress)throw Error('Describe exactly where to deliver.');if(x.deliveryAddress.length>500)throw Error('Keep the delivery address under 500 characters.');}else if(!x.dorm||x.dorm==='Choose building'||!x.room)throw Error('Choose your building and add a room.');if(x.destinationType!=='place'&&x.campusId!=='taicang'&&campus.isBuilding(x.dorm)){if(x.floor&&(x.floor<1||x.floor>campus.maxFloorOf(x.dorm)))throw Error('That floor does not exist in this building.');const ar=campus.areaOfBuilding(x.dorm);if(x.area&&ar&&x.area!==ar.id)throw Error('That building is not in the chosen area.');}if(!x.owner)throw Error('Add the name on the order.');if(!validPhone(x.phone))throw Error(phoneHint);return x;}
+function validate(a){const x=normalize(a);if(!x.station)throw Error('Choose where to collect.');if(x.destinationType==='place'){if(!x.deliveryAddress)throw Error('Describe exactly where to deliver.');if(x.deliveryAddress.length>500)throw Error('Keep the delivery address under 500 characters.');}else if(!x.dorm||x.dorm==='Choose building'||!x.room)throw Error('Choose your building and add a room.');if(x.destinationType!=='place'&&x.campusId!=='taicang'&&campus.isBuilding(x.dorm)){const ar=campus.areaOfBuilding(x.dorm),cap=ar&&ar.id==='wenxing'?Math.max(campus.maxFloorOf(x.dorm),23):campus.maxFloorOf(x.dorm);if(x.floor&&(x.floor<1||x.floor>cap))throw Error('That floor does not exist in this building.');if(x.area&&ar&&x.area!==ar.id)throw Error('That building is not in the chosen area.');}if(!x.owner)throw Error('Add the name on the order.');if(!validPhone(x.phone))throw Error(phoneHint);return x;}
 function scoped(service){
  const parcel=service==='parcel',key='routes';
  function currentCampusId(s){return tc.normalizeCampusId(s&&s.profile&&s.profile.campusId,'sip');}

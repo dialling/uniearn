@@ -34,8 +34,13 @@ function areaLabel(areaId,lang){const a=AREAS.find(x=>x.id===areaId);return a?(l
 function buildingLabel(code,lang){const raw=String(code||'');if(!raw.trim()||raw==='Choose building')return lang==='en'?'Choose building':'选择楼栋';return lang==='en'&&BUILDING_EN[raw.trim()]||raw;}
 function maxFloorOf(code){const b=String(code||'').trim().toUpperCase();if(b&&FLOORS[b])return FLOORS[b];return b?FLOOR_MAX:Math.max(FLOOR_MAX,...Object.values(FLOORS));}
 function floorsOf(code){const out=[];for(let i=1;i<=maxFloorOf(code);i++)out.push(i);return out;}
-// Room numbers like 1201 sit on floor 12; 401 on 4. Unknown formats return 0.
-function floorOfRoom(room){const m=String(room||'').trim().match(/^(\d{3,4})$/);if(!m)return 0;const n=Number(m[1]);const f=Math.floor(n/100);return f>=1?f:0;}
+// Room numbers derive floor automatically:
+//  - explicit floor: 6楼6099 -> 6, 20楼05 -> 20, 二楼 -> 2, 5F -> 5
+//  - 3-digit room (with optional prefix/suffix): 412 / 502室 / A03-502 / 502A -> 4 / 5
+//  - 4-digit room: 1000..2399 -> first 2 digits (1201 -> 12, 1134 -> 11);
+//    >= 2400 (Wenxing 4-digit rooms): 2nd digit 0 -> 1st digit (6099 -> 6, 5070 -> 5), else 2nd digit (8401 -> 4, 8219 -> 2).
+const CN_FLOOR={'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+function floorOfRoom(room){const s=String(room||'').trim();if(!s)return 0;const expNum=s.match(/(\d{1,2})\s*[楼层]/)||s.match(/(\d{1,2})\s*[Ff](?![A-Za-z])/)||s.match(/(?:^|[^A-Za-z0-9])[Ff]\s*(\d{1,2})(?![0-9])/);if(expNum){const f=Number(expNum[1]);if(f>=1&&f<=25)return f;}const expCn=s.match(/([一二两三四五六七八九十])\s*[楼层]/);if(expCn&&CN_FLOOR[expCn[1]])return CN_FLOOR[expCn[1]];const stripped=s.replace(/^[A-Za-z]\d{1,2}[\s\-—–_·,，]*/,'').replace(/(?:室|房|号房|宿舍|号)?\s*$/,'');const m=stripped.match(/^(\d{3,4})[A-Za-z]?$/);if(!m)return 0;const d=m[1],n=Number(d);if(d.length===3){const f=Math.floor(n/100);return f>=1?f:0;}const hi=Math.floor(n/100);if(hi>=10&&hi<=23)return hi;if(hi>=24){const d1=Number(d[0]),d2=Number(d[1]);return d2===0?(d1>=1?d1:0):(d2>=1?d2:0);}return 0;}
 function highFloor(areaId,floor,code){const b=String(code||'').trim().toUpperCase();return areaId===HIGH_FLOOR_AREA&&Number(floor)>=HIGH_FLOOR_MIN&&NO_FLOOR_SURCHARGE.indexOf(b)<0;}
 function stationLabel(value,lang){const s=STATIONS.find(x=>x.value===value);return s?(lang==='en'?s.en:s.zh):String(value||'');}
 function stationValues(){return STATIONS.map(x=>x.value);}

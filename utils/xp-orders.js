@@ -114,11 +114,12 @@ function bodyOf(data) {
     destination_type: data.destinationType === 'place' ? 'place' : 'dorm',
     recipient_phone: String(data.phone || ''),
     // 服务端白名单是中文名（文缘/文星/文萃/文荟/芭菲），客户端传的是 id（wenyuan…）
-    area: (() => { const raw = String(data.area || '').trim(); if (!raw) return '';
-      const list = require('./campus').AREAS || [];
+    area: (() => { const c = require('./campus'), raw = String(data.area || '').trim();
+      if (!raw) { const ar = c.areaOfBuilding(data.dorm); return ar ? ar.zh : ''; }
+      const list = c.AREAS || [];
       const hit = list.find(a => a.id === raw) || list.find(a => a.zh === raw);
       return hit ? hit.zh : raw; })(),
-    floor: require('./campus').floorOfRoom(data.room) || Number(data.floor) || 0,
+    floor: data.destinationType === 'place' ? 0 : (require('./campus').floorOfRoom(data.room) || Number(data.floor) || 0),
     shop: String(data.shop || ''),
     dorm_type: ['male', 'female'].includes(data.dormGender) ? data.dormGender : '',
     pickup_code: (data.codes || [])[0] || '',
