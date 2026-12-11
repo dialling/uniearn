@@ -431,3 +431,32 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .nj-buy-list{margin:16rpx 0 0 -44rpx;padding:14rpx 18rpx;border-radius:20rpx;background:#f6f5f1;color:#4c5148;font-size:24rpx;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .page-dark .nj-buy-count{background:#26304a;color:#c9d4ff}
 .page-dark .nj-buy-list{background:#30362f;color:#e3e6df}
+
+/* 2026-12-11 (user): Car pool hall card = a ride ticket. The stub holds the pickup time (the thing a runner decides on),
+   torn off by a dashed edge; the route sits on a short rail: an open ring for the pick-up, a filled dot for the drop-off */
+.nj-car{display:flex;align-items:stretch;border-radius:24rpx;background:#f4f6fc;border:2rpx solid #dfe5f5;overflow:hidden}
+.nj-car-stub{flex:none;width:176rpx;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20rpx 8rpx;background:#e8edfb;border-right:3rpx dashed #c3cdee}
+.nj-car-time{font-size:46rpx;font-weight:800;color:#1d3fae;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1rpx}
+.nj-car-day{margin-top:6rpx;font-size:21rpx;font-weight:650;color:#5b6a9c;text-align:center;line-height:1.3}
+.nj-car-route{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14rpx;padding:20rpx 22rpx 20rpx 54rpx}
+.nj-car-route::before{content:'';position:absolute;left:29rpx;top:42rpx;bottom:42rpx;border-left:3rpx dashed #b6c0de}
+.nj-car-from,.nj-car-to{position:relative;overflow-wrap:anywhere;line-height:1.3}
+.nj-car-from{font-size:26rpx;font-weight:600;color:#5d6470}
+.nj-car-to{font-size:31rpx;font-weight:800;color:#16181c}
+.nj-car-from::before,.nj-car-to::before{content:'';position:absolute;left:-34rpx;top:12rpx;width:16rpx;height:16rpx;box-sizing:border-box;border-radius:50%}
+.nj-car-from::before{background:#fff;border:3rpx solid #8d9ac4}
+.nj-car-to::before{background:#1d3fae}
+.nj-car-tags{display:flex;flex-wrap:wrap;gap:10rpx;margin-top:14rpx}
+.nj-car-tag{padding:4rpx 16rpx;border-radius:99rpx;background:#f3f2ee;color:#4c5148;font-size:22rpx;font-weight:650}
+.nj-car.is-together{background:#f2f8f4;border-color:#d5e8dc}
+.nj-car.is-together .nj-car-stub{background:#e2f0e7;border-right-color:#b7d6c2}
+.nj-car.is-together .nj-car-time{color:#1d6b47}
+.nj-car.is-together .nj-car-day{color:#4f7a62}
+.nj-car.is-together .nj-car-to::before{background:#1d6b47}
+.page-dark .nj-car{background:#232838;border-color:#333c56}
+.page-dark .nj-car-stub{background:#2a3150;border-right-color:#45507a}
+.page-dark .nj-car-time{color:#c9d4ff}
+.page-dark .nj-car-day,.page-dark .nj-car-from{color:#a9b2cf}
+.page-dark .nj-car-to{color:#eef0f6}
+.page-dark .nj-car-from::before{background:#232838}
+.page-dark .nj-car-tag{background:#30362f;color:#e3e6df}

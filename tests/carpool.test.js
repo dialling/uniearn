@@ -42,7 +42,16 @@ assert.ok(j.includes("if(a.car)orderData.dueAt=a.carAt;"), 'the ride time is the
 assert.ok(j.includes("a.car?(zh?'发布拼车 · ¥':'Post car pool · ¥')"));
 for (const h of ['carModePick', 'carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
 // 2026-12-09 (user): Take me to starts at ¥2; Go together is free (held until the server accepts ¥0, docs/carpool-server.md)
-assert.ok(j.includes("return this.data&&this.data.car?2:") && j.includes("carVehicle:'either',priceText:'2',"), 'Take me to from ¥2');
+// 2026-12-11: never below the campus minimum, so what the page shows is what the order costs (SIP ¥3, Taicang ¥2)
+assert.ok(j.includes("return this.data&&this.data.car?Math.max(2,m):") && j.includes("carMin:Math.max(2,require('../../utils/taicang-campus').minPrice()),priceText:String(Math.max(2,"), 'Get a ride from ¥2, at least the campus minimum');
+{
+  // 2026-12-11 (user): the Jobs hall shows a Car pool post as a ride ticket
+  const hj = fs.readFileSync('pages/jobs/index.js', 'utf8'), hw = fs.readFileSync('pages/jobs/index.wxml', 'utf8');
+  assert.ok(hj.includes("car=task&&rs.length===1?require('../../utils/carpool').parse(rs[0].title):null,") && hj.includes('time:w.slice(-1)[0]'));
+  assert.ok(hw.includes('<block wx:elif="{{item.car}}"><view class="nj-car') && hw.includes("'Car pool · Get a ride'") && hw.split("item.car?(item.car.mode==='together'?'friends':'carpool')").length === 3);
+  const p = c.parse('Car pool · Get a ride: Dorm area → Taicang Station · Fri 11 Dec 22:20 · car or e-bike · 1 person');
+  assert.deepEqual([p.from, p.to, p.when, p.vehicle, p.seats], ['Dorm area', 'Taicang Station', 'Fri 11 Dec 22:20', 'car or e-bike', '1 person']);
+}
 assert.ok(j.includes("free=!!(a.car&&a.carMode==='together'),validPrice=free||") && j.includes('sum=free?0:'), 'Go together: no price, total ¥0');
 assert.ok(j.includes("postLabel:free&&validTitle&&deadlineReady&&a.agreed?(zh?'免费发布':'Post for free')"));
 assert.ok(j.includes("price:a.car&&a.carMode==='together'?0:") && j.includes("if(a.car&&a.carMode==='together')orderData.free=true;"));
