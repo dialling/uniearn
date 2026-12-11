@@ -185,7 +185,7 @@ console.log('shops ok');
   assert.ok(jw.includes('<block wx:elif="{{item.buy}}"><view class="nj-a"><text class="job-route-origin">{{item.buyShop}}</text><text class="nj-buy-count">{{item.buyCount}}</text></view>'), 'shop to the door route');
   assert.ok(jw.includes('class="nj-buy-list">{{item.buyList}}</view>'));
   assert.equal((jw.match(/item\.buy\?'market':item\.trash\?'trash'/g) || []).length, 2, 'cart icon on the card and the Done row');
-  assert.ok(jw.includes("&&!item.laundry&&!item.buy?'nj-task':''"), 'the route keeps its dots');
+  assert.ok(jw.includes("&&!item.laundry&&!item.buy&&!item.car?'nj-task':''"), 'the route keeps its dots');
   const p = b.parse('Buy for me · FamilyMart: Water ×2, Bread ×1, Oreo ×1, Tissues ×1 · spend up to ¥30 · if sold out: similar is fine', false, 32);
   assert.deepEqual([p.shop, p.items.length, p.fee, p.limitText], ['FamilyMart', 4, 2, '30']);
   const tw = fs.readFileSync('pages/task/index.wxml', 'utf8');
