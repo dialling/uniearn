@@ -65,3 +65,12 @@
 
 /* Both address types stay on the page; the one not chosen is hidden (reliable switching both ways). */
 .ad-set[hidden]{display:none}
+
+/* 2026-12-12 (user): gender pills with men / women icons; the chosen one turns solid orange like Save. Saving needs a gender. */
+.ad-pills .pill{display:flex;align-items:center;justify-content:center;gap:10rpx;white-space:nowrap;padding:20rpx 8rpx;border-radius:28rpx;font-size:27rpx;font-weight:800;background:#f0efea;border:2rpx solid #f0efea;color:#3a3a35}
+.ad-pills .pill.selected{background:#c2410c;border-color:#c2410c;color:#fff;box-shadow:0 8rpx 18rpx rgba(194,65,12,.25)}
+.ad-g-badge{flex:none;display:flex;align-items:center;justify-content:center;width:48rpx;height:48rpx;border-radius:50%;background:#fff;box-shadow:0 2rpx 6rpx rgba(0,0,0,.08)}
+.ad-g-icon{width:34rpx;height:34rpx}
+.page-dark .ad-pills .pill{background:#262a30;border-color:#262a30;color:#e6e4dc}
+.page-dark .ad-pills .pill.selected{background:#c2410c;border-color:#c2410c;color:#fff}
+.ad-pills .pill text{white-space:nowrap;flex:none}
