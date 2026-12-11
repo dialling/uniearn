@@ -467,37 +467,76 @@ function pay(orderId) {
     });
   });
 }
+let completedBefore = 0;
+let completedHasMore = false;
+let completedPagedInSession = false;
+let completedBackfillAt = 0;
+let completedLoading = null;
+
 async function hall() {
   // 大厅是公开接口（optionalAuth），游客也能看单；按当前所选校区严格隔离（sip / taicang）
   const cid = encodeURIComponent(tc.currentCampus());
-  // 已完成单分页拉全（接口单页上限 200，用 before 游标翻页）
-  async function allCompleted() {
-    const out = [];
-    let before = 0;
-    for (let i = 0; i < 10; i++) {
-      const q = '/api/orders?status=completed&limit=200' + (before ? '&before=' + before : '');
-      const r = await api.get(q).catch(() => ({}));
-      const list = (r && (r.list || r.orders)) || [];
-      out.push(...list);
-      if (!(r && r.has_more) || !list.length) break;
-      before = list[list.length - 1].id;
-    }
-    return { list: out };
-  }
+  // 首屏只拉最新 1 页已完成单（200 条）+ 服务端精确 completed_total，避免每次轮询串行翻 6 页拖慢首屏
   const [openRes, doneRes, accRes, pickRes] = await Promise.all([
     api.get('/api/orders?status=pending&campus=' + cid).catch(() => ({})),
-    allCompleted(),
+    api.get('/api/orders?status=completed&limit=200').catch(() => ({})),
     api.get('/api/orders?status=accepted&limit=50&campus=' + cid).catch(() => ({})),
     api.get('/api/orders?status=picked_up&limit=50&campus=' + cid).catch(() => ({})),
   ]);
   const pick = (r) => (r && (r.list || r.orders)) || [];
+  const freshDoneRaw = pick(doneRes);
+  const freshDone = freshDoneRaw.map(o => ({...toRequest(o), status:'confirmed', done:true}));
+  const freshDoneIds = new Set(freshDone.map(r => r.id));
+  // 仅保留本会话已翻页加载的更早历史单，避免旧磁盘缓存残留造成断层
+  const olderDone = completedPagedInSession
+    ? (store.get().publicJobs || []).filter(r => r && r.status === 'confirmed' && !freshDoneIds.has(r.id))
+    : [];
+  const mergedDone = freshDone.concat(olderDone);
+  if (!completedPagedInSession) {
+    completedBefore = freshDoneRaw.length ? Number(freshDoneRaw[freshDoneRaw.length - 1].id) || 0 : 0;
+    completedHasMore = !!(doneRes && doneRes.has_more);
+  }
+  const serverCompletedTotal = Number((doneRes && doneRes.total) || (openRes && openRes.completed_total) || 0);
   const rows = pick(openRes).map(o => toRequest(o))
-    .concat(pick(doneRes).map(o => ({...toRequest(o), status:'confirmed', done:true})))
+    .concat(mergedDone)
     // 进行中·公开进度：服务端只给已接单/已取货的公开单
     .concat(pick(accRes).map(o => toRequest(o)))
     .concat(pick(pickRes).map(o => toRequest(o)));
-  store.update(s => { s.publicJobs = rows; });
+  store.update(s => {
+    s.publicJobs = rows;
+    if (serverCompletedTotal > 0) s.completedTotal = Math.max(serverCompletedTotal, mergedDone.length);
+  });
   return rows;
+}
+
+async function loadMoreCompleted({ all = false } = {}) {
+  if (!completedHasMore || !completedBefore) return false;
+  if (all && Date.now() - completedBackfillAt < 5 * 60000) return false;
+  if (completedLoading) return completedLoading;
+  completedLoading = (async () => {
+    const pages = all ? 10 : 1;
+    let added = false;
+    for (let i = 0; i < pages && completedHasMore && completedBefore; i++) {
+      const r = await api.get('/api/orders?status=completed&limit=200&before=' + completedBefore).catch(() => ({}));
+      const raw = (r && (r.list || r.orders)) || [];
+      if (!raw.length) { completedHasMore = false; break; }
+      const more = raw.map(o => ({...toRequest(o), status:'confirmed', done:true}));
+      completedPagedInSession = true;
+      completedBefore = Number(raw[raw.length - 1].id) || 0;
+      completedHasMore = !!(r && r.has_more);
+      const total = Number(r && r.total) || 0;
+      store.update(s => {
+        const prev = Array.isArray(s.publicJobs) ? s.publicJobs : [];
+        const seen = new Set(prev.map(x => x && x.id));
+        const extra = more.filter(x => !seen.has(x.id));
+        if (extra.length) { s.publicJobs = prev.concat(extra); added = true; }
+        if (total > 0) s.completedTotal = Math.max(total, (s.publicJobs || []).filter(x => x && x.status === 'confirmed').length);
+      });
+    }
+    if (all && !completedHasMore) completedBackfillAt = Date.now();
+    return added;
+  })().finally(() => { completedLoading = null; });
+  return completedLoading;
 }
 function syncTripsFromRequests(s, rows) {
   const existingTrips = Array.isArray(s.trips) ? s.trips : [];
@@ -845,10 +884,12 @@ async function loadTrips(strict) {
 }
 async function sync() {
   const [h, m] = await Promise.all([hall(), mine(), loadSupport().catch(() => [])]);
-  // 行程要在 mine() 之后合并：mine() 会整体替换 requests，加入请求要叠加在它上面
-  await loadTrips();
-  await loadOrderFeedback(0).catch(() => null);
-  await syncLoyalty().catch(() => null);
+  // 行程、反馈与积分同步互相独立，并行完成大幅缩短首屏同步耗时
+  await Promise.all([
+    loadTrips(),
+    loadOrderFeedback(0).catch(() => null),
+    syncLoyalty().catch(() => null),
+  ]);
   return { hall: h, mine: m };
 }
 function numIdOf(v) { return Number(String(v || '').replace(/^xp-/, '')); }
@@ -1305,4 +1346,4 @@ async function messageThreads(){
     status: t.status || '', lastText: String(t.last_text || '').trim() === PLACEMENT_TAG ? say('[照片]', '[Photo]') : (t.last_text || ''), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
   }));
 }
-module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };
+module.exports = { act, create, pay, mine, hall, loadMoreCompleted, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };

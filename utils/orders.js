@@ -137,8 +137,7 @@ function sync(opts = {}) {
     if(debounced&&!quietResume&&Date.now()-(store.get().lastSyncAt||0)<2000)return Promise.resolve();
     syncing=enqueue(async()=>{
       const xp=require('./xp-orders');
-      await xp.sync();
-      try{await require('./xp-rewards').load();}catch(_){}
+      await Promise.all([xp.sync(), require('./xp-rewards').load().catch(()=>{})]);
       store.update(s=>{s.lastSyncAt=Date.now();});
       if(foreground)quietResume=false;
       subscribers.forEach(fn=>{try{fn();}catch(e){console.error('Order view refresh',e);}});
@@ -263,3 +262,10 @@ module.exports={invalidate,sync,support,act,readMessages,upload,bind,unbind,subs
 module.exports.messageThreads=function(){return require('./xp-orders').messageThreads();};
 module.exports.loadOrderFeedback=function(id){return require('./merge-mode').enabled?require('./xp-orders').loadOrderFeedback(id):Promise.resolve(null);};
 module.exports.viewTrip=viewTrip;module.exports.guestSignIn=guestSignIn;
+module.exports.loadMoreCompleted=function(opts){
+  if(!require('./merge-mode').enabled)return Promise.resolve(false);
+  return require('./xp-orders').loadMoreCompleted(opts).then(added=>{
+    if(added)subscribers.forEach(fn=>{try{fn();}catch(e){console.error('Order view refresh',e);}});
+    return added;
+  });
+};

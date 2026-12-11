@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 let def;
+let lastSaved = null;
 global.Page = (x) => { def = x; };
-global.wx = { getStorageSync: () => null, setStorageSync() {}, navigateTo() {} };
+global.wx = { getStorageSync: () => null, setStorageSync(_k, v) { lastSaved = v; }, navigateTo() {} };
 
 const store = require('../utils/store');
 const now = Date.now();
@@ -87,4 +88,22 @@ assert.equal(calls[0].cardsLen, 12);
 assert.equal(calls[0].hasTakenHeading, true);
 assert.equal(calls[0].hasDateHeading, false, 'Open tab must never show Done date heading');
 
-console.log('Jobs hall atomic tab switch (1000 done orders in ' + elapsed + 'ms) passed');
+// Verify disk snapshot caps archived completed orders so wx.setStorageSync never exceeds 1MB,
+// while preserving exact completedTotal on initial Open tab load (e.g. 1138 even with 60 cached).
+store.update((s) => { s.completedTotal = 1138; });
+store.flush();
+assert.ok(lastSaved, 'store.flush writes snapshot');
+assert.equal(lastSaved.completedTotal, 1138, 'persisted snapshot retains exact completedTotal');
+assert.equal(lastSaved.publicJobs.filter((r) => r.status === 'confirmed').length, 60, 'persisted snapshot caps completed orders to 60');
+assert.equal(lastSaved.publicJobs.filter((r) => r.status !== 'confirmed').length, 12, 'persisted snapshot keeps all running/open orders');
+
+store.update((s) => { s.publicJobs = lastSaved.publicJobs; s.completedTotal = lastSaved.completedTotal; });
+page.refresh();
+assert.equal(page.data.tab, 'open');
+assert.equal(page.data.doneCount, 1138, 'Initial Open tab immediately shows exact server completedTotal 1138');
+page.onTypeFilter({ currentTarget: { dataset: { key: 'food' } } });
+assert.equal(page.data.doneCount, 0, 'Filtered view uses matchingDone count rather than unfiltered completedTotal');
+page.clear();
+assert.equal(page.data.doneCount, 1138, 'Clearing filter restores exact completedTotal 1138');
+
+console.log('Jobs hall atomic tab switch (1000 done orders in ' + elapsed + 'ms) and exact completedTotal persistence passed');
