@@ -257,6 +257,8 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .nj-raised{margin-top:8rpx;font-size:21rpx;font-weight:650;color:#c2410c}
 .jobs-page .nj-card .route.nj-route{display:block;position:relative;margin:26rpx 0 0;padding:0 0 0 44rpx}
 /* 2026-12-07: the dashed connector joins the two dots only (it used to run past the destination dot when badges wrapped) */
+.nj-a::after{display:none}
+/* The dashed line joins the two dots only, so a wrapped dorm tag doesn't pull it past the green dot. */
 .nj-a::after{content:'';position:absolute;left:-32rpx;top:31rpx;bottom:-8rpx;border-left:3rpx dashed #cfccc2}
 .nj-route.nj-task .nj-a::after{display:none}
 .nj-route.nj-task{padding-left:0!important}

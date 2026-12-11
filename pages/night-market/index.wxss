@@ -1,1 +1,35 @@
 @import "./common.wxss";
+
+/* Stall list: one quiet list, moon icon per stall, plain open/close status. */
+.nm-place-list{margin:0 24rpx;background:#fff;border-radius:24rpx;border:1rpx solid #ebe7de;overflow:hidden}
+.nm-stall{position:relative;display:flex;align-items:center;gap:22rpx;padding:22rpx 20rpx 22rpx 22rpx;transition:var(--ue-transition,background-color .14s ease)}
+.nm-stall.has-line::before{content:'';position:absolute;top:0;left:138rpx;right:0;height:1rpx;background:#efebe3}
+.nm-stall-press{background:#f8f6f0}
+.nm-sign{flex:none;width:96rpx;height:96rpx;border-radius:20rpx;background:#eef6f1;display:flex;align-items:center;justify-content:center}
+.nm-sign-img{background:#f3f1ea}
+.nm-stall.is-closed .nm-sign{background:#f1eee7}
+.nm-sign-moon{width:52rpx;height:52rpx}
+.nm-stall.is-closed .nm-sign-moon{opacity:.45;filter:grayscale(1)}
+.nm-stall-body{flex:1;min-width:0}
+.nm-stall-name{font-size:28rpx;font-weight:700;color:#1b1e1a;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nm-stall.is-closed .nm-stall-name{color:#7d786e}
+.nm-stall-line{display:flex;align-items:center;flex-wrap:wrap;gap:6rpx 14rpx;margin-top:6rpx;font-size:22rpx;line-height:1.4}
+.nm-dot{width:12rpx;height:12rpx;border-radius:999rpx;background:#b9b4a9;margin-right:-6rpx}
+.nm-dot.on{background:#16a36b}
+.nm-stall-status{color:#8a857c;font-weight:600}
+.nm-stall-status.on{color:#0b7a55}
+.nm-stall-no{color:#8a857c}
+.nm-stall-addr{margin-top:4rpx;font-size:22rpx;line-height:1.4;color:#77736a}
+.nm-stall-intro{margin-top:4rpx;font-size:22rpx;color:#9a958b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm-stall-go{flex:none;align-self:center;font-size:24rpx;font-weight:700;color:#0b7a55;white-space:nowrap}
+.nm-stall-go.is-closed{color:#8a857c;font-weight:600}
+.nm-page .nm-custom-entry{margin-top:32rpx}
+
+/* Top banner: the four ordering steps, joined by a line. */
+.nm-steps-card{padding:24rpx 16rpx 20rpx;background:#0b7a55}
+.nm-steps{display:flex;position:relative}
+.nm-steps::before{content:'';position:absolute;top:22rpx;left:12.5%;right:12.5%;height:2rpx;background:rgba(255,255,255,.35)}
+.nm-step{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 4rpx}
+.nm-step-num{width:44rpx;height:44rpx;line-height:44rpx;border-radius:999rpx;background:#fff;color:#0b7a55;font-size:24rpx;font-weight:800;text-align:center}
+.nm-step-label{margin-top:10rpx;font-size:22rpx;font-weight:700;line-height:1.3;color:#fff;text-align:center}
+.nm-steps-note{margin:18rpx 8rpx 0;padding-top:14rpx;border-top:1rpx solid rgba(255,255,255,.18);font-size:22rpx;line-height:1.45;color:rgba(255,255,255,.85);text-align:center}

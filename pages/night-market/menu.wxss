@@ -1,1 +1,7 @@
 @import "./common.wxss";
+
+/* Category headings inside "All", status in the stall header, readable empty Checkout. */
+.nm-dish-section{padding:22rpx 0 4rpx;font-size:24rpx;font-weight:800;color:#0b7a55}
+.nm-menu-status{color:#8a857c;font-weight:600}
+.nm-menu-status.on{color:#0b7a55}
+.nm-cart-go.disabled,.nm-cart-go[disabled]{background:#3a413d !important;color:#e3e8e5 !important;opacity:1 !important}

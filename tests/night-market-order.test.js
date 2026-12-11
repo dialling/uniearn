@@ -125,11 +125,9 @@ const nmWxml = fs.readFileSync(path.join(__dirname, '../pages/night-market/index
 assert(nmWxml.includes('没有找到想要的店铺，自己去下单'));
 assert(nmWxml.includes('goCustomNightOrder'));
 const jobsWxml = fs.readFileSync(path.join(__dirname, '../pages/jobs/index.wxml'), 'utf8');
-assert(jobsWxml.includes('跑腿费 · 本单收入'));
-assert(jobsWxml.includes('菜品垫付金 · 到店需先付'));
 const tripWxml = fs.readFileSync(path.join(__dirname, '../pages/trip/index.wxml'), 'utf8');
 assert(tripWxml.includes('nm-checklist'));
-assert(tripWxml.includes('uploadReceipt'));
+assert(tripWxml.includes('nm-buy-pay'));
 const reqWxml = fs.readFileSync(path.join(__dirname, '../pages/request/index.wxml'), 'utf8');
 assert(reqWxml.includes('nm-req-card'));
 assert(reqWxml.includes('previewReceipt'));

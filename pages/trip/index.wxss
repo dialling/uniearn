@@ -257,3 +257,27 @@ image.order-picture{display:block;margin:6rpx 0 20rpx}
 .nm-receipt-x{position:absolute;top:-10rpx;right:-10rpx;width:36rpx;height:36rpx;line-height:34rpx;text-align:center;border-radius:999rpx;background:rgba(0,0,0,.68);color:#fff;font-size:24rpx}
 .nm-receipt-btn{height:68rpx;line-height:68rpx;margin:0;border-radius:999rpx;background:#fff;border:2rpx solid #0b7a55;color:#0b7a55;font-size:24rpx;font-weight:700}
 .nm-receipt-btn::after{border:0}
+
+/* Night market: the runner still has to buy the food (2026-12-12). */
+.nm-buy{margin:18rpx 0 8rpx;padding:0;background:transparent;border:0;border-radius:0}
+.nm-buy-where{display:flex;align-items:center;gap:16rpx}
+.nm-buy-moon{flex:none;width:56rpx;height:56rpx;padding:8rpx;border-radius:16rpx;background:#eef6f1;box-sizing:border-box}
+.nm-buy-where-copy{flex:1;min-width:0}
+.nm-buy-shop{font-size:27rpx;font-weight:800;color:#1d201c;line-height:1.3}
+.nm-buy-addr{font-size:22rpx;color:#78746b;margin-top:2rpx}
+.nm-buy-list{margin-top:18rpx;padding:16rpx 20rpx 6rpx;border-radius:18rpx;background:#faf8f3;border:1rpx solid #ece6da}
+.nm-buy-list-head{font-size:22rpx;font-weight:700;color:#78746b;padding-bottom:6rpx}
+.nm-buy-row{display:flex;align-items:flex-start;gap:14rpx;padding:14rpx 0;border-top:1rpx dashed #e2dccf}
+.nm-buy-qty{flex:none;width:56rpx;font-size:30rpx;font-weight:800;color:#0b7a55;line-height:1.25}
+.nm-buy-dish{flex:1;min-width:0}
+.nm-buy-name{font-size:27rpx;font-weight:700;color:#222420;line-height:1.35}
+.nm-buy-spec{font-size:22rpx;color:#78746b;margin-top:4rpx}
+.nm-buy-sub{flex:none;font-size:24rpx;color:#5d5a52;line-height:1.5}
+.nm-buy-extra .nm-buy-name{font-weight:500;color:#5d5a52;font-size:24rpx}
+.nm-buy-pay{display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin-top:16rpx;padding:20rpx 22rpx;border-radius:18rpx;background:#fff4ec;border:2rpx solid #f5c8aa}
+.nm-buy-pay-copy{flex:1;min-width:0}
+.nm-buy-pay-label{font-size:27rpx;font-weight:800;color:#9a3412}
+.nm-buy-pay-sub{font-size:21rpx;line-height:1.45;color:#8a5a3c;margin-top:4rpx}
+.nm-buy-pay-amt{flex:none;font-size:44rpx;font-weight:800;color:#c2410c;letter-spacing:-1rpx}
+.nm-buy .nm-receipt-box{margin-top:18rpx;padding-top:0;border-top:0}
+.nm-buy .nm-receipt-btn{display:flex;align-items:center;justify-content:center;width:100%;height:72rpx;padding:0;line-height:1;box-sizing:border-box}

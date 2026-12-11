@@ -140,9 +140,11 @@ Page({
           displayAddress: t.address,
           displayHours: t.hours,
           displayIntro: t.intro,
+          statusText: nm.statusText(s, zh),
         };
       });
-    this.setData({ filteredShops: list });
+    // Open stalls first, otherwise the server's order.
+    this.setData({ filteredShops: list.filter(x => x.isOpen).concat(list.filter(x => !x.isOpen)) });
   },
 
   openShop(e) {
