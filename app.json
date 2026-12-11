@@ -25,6 +25,7 @@
     "pages/coupon-pick/index",
     "pages/notify-guide/index",
     "pages/route-edit/index",
+    "pages/student-check/index",
     "pages/sms-scan/index"
   ],
   "window": {
@@ -176,22 +177,6 @@
       "pages": [
         "index"
       ]
-    },
-    {
-      "root": "pages/night-market",
-      "name": "night-market",
-      "pages": [
-        "index",
-        "menu",
-        "checkout"
-      ]
-    },
-    {
-      "root": "pages/student-check",
-      "name": "student-check",
-      "pages": [
-        "index"
-      ]
     }
   ],
   "preloadRule": {
@@ -204,15 +189,13 @@
     "pages/takeaway/index": {
       "network": "all",
       "packages": [
-        "yuni",
-        "night-market"
+        "yuni"
       ]
     },
     "pages/create/index": {
       "network": "all",
       "packages": [
-        "yuni",
-        "night-market"
+        "yuni"
       ]
     },
     "pages/profile/index": {

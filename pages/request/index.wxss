@@ -180,13 +180,3 @@ page{background:#f2f1ec}.journey-page{background:#f2f1ec;padding:30rpx 28rpx 75r
 .journey-details-title.rq-fold.rq-fold-open{margin-bottom:13rpx}
 .rq-fold-chev{flex:none;width:14rpx;height:14rpx;margin:0 6rpx 8rpx;border-right:4rpx solid #8a877e;border-bottom:4rpx solid #8a877e;transform:rotate(45deg);transition:var(--ue-transition,transform .2s ease)}
 .rq-fold-chev.open{transform:rotate(-135deg);margin:8rpx 6rpx 0}
-.nm-req-head{display:flex;justify-content:space-between;align-items:center;gap:12rpx}
-.nm-req-addr{margin-top:4rpx;margin-bottom:10rpx}
-.nm-req-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14rpx;padding:12rpx 0;border-bottom:1rpx dashed #ece7dc}
-.nm-req-left{flex:1;min-width:0}
-.nm-req-name{font-size:26rpx;font-weight:700;color:#1f221e}
-.nm-req-right{flex:none;display:flex;align-items:center;gap:14rpx}
-.nm-req-price{font-size:25rpx;font-weight:700;color:#1f221e}
-.nm-req-bill{margin-top:12rpx;display:flex;flex-direction:column;gap:8rpx}
-.nm-req-brow{display:flex;justify-content:space-between;font-size:24rpx;color:#5c5951}
-.nm-req-total{font-size:27rpx;font-weight:800;color:#1d201c;padding-top:8rpx;border-top:1rpx solid #ece7dc}

@@ -15,7 +15,6 @@ const MAP={
   'public-job':['订单公开详情','Public order details'],
   create:['发布代取','Request a parcel pickup'],
   takeaway:['发布外卖代取','Request a takeaway pickup'],
-  'night-market':['夜市代买','Night market'],
   'task-post':['发布任务','Post a task'],
   task:['任务详情','Task'],
   'trip-start':['发起行程','Start a trip'],
@@ -61,16 +60,6 @@ function titleOf(page){
     const mode=(page&&page.data&&page.data.mode)||'';
     if(lang()==='en')return mode==='sms'?'Read pickup SMS':mode==='list'?'Read pending pickup list':'Read parcel details';
     return mode==='sms'?'读取取件短信':mode==='list'?'读取待取件列表':'读取包裹详情';
-  }
-  // Night market subpackage has 3 pages: index (stalls), menu (shop name), checkout.
-  if(key==='night-market'){
-    const route=routeOf(page);
-    if(/\/menu$/.test(route)){
-      const s=page&&page.data&&page.data.shop;
-      const nm=s?(lang()==='en'?(s.nameEn||s.name):s.name):'';
-      return nm||(lang()==='en'?'Menu':'选择菜品');
-    }
-    if(/\/checkout$/.test(route))return lang()==='en'?'Checkout':'确认订单';
   }
   return lang()==='en'?entry[1]:entry[0];
 }

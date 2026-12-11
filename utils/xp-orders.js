@@ -155,11 +155,6 @@ function bodyOf(data) {
       body.unit_reward_cents = unit;
       body.bag_count = data.night ? 1 : Math.min(5, Math.max(1, Math.floor(Number(data.bags) || 1)));
     }
-    if (data.night && Number(data.nightShopId) > 0 && Array.isArray(data.nightItems) && data.nightItems.length) {
-      body.night_shop_id = Number(data.nightShopId);
-      body.night_items = data.nightItems;
-      if (data.shop) body.title = ('夜市代买 · ' + String(data.shop)).slice(0, 40);
-    }
     if (!data.night) {
       body.arrived = !!data.arrived;
       if (!data.arrived && data.arrivalTime) {
@@ -318,13 +313,6 @@ function toRequest(order, opts = {}) {
     title: order.title || '',
     note: order.description || order.note || '',
     shop: order.shop || '',
-    nightShopId: Number(order.night_shop_id) || 0,
-    foodCents: Number(order.food_cents) || 0,
-    packingFeeCents: Number(order.packing_fee_cents) || 0,
-    advanceCents: Number(order.advance_cents) || 0,
-    nightOrder: order.night_order && typeof order.night_order === 'object' ? order.night_order : null,
-    receiptPhotos: fullMediaList(Array.isArray(order.receipt_photos) ? order.receipt_photos : []),
-    purchaseStatus: (Number(order.advance_cents) > 0 || (order.night_order && order.night_order.shop_id)) ? 'needs_purchase' : (order.purchase_status || ''),
     station,
     pickupPoint: station,
     dorm,
@@ -1219,17 +1207,6 @@ async function runAct(action, payload = {}) {
   if (action === 'preferences') {
     store.update(s => { s.preferences = { ...(s.preferences || {}), ...(payload.values || {}) }; });
     return { ok: true, preferences: store.get().preferences };
-  }
-  if (action === 'receiptPhotos') {
-    const photos = (Array.isArray(payload.photos) ? payload.photos : [])
-      .map(x => (x && typeof x === 'object' ? (x.url || x.fileID || '') : String(x || ''))).filter(Boolean).slice(0, 3);
-    const res = await api.post('/api/orders/' + id + '/receipt-photos', { photos });
-    if (!res || res.ok === false) throw Error((res && res.message) || say('小票上传失败', 'Could not save receipt photos'));
-    if (res.order) {
-      const updated = toRequest(res.order, { defaultMine: false });
-      updateRequestLocally(reqId, { receiptPhotos: updated.receiptPhotos });
-    }
-    return res;
   }
   if (action === 'orderFeedbackRead') {
     if (id) await api.post('/api/reports/order-feedback/' + id + '/read', {}).catch(() => null);
