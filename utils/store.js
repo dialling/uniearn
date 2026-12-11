@@ -5,8 +5,19 @@ const KEY='uniearn_cloud_cache_v1';let memory, testMemory;const listeners=new Se
 // not blocked behind serialising every order, trip and photo url.
 let writeTimer=null, writePending=false;
 const WRITE_DELAY=300;
-function persist(){if(testMemory)return;writePending=true;if(writeTimer)return;writeTimer=setTimeout(()=>{writeTimer=null;if(!writePending)return;writePending=false;try{wx.setStorageSync(KEY,memory);}catch(e){}},WRITE_DELAY);}
-function flush(){if(writeTimer){clearTimeout(writeTimer);writeTimer=null;}if(!writePending||testMemory)return;writePending=false;try{wx.setStorageSync(KEY,memory);}catch(e){}}
+// Keep persisted storage well under WeChat's 1 MB per-key limit by capping archived completed jobs on disk
+// while keeping the full list and exact completedTotal in memory.
+function snapshotForStorage(mem){
+ if(!mem||!Array.isArray(mem.publicJobs))return mem;
+ let doneKept=0;const trimmed=[];
+ for(const r of mem.publicJobs){
+  if(r&&r.status==='confirmed'){if(doneKept>=60)continue;doneKept++;}
+  trimmed.push(r);
+ }
+ return trimmed.length===mem.publicJobs.length?mem:{...mem,publicJobs:trimmed};
+}
+function persist(){if(testMemory)return;writePending=true;if(writeTimer)return;writeTimer=setTimeout(()=>{writeTimer=null;if(!writePending)return;writePending=false;try{wx.setStorageSync(KEY,snapshotForStorage(memory));}catch(e){}},WRITE_DELAY);}
+function flush(){if(writeTimer){clearTimeout(writeTimer);writeTimer=null;}if(!writePending||testMemory)return;writePending=false;try{wx.setStorageSync(KEY,snapshotForStorage(memory));}catch(e){}}
 function fresh(){const s=domain.initial();s.requests=[];s.trips=[];s.publicTrips=[];s.photoURLs={};s.cloudRevision=-1;return flow.migrate(s);}
 function init(){if(memory)return memory;try{memory=wx.getStorageSync(KEY)||fresh();if(!memory.profile)memory=fresh();}catch(e){memory=fresh();}return memory;}
 function get(){return flow.migrate(testMemory||init());}
