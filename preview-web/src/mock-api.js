@@ -104,6 +104,7 @@
         created_at: iso(o.created_at), accepted_at: iso(o.accepted_at), picked_up_at: iso(o.picked_up_at), completed_at: iso(o.completed_at), confirmed_at: iso(o.confirmed_at),
         closes_at: iso(o.created_at + 3600000), delivery_photo: o.delivery_photo || '', images: o.images || [],
         trip_id: o.trip_id || null, runner_trip_id: o.runner_trip_id || null,
+        night_shop_id: o.night_shop_id || null, night_order: o.night_order || null, food_cents: o.food_cents || 0, packing_fee_cents: o.packing_fee_cents || 0, advance_cents: o.advance_cents || 0, receipt_photos: o.receipt_photos || [],
         offered_trip_id: o.offered_trip_id || null, offer_expires_at: o.offered_trip_id ? iso(o.offer_until) : null, cancel_reason: o.cancel_reason || ''
       };
     };
@@ -186,6 +187,7 @@
         shop: body.shop || '', dorm_type: body.dorm_type || '', pickup_code: String(body.pickup_code || ''), size: body.size || '', size_items: body.size_items || null,
         bags, price_cents: price, status: 'pending', publisher_openid: me, acceptor_openid: '', created_at: now, images: body.images || []
       };
+      if (body.__night) Object.assign(o, { night_shop_id: body.__night.shop_id, night_order: body.__night, food_cents: body.__night.food_cents, packing_fee_cents: body.__night.packing_fee_cents, advance_cents: body.__night.advance_cents, receipt_photos: [] });
       // joining a trip: the order is offered to that runner first (they accept or decline it in their trip)
       const t = body.trip_id && trips[body.trip_id];
       if (t && t.runner_openid !== me && tripOut(t).phase === 'collect') { o.trip_id = t.id; o.offered_trip_id = t.id; o.offer_until = now + 10 * 60000; }
@@ -300,6 +302,29 @@
       let body = o.data || {};
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = {}; } }
       const method = String(o.method || 'GET').toUpperCase();
+      // Night market stalls and menus are public on the real server: read them live (via the preview server) so the preview matches the phone.
+      if (method === 'GET' && /^\/api\/night-market\/shops/.test(path)) return fetch(path).then(r => r.json().then(data => ({ statusCode: r.status, data, header: { 'Content-Type': 'application/json' } })));
+      // A night market order from the menu: the real server turns the dishes into a shopping list with prices; do the same here.
+      if (method === 'POST' && path === '/api/orders' && Number(body.night_shop_id) > 0 && Array.isArray(body.night_items) && !body.__night) {
+        return fetch('/api/night-market/shops/' + Number(body.night_shop_id)).then(r => r.json()).then(j => {
+          const shop = j.shop || {}, dishes = j.dishes || [];
+          const items = body.night_items.map(it => {
+            const d = dishes.find(x => x.id === Number(it.dish_id)) || {}, qty = Math.max(1, Number(it.qty) || 1);
+            const specs = (it.specs || []).flatMap(s => typeof s === 'string' ? [s] : (s.options || []));
+            const extra = (it.specs || []).reduce((n, s) => n + (typeof s === 'string' ? 0 : (s.options || []).reduce((m, name) => {
+              const g = (d.spec_groups || []).find(x => x.name === s.group), op = g && (g.options || []).find(x => x.name === name);
+              return m + (op && Number(op.price_cents) || 0);
+            }, 0)), 0);
+            const price = (Number(d.price_cents) || 0) + extra;
+            return { dish_id: d.id, name: d.name || '', name_en: d.name_en || '', qty, specs, price_cents: price, subtotal_cents: price * qty };
+          });
+          const food = items.reduce((n, x) => n + x.subtotal_cents, 0), packing = Number(shop.packing_fee_cents) || 0;
+          return this.request(phone, { ...o, data: { ...body, __night: {
+            shop_id: shop.id, shop_name: shop.name, stall_address: shop.stall_address || '', item_count: items.reduce((n, x) => n + x.qty, 0),
+            food_cents: food, packing_fee_cents: packing, advance_cents: food + packing, items,
+          } } });
+        });
+      }
       const r = handle(phone.cloud, phone.openid, method, path, body, o.header || {});
       return { statusCode: r.status, data: JSON.parse(JSON.stringify(r.data)), header: { 'Content-Type': 'application/json' } };
     },

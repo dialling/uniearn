@@ -8,6 +8,16 @@ const ui = require('../../utils/ui');
 const tc = require('../../utils/taicang-campus');
 const nav = require('../../utils/nav');
 
+// The address check reports in English; turn it into a short line for the checkout page.
+function addressProblemText(message, zh) {
+  const m = String(message || '');
+  if (/phone|mobile/i.test(m)) return zh ? '这个地址缺少正确的手机号，点这里补上' : 'This address needs a valid phone number. Tap to add it.';
+  if (/name on the order/i.test(m)) return zh ? '这个地址缺少收件人姓名，点这里补上' : 'This address needs a name. Tap to add it.';
+  if (/building|room/i.test(m)) return zh ? '这个地址缺少楼栋或房间号，点这里补上' : 'This address needs a building and room. Tap to add them.';
+  if (/deliver/i.test(m)) return zh ? '这个地址缺少具体位置，点这里补上' : 'This address needs an exact place. Tap to add it.';
+  return zh ? '这个地址信息不完整，点这里补上' : 'This address is missing some details. Tap to fix it.';
+}
+
 Page({
   data: {
     ...require('../../utils/motion').data(),
@@ -42,6 +52,8 @@ Page({
     deliveryAddress: '',
     destinationDisplay: '',
     addressReady: false,
+    addressProblem: '',
+    escrowOpen: false,
 
     note: '',
     price: 4,
@@ -85,6 +97,9 @@ Page({
 
   onShow() {
     this.localize();
+    // Coming back from editing the chosen address: use its saved details (e.g. a newly added phone).
+    const saved = this.data.routeId && savedRoutes.list().find(x => x.id === this.data.routeId);
+    if (saved) return this.applyRoute(saved);
     this.refreshAddressView();
     this.recalcCheckout();
   },
@@ -165,13 +180,17 @@ Page({
     }));
     const a = this.data;
     let addressReady = false;
+    let addressProblem = '';
     try {
       savedRoutes.validate(savedRoutes.normalize({ ...a, id: a.routeId, station: 'Night market' }));
       addressReady = true;
-    } catch (_) {}
+    } catch (e) {
+      addressProblem = a.routeId ? addressProblemText((e && e.message) || '', this.data.zh) : '';
+    }
     this.setData({
       addrCards,
       addressReady,
+      addressProblem,
       phoneDisplay: savedRoutes.formatPhone(a.phone),
       destinationDisplay: a.destinationType === 'place'
         ? a.deliveryAddress
@@ -194,6 +213,20 @@ Page({
   addOtherAddress() {
     nav.navigateTo({
       url: '/pages/address-add/index?type=place',
+      events: { routeApplied: r => this.applyRoute(r) },
+    });
+  },
+
+  toggleEscrow() {
+    this.setData({ escrowOpen: !this.data.escrowOpen });
+  },
+
+  // Open the chosen address so its missing detail (name, phone, room) can be filled in.
+  fixAddress() {
+    const id = this.data.routeId;
+    if (!id) return this.addAddress();
+    nav.navigateTo({
+      url: '/pages/address-edit/index?id=' + encodeURIComponent(id),
       events: { routeApplied: r => this.applyRoute(r) },
     });
   },
@@ -284,7 +317,12 @@ Page({
       return ui.toast(this.data.zh ? '请先选择菜品' : 'Please select dishes first');
     }
     if (!this.data.addressReady) {
-      ui.toast(this.data.zh ? '请先添加或选择收货地址' : 'Add a delivery address first');
+      // Say what is missing and open that address to fix it (or add one if there is none).
+      if (this.data.routeId && this.data.addressProblem) {
+        ui.toast(this.data.addressProblem);
+        return this.fixAddress();
+      }
+      ui.toast(this.data.zh ? '请先添加收货地址' : 'Add a delivery address first');
       return this.addAddress();
     }
     this.setData({ posting: true });
@@ -323,7 +361,9 @@ Page({
       };
       const r = await orders.act('create', { data, couponId: a.couponId || '' });
       draft.clearCart();
-      wx.redirectTo({ url: '/pages/request/index?celebrate=1&id=' + encodeURIComponent(r.id) });
+      // Back from the posted order goes to the Jobs hall, not to the stall menu underneath.
+      const url = '/pages/request/index?celebrate=1&id=' + encodeURIComponent(r.id);
+      wx.reLaunch({ url: '/pages/jobs/index', success: () => wx.navigateTo({ url }) });
     } catch (e) {
       ui.toast(e);
     } finally {

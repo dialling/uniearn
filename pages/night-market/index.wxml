@@ -10,9 +10,14 @@
     </view>
   </view>
 
-  <view class="nm-hero-note">
-    <view class="nm-hero-title">{{zh?'选店铺 → 选菜 → 一次付款 → 跑手代买':'Pick a stall → choose items → pay once → runner buys'}}</view>
-    <view class="nm-hero-sub">{{zh?'菜品费与跑腿费下单时一次付清，每单仅限一家店铺，清晰透明。':'Pay food + delivery upfront in one go. One stall per order for clear upfront costs.'}}</view>
+  <view class="nm-hero-note nm-steps-card">
+    <view class="nm-steps">
+      <view class="nm-step"><view class="nm-step-num">1</view><text class="nm-step-label">{{zh?'选店铺':'Pick a stall'}}</text></view>
+      <view class="nm-step"><view class="nm-step-num">2</view><text class="nm-step-label">{{zh?'选菜':'Choose dishes'}}</text></view>
+      <view class="nm-step"><view class="nm-step-num">3</view><text class="nm-step-label">{{zh?'一次付款':'Pay once'}}</text></view>
+      <view class="nm-step"><view class="nm-step-num">4</view><text class="nm-step-label">{{zh?'跑手代买送达':'Runner buys & delivers'}}</text></view>
+    </view>
+    <view class="nm-steps-note">{{zh?'餐费和跑腿费一起付，每单只选一家店铺。':'You pay for food and delivery together. One stall per order.'}}</view>
   </view>
 
   <view class="nm-search-box">
@@ -25,27 +30,23 @@
     <view>{{shopsError}}</view>
     <button class="nm-retry-btn" bindtap="loadShops">{{zh?'重试':'Retry'}}</button>
   </view>
-  <view wx:elif="{{!filteredShops.length}}" class="nm-empty">{{zh?'没有找到匹配的夜市店铺':'No matching stalls found'}}</view>
+  <view wx:elif="{{!filteredShops.length}}" class="nm-empty">{{zh?'没有找到这家店铺，可以在下方自己下单。':'No stall matches that. You can still order manually below.'}}</view>
 
-  <view wx:else class="nm-shop-list">
-    <view wx:for="{{filteredShops}}" wx:key="id" class="nm-shop-card {{item.isOpen?'':'is-paused'}}" hover-class="nm-card-press" hover-stay-time="70" data-id="{{item.id}}" bindtap="openShop">
-      <view class="nm-shop-cover-wrap">
-        <image wx:if="{{item.cover}}" class="nm-shop-cover" src="{{item.cover}}" mode="aspectFill"/>
-        <view wx:else class="nm-shop-cover nm-shop-cover-ph"><image class="nm-shop-ph-icon" src="/assets/icons3d/night.svg" mode="aspectFit"/></view>
-      </view>
-      <view class="nm-shop-body">
-        <view class="nm-shop-top">
-          <text class="nm-shop-name">{{item.displayName || item.name}}</text>
-          <text class="nm-status-pill {{item.isOpen?'is-open':'is-rest'}}">{{item.isOpen?(zh?'营业中':'Open'):(zh?'休息中':'Closed')}}</text>
+  <view wx:else class="nm-place-list">
+    <view wx:for="{{filteredShops}}" wx:key="id" class="nm-stall {{index>0?'has-line':''}} {{item.isOpen?'':'is-closed'}}" hover-class="nm-stall-press" hover-stay-time="70" data-id="{{item.id}}" bindtap="openShop">
+      <image wx:if="{{item.cover}}" class="nm-sign nm-sign-img" src="{{item.cover}}" mode="aspectFill"/>
+      <view wx:else class="nm-sign"><image class="nm-sign-moon" src="/assets/icons3d/night.svg" mode="aspectFit"/></view>
+      <view class="nm-stall-body">
+        <view class="nm-stall-name">{{item.displayName || item.name}}</view>
+        <view class="nm-stall-line">
+          <text class="nm-dot {{item.isOpen?'on':''}}"></text>
+          <text class="nm-stall-status {{item.isOpen?'on':''}}">{{item.statusText}}</text>
+          <text wx:if="{{item.packingFeeCents>0}}" class="nm-stall-no">{{zh?'打包费 ¥'+item.packingFeeYuan:'Packing ¥'+item.packingFeeYuan}}</text>
         </view>
-        <view class="nm-shop-meta">{{item.displayAddress || (zh?'夜市摊位':'Night market')}} · {{item.displayHours || (zh?'20:00–次日02:00':'20:00–02:00 (+1d)')}}</view>
-        <view wx:if="{{item.displayIntro}}" class="nm-shop-intro">{{item.displayIntro}}</view>
-        <view class="nm-shop-foot">
-          <text class="nm-chip-tag">{{item.onSaleCount}} {{zh?'款在售':'items'}}</text>
-          <text wx:if="{{item.packingFeeCents>0}}" class="nm-chip-tag">{{zh?'打包费 ¥'+item.packingFeeYuan:'Packing ¥'+item.packingFeeYuan}}</text>
-          <text class="nm-shop-enter {{item.isOpen?'':'is-closed'}}">{{item.isOpen?(zh?'去选菜 ›':'Order ›'):(item.onSaleCount>0?(zh?'休息中 · 看菜单 ›':'Closed · menu ›'):(zh?'休息中':'Closed'))}}</text>
-        </view>
+        <view class="nm-stall-addr">{{item.displayAddress}}</view>
+        <view wx:if="{{item.displayIntro}}" class="nm-stall-intro">{{item.displayIntro}}</view>
       </view>
+      <text class="nm-stall-go {{item.isOpen?'':'is-closed'}}">{{item.isOpen?(zh?'去点单 ›':'Order ›'):(zh?'看菜单 ›':'Menu ›')}}</text>
     </view>
   </view>
 

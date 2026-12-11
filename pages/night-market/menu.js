@@ -19,9 +19,15 @@ Page({
     shopDisplayName: '',
     shopDisplayAddress: '',
     shopDisplayHours: '',
+    shopStatus: '',
+    shopClosedNote: '',
     dishes: [],
     categories: [],
     activeCategory: ALL_KEY,
+    sections: [],
+    activeSection: '',
+    dishTop: 0,
+    railInto: '',
     dishQuery: '',
     visibleDishes: [],
     menuLoading: true,
@@ -79,6 +85,8 @@ Page({
       shopDisplayName: st.name,
       shopDisplayAddress: st.address,
       shopDisplayHours: st.hours,
+      shopStatus: nm.statusText(shop, zh),
+      shopClosedNote: nm.closedNote(shop, zh),
       categories,
       activeCategory,
     };
@@ -119,6 +127,8 @@ Page({
         shopDisplayName: st.name,
         shopDisplayAddress: st.address,
         shopDisplayHours: st.hours,
+        shopStatus: nm.statusText(shop, zh),
+        shopClosedNote: nm.closedNote(shop, zh),
         dishes,
         categories,
         activeCategory: ALL_KEY,
@@ -135,10 +145,60 @@ Page({
     }
   },
 
-  pickCategory(e) {
-    const key = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.cat;
-    if (!key) return;
-    this.setData({ activeCategory: key }, () => this.syncCartAndMenu());
+  onUnload() {
+    clearTimeout(this._jumpTimer);
+  },
+
+  // Tap a category on the left: scroll the dish list to its heading.
+  jumpToSection(e) {
+    const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id;
+    if (!id) return;
+    // Keep the tapped category lit while the list glides there (until it arrives, at most 1.2 s).
+    this._jumping = true;
+    clearTimeout(this._jumpTimer);
+    this._jumpTimer = setTimeout(() => { this._jumping = false; }, 1200);
+    const hit = (this._secTops || []).find(s => s.id === id);
+    this._jumpTarget = hit ? hit.top : null;
+    // A tiny nudge makes the same category jump again after the list was scrolled by hand.
+    this._nudge = !this._nudge;
+    const patch = { activeSection: id, railInto: 'cat-' + id };
+    if (hit) patch.dishTop = Math.max(0, hit.top) + (this._nudge ? 0.5 : 0);
+    this.setData(patch);
+  },
+
+  // Remember where each heading sits in the dish list, so scrolling can light up the right category.
+  measureSections() {
+    if (!(this.data.sections || []).length) { this._secTops = []; return; }
+    wx.createSelectorQuery().in(this)
+      .select('.nm-dish-scroll').boundingClientRect()
+      .select('.nm-dish-scroll').scrollOffset()
+      .selectAll('.nm-dish-section').boundingClientRect()
+      .exec(res => {
+        const box = res && res[0], off = res && res[1], heads = (res && res[2]) || [];
+        if (!box || !off) return;
+        this._secTops = heads.map(h => ({ id: h.id, top: h.top - box.top + (off.scrollTop || 0) }));
+        this._listHeight = box.height || 0;
+      });
+  },
+
+  // While the dish list scrolls, light up the category whose heading was passed last.
+  onDishScroll(e) {
+    if (!(this._secTops || []).length) return;
+    const d = (e && e.detail) || {};
+    const top = Number(d.scrollTop) || 0;
+    if (this._jumping) {
+      const atBottom = d.scrollHeight && this._listHeight && d.scrollHeight - top - this._listHeight < 6;
+      if (this._jumpTarget == null || Math.abs(top - this._jumpTarget) < 6 || atBottom) {
+        this._jumping = false;
+        clearTimeout(this._jumpTimer);
+      }
+      return;
+    }
+    const tops = this._secTops;
+    let id = tops[0].id;
+    for (const s of tops) if (s.top <= top + 12) id = s.id;
+    if (d.scrollHeight && this._listHeight && d.scrollHeight - top - this._listHeight < 6) id = tops[tops.length - 1].id;
+    if (id !== this.data.activeSection) this.setData({ activeSection: id, railInto: 'cat-' + id });
   },
 
   onDishSearch(e) {
@@ -163,8 +223,8 @@ Page({
     for (const item of cart) qtyByDish[item.dishId] = (qtyByDish[item.dishId] || 0) + item.qty;
 
     const q = String(this.data.dishQuery || '').trim().toLowerCase();
-    const cat = this.data.activeCategory;
-    const visibleDishes = (this.data.dishes || [])
+    const showAll = !q;
+    let visibleDishes = (this.data.dishes || [])
       .filter(d => {
         if (q) {
           return d.name.toLowerCase().includes(q) ||
@@ -172,7 +232,7 @@ Page({
             d.description.toLowerCase().includes(q) ||
             (d.descriptionEn || '').toLowerCase().includes(q);
         }
-        return !cat || cat === ALL_KEY || d.category === cat;
+        return true;
       })
       .map(d => {
         const dt = nm.dishText(d, zh);
@@ -180,21 +240,47 @@ Page({
           ...d,
           displayName: dt.name,
           displayDesc: dt.desc,
+          displayCategory: dt.category,
           hasSpecs: nm.dishGroups(shop, d).length > 0,
           cartQty: qtyByDish[d.id] || 0,
         };
       });
+    // One list in the stall's category order, with a heading where each category starts.
+    // The left menu lists these sections (hidden while searching).
+    const sections = [];
+    if (showAll && ((shop && shop.categories) || []).length > 1) {
+      const order = (shop.categories || []).filter(Boolean);
+      const rank = c => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+      visibleDishes = visibleDishes
+        .map((d, i) => ({ d, i }))
+        .sort((a, b) => rank(a.d.category) - rank(b.d.category) || a.i - b.i)
+        .map(x => x.d);
+      let last = null;
+      visibleDishes = visibleDishes.map(d => {
+        if (d.category === last) return { ...d, sectionTitle: '', sectionId: '' };
+        last = d.category;
+        const sectionId = 'sec-' + sections.length;
+        const label = d.displayCategory || (zh ? '其他' : 'Other');
+        sections.push({ id: sectionId, label });
+        return { ...d, sectionTitle: label, sectionId };
+      });
+    }
+    const activeSection = sections.some(s => s.id === this.data.activeSection)
+      ? this.data.activeSection
+      : (sections[0] ? sections[0].id : '');
 
     const summary = nm.cartSummary(cart, shop);
     this.setData({
       cart,
       visibleDishes,
+      sections,
+      activeSection,
       cartCount: summary.itemCount,
       foodYuan: summary.foodYuan,
       packingFeeCents: summary.packingFeeCents,
       packingFeeYuan: summary.packingFeeYuan,
       ...(summary.itemCount === 0 ? { cartOpen: false } : {}),
-    });
+    }, () => this.measureSections());
   },
 
   quickStep(e) {

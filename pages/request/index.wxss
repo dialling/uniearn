@@ -190,3 +190,24 @@ page{background:#f2f1ec}.journey-page{background:#f2f1ec;padding:30rpx 28rpx 75r
 .nm-req-bill{margin-top:12rpx;display:flex;flex-direction:column;gap:8rpx}
 .nm-req-brow{display:flex;justify-content:space-between;font-size:24rpx;color:#5c5951}
 .nm-req-total{font-size:27rpx;font-weight:800;color:#1d201c;padding-top:8rpx;border-top:1rpx solid #ece7dc}
+
+/* 2026-12-12: delivered night market order. */
+.rq-arrived{padding:28rpx 26rpx!important}
+.rq-arrived-title{font-size:34rpx;font-weight:800;line-height:1.3;color:#1d201c}
+.rq-arrived-sub{margin-top:4rpx}
+.rq-arrived-photo{display:block;width:100%;height:420rpx;margin-top:20rpx;border-radius:18rpx;background:#efece4}
+.rq-arrived-money{margin-top:20rpx;font-size:25rpx;line-height:1.55;color:#4d4a43}
+.rq-arrived .confirm-row{margin-top:20rpx}
+.nm-req-row{align-items:flex-start}
+.nm-req-name{line-height:40rpx}
+.nm-req-right{align-items:center;min-height:40rpx;line-height:40rpx}
+.nm-req-right .hint{margin-top:0;line-height:40rpx}
+.journey-page{padding-bottom:calc(120rpx + env(safe-area-inset-bottom))}
+.rq-paid{display:flex;align-items:flex-start;gap:16rpx;margin-top:20rpx;padding:20rpx 22rpx;border-radius:18rpx;background:#e8f4ed;color:#0b5c41;font-size:25rpx;line-height:1.5}
+.rq-paid-check{flex:none;width:40rpx;height:40rpx;line-height:40rpx;text-align:center;border-radius:50%;background:#0b7a55;color:#fff;font-size:24rpx;font-weight:800}
+.rq-paid-copy{flex:1;min-width:0}
+.rq-paid-in{animation:var(--ue-animation,rqPaidIn .45s ease-out both)}
+.rq-paid-in .rq-paid-check{animation:var(--ue-animation,rqCheckPop .5s .1s cubic-bezier(.3,1.6,.5,1) both)}
+@keyframes rqPaidIn{from{opacity:0;transform:translateY(12rpx)}to{opacity:1;transform:none}}
+@keyframes rqCheckPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.confirm-row .btn.confirm-main[disabled]{background:#0b7a55!important;color:#fff!important;opacity:.85}

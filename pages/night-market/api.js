@@ -142,6 +142,38 @@ function shopText(shop, zh) {
   };
 }
 
+// Plain open/close wording shared by the stall list and menu: "Open until 02:00" / "Opens 20:00".
+function hoursOf(hours) {
+  const t = String(hours || '').match(/\d{1,2}\s*[:：]\s*\d{2}/g) || [];
+  const fix = x => x.replace(/\s/g, '').replace('：', ':').replace(/^(\d):/, '0$1:');
+  return { open: t[0] ? fix(t[0]) : '', close: t[1] ? fix(t[1]) : '' };
+}
+
+function statusText(shop, zh) {
+  if (!shop) return '';
+  const raw = String(shop.businessHours || '');
+  if (shop.isOpen) {
+    if (/24\s*小时|全天/.test(raw)) return zh ? '24 小时营业' : 'Open 24h';
+    const { close } = hoursOf(raw);
+    return close ? (zh ? '营业至 ' + close : 'Open until ' + close) : (zh ? '营业中' : 'Open');
+  }
+  if (shop.closedReason === 'paused') return zh ? '今日休息' : 'Closed today';
+  const { open } = hoursOf(raw);
+  return open ? (zh ? open + ' 开门' : 'Opens ' + open) : (zh ? '休息中' : 'Closed');
+}
+
+// Notice for a closed stall, e.g. "Closed now. Opens 20:00. You can look at the menu and order once it opens."
+function closedNote(shop, zh) {
+  if (!shop) return '';
+  const { open } = hoursOf(shop.businessHours);
+  if (shop.closedReason === 'paused' || !open) {
+    return zh ? '这家店今天休息。可以先看看菜单。' : 'This stall is closed today. You can still look at the menu.';
+  }
+  return zh
+    ? '当前休息中，' + open + ' 开门。可以先看菜单，开门后再下单。'
+    : 'Closed now. Opens ' + open + '. You can look at the menu and order once it opens.';
+}
+
 function dishText(dish, zh) {
   if (!dish) return { name: '', desc: '', category: '' };
   return {
@@ -203,6 +235,8 @@ module.exports = {
   normalizeShop,
   normalizeDish,
   shopText,
+  statusText,
+  closedNote,
   dishText,
   listShops,
   getShopMenu,

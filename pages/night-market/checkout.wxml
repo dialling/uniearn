@@ -3,7 +3,6 @@
 <view class="nm-page {{darkClass}}">
   <view class="nm-checkout-top">
     <view class="nm-back-link" bindtap="backToMenu">‹ {{zh?'返回改菜':'Back to menu'}}</view>
-    <view class="nm-checkout-title">{{zh?'确认夜市代买订单':'Confirm night market order'}}</view>
   </view>
 
   <view class="nm-card">
@@ -33,13 +32,17 @@
       <view class="nm-addr-place">{{destinationDisplay}}</view>
       <view class="nm-addr-who">{{owner}} · {{phoneDisplay}}</view>
     </view>
+    <view wx:if="{{addressProblem}}" class="nm-addr-problem" bindtap="fixAddress">
+      <text class="nm-addr-problem-text">{{addressProblem}}</text>
+      <text class="nm-addr-problem-go">{{zh?'去补充 ›':'Fix ›'}}</text>
+    </view>
   </view>
 
   <view wx:if="{{shop}}" class="nm-card">
     <view class="nm-card-head">
       <image class="nm-head-ico" src="/assets/icons3d/night.svg" mode="aspectFit"/>
       <text class="nm-card-title">{{shopDisplayName || shop.name}}</text>
-      <text class="nm-count-tag">{{cartCount}} {{zh?'份':'items'}}</text>
+      <text class="nm-count-tag">{{cartCount}} {{zh?'份':(cartCount===1?'item':'items')}}</text>
     </view>
     <view wx:if="{{shopDisplayAddress || shop.stallAddress}}" class="nm-stall-sub">{{shopDisplayAddress || shop.stallAddress}}</view>
     <view class="nm-order-items">
@@ -64,18 +67,20 @@
     </view>
     <input always-embed class="nm-note-input" placeholder-class="ue-ph" value="{{note}}" bindinput="onNoteInput" maxlength="180" placeholder="{{zh?'如：不要香菜、少辣、放门口拍照告诉我':'e.g. no cilantro, less spicy, leave at door'}}"/>
     <view class="nm-note-chips">
-      <view wx:for="{{zh?['不要香菜','少辣','多放孜然','放门口，拍照告诉我','到了敲门']:['No cilantro','Mild spice','Leave at door with photo','Knock on arrival']}}" wx:key="*this" class="nm-note-chip" hover-class="nm-step-press" data-text="{{item}}" bindtap="addNoteChip">+ {{item}}</view>
+      <view wx:for="{{zh?['少冰','少糖','不要香菜','少辣','放门口，拍照告诉我','到了敲门']:['Less ice','Less sugar','No cilantro','Mild spice','Leave at door with photo','Knock on arrival']}}" wx:key="*this" class="nm-note-chip" hover-class="nm-step-press" data-text="{{item}}" bindtap="addNoteChip">+ {{item}}</view>
     </view>
   </view>
 
   <view class="nm-card">
     <view class="nm-card-head">
       <image class="nm-head-ico" src="/assets/icons3d/coin.svg" mode="aspectFit"/>
-      <text class="nm-card-title">{{zh?'跑腿费与费用明细':'Fee breakdown'}}</text>
-      <text class="nm-opt-badge">{{zh?'跑腿费 ¥4 起':'Delivery from ¥4'}}</text>
+      <text class="nm-card-title">{{zh?'费用':'Price'}}</text>
     </view>
     <view class="nm-fee-adjust">
-      <text class="nm-fee-label">{{zh?'跑腿费（可加赏更快接单）':'Delivery fee (raise for faster pickup)'}}</text>
+      <view class="nm-fee-copy">
+        <view class="nm-fee-label">{{zh?'跑腿费':'Delivery fee'}}</view>
+        <view class="nm-fee-hint">{{zh?'最低 ¥4，多加一点更快有人接单':'From ¥4. Add more to get picked up faster.'}}</view>
+      </view>
       <view class="nm-stepper">
         <view class="nm-step-btn minus {{price<=4?'off':''}}" hover-class="nm-step-press" data-delta="-1" bindtap="changePrice">−</view>
         <text class="nm-step-num nm-fee-num">¥{{price}}</text>
@@ -83,7 +88,7 @@
       </view>
     </view>
     <view class="nm-coupon-row" bindtap="openCoupons">
-      <text class="nm-coupon-label">{{zh?'优惠券（抵扣跑腿费）':'Coupon (delivery fee)'}}</text>
+      <text class="nm-coupon-label">{{zh?'优惠券':'Coupon'}}</text>
       <view class="nm-coupon-right">
         <text wx:if="{{discount!=='0.00'}}" class="nm-coupon-save">−¥{{discount}}</text>
         <text wx:elif="{{coupons.length}}" class="nm-coupon-muted">{{zh?'不使用':'Not used'}}</text>
@@ -100,7 +105,11 @@
       <view class="nm-bill-divider"></view>
       <view class="nm-bill-row nm-bill-total"><text>{{zh?'合计实付':'Total to pay'}}</text><text>¥{{totalPayable}}</text></view>
     </view>
-    <view class="nm-escrow-note">{{zh?'支付后平台托管：跑手先到店垫付 ¥'+advanceYuan+'，送达并由你确认（或送达满 2 小时自动结单）后，垫付款 ¥'+advanceYuan+' 与跑腿费 ¥'+runnerFeeYuan+' 分两项入账；无人接单将全额原路退款。':'Escrowed safely: runner pays ¥'+advanceYuan+' at the stall and receives ¥'+advanceYuan+' reimbursement + ¥'+runnerFeeYuan+' delivery fee after you confirm (or 2h after delivery). Full refund if nobody accepts.'}}</view>
+    <view class="nm-escrow-short" bindtap="toggleEscrow">
+      <text>{{zh?'钱由平台保管，没人接单全额退款。':'Your money is held safely. Full refund if no runner takes it.'}}</text>
+      <text class="nm-escrow-more">{{escrowOpen?(zh?'收起':'Less'):(zh?'详情':'Details')}}</text>
+    </view>
+    <view wx:if="{{escrowOpen}}" class="nm-escrow-note">{{zh?'支付后平台托管：跑手先到店垫付 ¥'+advanceYuan+'，送达并由你确认（或送达满 2 小时自动结单）后，垫付款 ¥'+advanceYuan+' 与跑腿费 ¥'+runnerFeeYuan+' 分两项入账；无人接单将全额原路退款。':'Escrowed safely: runner pays ¥'+advanceYuan+' at the stall and receives ¥'+advanceYuan+' reimbursement + ¥'+runnerFeeYuan+' delivery fee after you confirm (or 2h after delivery). Full refund if nobody accepts.'}}</view>
   </view>
 
   <view class="nm-pay-footer">
@@ -108,7 +117,7 @@
       <view class="nm-pay-total"><text class="nm-yen">¥</text>{{totalPayable}}</view>
       <view class="nm-pay-sub">{{zh?'菜品垫付 ¥'+advanceYuan+' + 跑腿费 ¥'+runnerFeeNet:'Food ¥'+advanceYuan+' + Delivery ¥'+runnerFeeNet}}</view>
     </view>
-    <button class="nm-pay-btn" hover-class="glass-press" disabled="{{posting || !addressReady || cartCount===0}}" loading="{{posting}}" bindtap="submitOrder">{{zh?'立即付款下单':'Pay & post'}}</button>
+    <button class="nm-pay-btn" hover-class="glass-press" disabled="{{posting || cartCount===0}}" loading="{{posting}}" bindtap="submitOrder">{{zh?'立即付款下单':'Pay & post'}}</button>
   </view>
 </view>
 </view>

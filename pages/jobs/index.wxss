@@ -255,7 +255,9 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jobs-page .nj-card .amount.job-price{font-family:inherit;font-size:42rpx;font-weight:700;line-height:1;color:#c2410c;text-shadow:0 2rpx 0 #fff,0 4rpx 0 rgba(194,65,12,.16)}
 .nj-raised{margin-top:8rpx;font-size:21rpx;font-weight:650;color:#c2410c}
 .jobs-page .nj-card .route.nj-route{display:block;position:relative;margin:26rpx 0 0;padding:0 0 0 44rpx}
-.nj-route::before{content:'';position:absolute;left:12rpx;top:22rpx;bottom:26rpx;border-left:3rpx dashed #cfccc2}
+.nj-route::before{display:none}
+/* The dashed line joins the two dots only, so a wrapped dorm tag doesn't pull it past the green dot. */
+.nj-a::after{content:'';position:absolute;left:-33rpx;top:30rpx;bottom:-12rpx;border-left:3rpx dashed #cfccc2}
 .nj-route.nj-task{padding-left:0!important}
 .nj-route.nj-task::before{display:none}
 .nj-a,.nj-b{position:relative}
@@ -374,3 +376,4 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .jsk-lines{flex:1;display:flex;flex-direction:column;gap:12rpx}
 .jsk-line{height:24rpx;border-radius:12rpx;background:#eeede8}
 .jsk-line.w85{width:85%}.jsk-line.w75{width:75%}.jsk-line.w60{width:60%}.jsk-line.w50{width:50%}.jsk-line.w45{width:45%}.jsk-line.w40{width:40%}.jsk-line.w35{width:35%}
+

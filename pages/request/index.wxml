@@ -18,15 +18,39 @@
  </view>
 </view>
 
+<!-- 2026-12-12: night market order delivered: the photo and the one thing to do (confirm) sit right under the ticket. -->
+<view wx:if="{{request.isMine && request.nightOrder && (request.status==='delivered'||request.status==='confirmed')}}" class="flow-card rq-arrived">
+ <view class="rq-arrived-title">{{request.status==='confirmed'?(zh?'已付给 '+runner:'Paid '+runner):(zh?'你的夜宵到了':'Your food is here')}}</view>
+ <view class="hint rq-arrived-sub">{{zh?runner+' 于 '+request.deliveredTime+' 送达':'Delivered by '+runner+' at '+request.deliveredTime}}</view>
+ <image wx:if="{{request.photo}}" class="rq-arrived-photo" src="{{request.photo}}" mode="aspectFit" bindtap="preview"/>
+ <block wx:if="{{request.status==='delivered'}}">
+ <view class="rq-arrived-money">{{zh?runner+' 已垫付菜钱 ¥'+request.advanceYuan+'，确认后连同跑腿费 ¥'+request.rewardText+' 一起付给跑手。':runner+' paid ¥'+request.advanceYuan+' for your food. Confirming sends that plus the ¥'+request.rewardText+' fee.'}}</view>
+ <view class="confirm-row"><button class="btn confirm-main" loading="{{confirming}}" disabled="{{confirming}}" bindtap="confirm">{{zh?'收到了，付 ¥'+request.totalPayoutText:'Got it, pay '+runner+' ¥'+request.totalPayoutText}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'确认说明':'About confirming'}}" bindtap="confirmInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
+ <view class="confirm-row"><button class="btn outline report-btn" disabled="{{!request.canReport}}" bindtap="issue">{{zh?'有问题':'Somethingʼs wrong'}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'投诉说明':'About reporting a problem'}}" bindtap="reportInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>
+ </block>
+ <view wx:else class="rq-paid {{justPaid && motionEnabled?'rq-paid-in':''}}"><text class="rq-paid-check">✓</text><text class="rq-paid-copy">{{zh?runner+' 已收到菜钱 ¥'+request.advanceYuan+' 和跑腿费 ¥'+request.rewardText+'，合计 ¥'+request.totalPayoutText+'。':runner+' got ¥'+request.totalPayoutText+': ¥'+request.advanceYuan+' for the food and the ¥'+request.rewardText+' fee.'}}</text></view>
+</view>
+<view wx:if="{{request.runnerId}}" class="flow-card row">
+<view class="contact-person"><contact-avatar name="{{runner}}" src="{{request.isMine?request.runnerAvatar:request.ownerAvatar}}"/><view class="contact-person-copy value">{{runner}}</view></view>
+<view class="contact-actions">
+<view class="contact-button contact-3d" bindtap="chat" aria-label="{{zh?'发消息':'Message'}}">
+<image mode="aspectFit" src="/assets/icons3d/chat.svg"/>
+<view wx:if="{{request.unread}}" class="chat-dot"/>
+</view>
+<view class="contact-button contact-3d" bindtap="phone" aria-label="{{zh?'打电话':'Call'}}">
+<image mode="aspectFit" src="/assets/icons3d/phone.svg"/>
+</view>
+</view>
+</view>
 <view wx:if="{{request.category==='takeout' && request.night && !request.nightOrder}}" class="flow-card">
 <view class="strong">{{zh?'订单状态':'Order status'}}</view>
 <view class="hint">{{request.purchaseStatus==='needs_purchase'?(zh?'未下单（需跑手垫付）':'Not ordered · runner pays upfront'):(zh?'已下单':'Already ordered')}}</view>
 </view>
 <view wx:if="{{request.nightOrder && request.nightOrder.items && request.nightOrder.items.length}}" class="flow-card nm-req-card">
- <view class="nm-req-head"><text class="strong">{{request.nightOrder.shop_name}}</text><text class="hint">{{request.nightOrder.item_count}} {{zh?'份':'items'}}</text></view>
+ <view class="nm-req-head"><text class="strong">{{request.nightOrder.shop_name}}</text><text class="hint">{{request.nightOrder.item_count}} {{zh?'份':(request.nightOrder.item_count===1?'item':'items')}}</text></view>
  <view wx:if="{{request.nightOrder.stall_address}}" class="hint nm-req-addr">{{request.nightOrder.stall_address}}</view>
  <view wx:for="{{request.nightOrder.items}}" wx:for-item="dish" wx:key="dish_id" class="nm-req-row">
-  <view class="nm-req-left"><view class="nm-req-name">{{dish.name}}</view><view wx:if="{{dish.specText}}" class="hint">{{dish.specText}}</view></view>
+  <view class="nm-req-left"><view class="nm-req-name">{{zh?dish.name:(dish.name_en||dish.name)}}</view><view wx:if="{{dish.specText}}" class="hint">{{dish.specText}}</view></view>
   <view class="nm-req-right"><text class="hint">×{{dish.qty}}</text><text class="nm-req-price">¥{{dish.subtotalYuan}}</text></view>
  </view>
  <view class="nm-req-bill">
@@ -40,18 +64,6 @@
 <view wx:if="{{request.receiptPhotos && request.receiptPhotos.length}}" class="flow-card">
  <view class="strong">{{zh?'小票 / 付款凭证':'Receipt / payment proof'}}</view>
  <view class="order-picture-list"><image wx:for="{{request.receiptPhotos}}" wx:for-item="rp" wx:key="*this" class="order-picture" src="{{rp}}" mode="aspectFill" data-index="{{index}}" bindtap="previewReceipt"/></view>
-</view>
-<view wx:if="{{request.runnerId}}" class="flow-card row">
-<view class="contact-person"><contact-avatar name="{{runner}}" src="{{request.isMine?request.runnerAvatar:request.ownerAvatar}}"/><view class="contact-person-copy value">{{runner}}</view></view>
-<view class="contact-actions">
-<view class="contact-button contact-3d" bindtap="chat" aria-label="{{zh?'发消息':'Message'}}">
-<image mode="aspectFit" src="/assets/icons3d/chat.svg"/>
-<view wx:if="{{request.unread}}" class="chat-dot"/>
-</view>
-<view class="contact-button contact-3d" bindtap="phone" aria-label="{{zh?'打电话':'Call'}}">
-<image mode="aspectFit" src="/assets/icons3d/phone.svg"/>
-</view>
-</view>
 </view>
 <view wx:if="{{request.isMine && request.category==='takeout' && (request.status==='waiting'||request.status==='taken')}}" class="flow-card rider-photo-card">
 <view wx:if="{{!request.riderPhotos.length}}" class="rider-photo-action rider-photo-empty" bindtap="riderPhoto" hover-class="rider-photo-press">
@@ -118,11 +130,11 @@
 <image wx:for="{{request.orderPictures}}" wx:for-item="picture" wx:key="*this" class="order-picture" src="{{picture}}" mode="aspectFill" data-index="{{index}}" data-photo="{{picture}}" binderror="orderPictureError" bindtap="previewPictures"/>
 </view>
 </view>
-<view wx:if="{{request.photo}}" class="flow-card">
+<view wx:if="{{request.photo && !(request.isMine && request.nightOrder && (request.status==='delivered'||request.status==='confirmed'))}}" class="flow-card">
 <image class="proof" src="{{request.photo}}" mode="aspectFill" bindtap="preview"/>
-<view class="hint">{{zh?'送达照片':'Delivery photo'}} · {{request.deliveredTime}} · {{request.deliveryLocationLabel}}</view>
+<view class="hint">{{zh?'送达照片':'Delivery photo'}} · {{request.deliveredTime}}<text wx:if="{{request.deliveryLocationLabel}}"> · {{request.deliveryLocationLabel}}</text></view>
 </view>
-<view wx:if="{{request.isMine && request.status==='delivered'}}" class="flow-card">
+<view wx:if="{{request.isMine && request.status==='delivered' && !request.nightOrder}}" class="flow-card">
 <view class="soft hint">{{request.hasAdvance?(zh?'合计 ¥'+request.total+'。确认收货后，垫付款 ¥'+request.advanceYuan+' 与跑腿费 ¥'+request.rewardText+'（合计 ¥'+request.totalPayoutText+'）将分两项结算给跑手。':'Total ¥'+request.total+'. Confirming settles ¥'+request.advanceYuan+' reimbursement + ¥'+request.rewardText+' delivery fee (¥'+request.totalPayoutText+' total) to the runner.'):(zh?'合计 ¥'+request.total+'。确认收货后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.')}}</view>
 
 <view class="confirm-row"><button class="btn confirm-main" bindtap="confirm">{{zh?'已收到 · 确认 ¥':'Got it · confirm ¥'}}{{request.hasAdvance?request.totalPayoutText:request.rewardText}}</button><view class="confirm-info" hover-class="confirm-info-press" role="button" aria-label="{{zh?'确认说明':'About confirming'}}" bindtap="confirmInfo"><image mode="aspectFit" src="/assets/icons/info-muted.svg"/></view></view>

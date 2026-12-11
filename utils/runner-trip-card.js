@@ -12,14 +12,14 @@ function card(trip,requests,language='zh',now=Date.now()){
   const status=r.feedbackOpen?(zh?'问题反馈处理中':'Feedback in progress'):({taken:zh?'待取件':'To collect',collected:zh?'配送中':'Delivering',delivered:zh?'已送达 · 等待确认':'Delivered · awaiting confirmation',confirmed:zh?'已完成':'Completed',disputed:zh?'有反馈 · 审核中':'Issue under review',cancelled:zh?'已取消':'Cancelled',refunded:zh?'已退款':'Refunded'})[r.status]||(zh?'进行中':'In progress');
   let timing='';
   if(task&&r.dueAt)timing=(zh?'完成截止 ':'Complete by ')+clock(r.dueAt);
-  else if(food&&r.night)timing=r.purchaseStatus==='needs_purchase'?(zh?'未下单 · 需垫付':'Not ordered · pay upfront'):(zh?'已下单':'Ordered');
+  else if(food&&r.night){/* 2026-12-12: the buying note only matters before pickup; after that the food is bought. */if(r.status==='taken')timing=r.purchaseStatus==='needs_purchase'?(zh?'未下单 · 需垫付':'Not ordered · pay upfront'):r.purchaseStatus?(zh?'已下单':'Ordered'):'';}
   else if(food&&r.status==='taken')timing=r.arrived||r.arrivalAt&&r.arrivalAt<=now?(zh?'外卖已到':'Food is there now'):r.arrivalAt?(zh?'预计到达 ':'Arrives ')+clock(r.arrivalAt):'';
   let deadline='',deadlineLabel=zh?'送达截止':'Deliver by';
   if(food&&r.status==='collected'&&r.collectedAt)deadline=clock(r.collectedAt+15*60000);
   else if(food&&r.deliverBy&&['taken','collected'].includes(r.status))deadline=r.deliverBy;
   else if(category==='parcel'&&['taken','collected'].includes(r.status))deadline=clean(r.deadline);
   const pickup=food?(r.night?clean(r.shop):require('./takeaway-lockers').label(r.pickupPoint,language)):task?'':unique((r.parcelItems||[]).map(p=>name(p.pickupPoint))).join(' / ')||name(r.station||trip.station);
-  return {id:r.id,category,title:task?clean(r.title):'',origin:food?(r.night?(zh?'夜市代买':'Night market'):routeLabel.pickup({...r,category},language)):name(r.station||trip.station),destination:name(destination)||name(trip.dorm),gender:loc.gender,genderKey:loc.genderKey,
+  return {id:r.id,category,title:task?clean(r.title):'',origin:food?(r.night?(clean(r.shop)||(zh?'夜市代买':'Night market')):routeLabel.pickup({...r,category},language)):name(r.station||trip.station),destination:name(destination)||name(trip.dorm),gender:loc.gender,genderKey:loc.genderKey,
    disputed:r.feedbackOpen,notice:require('./report-notice').text(r.reportNotice,false,zh),status,timing,deadline,deadlineLabel,pickup,pickupLabel:food?(r.night?(zh?'店名 / 摊位':'Shop / stall'):(zh?'外卖柜':'Locker')):(zh?'取件点':'Pickup'),
    note:clean(r.note),dropNote:runner.name(r.dropNote,language)||'',quantity:boxes(r),unit:task?(zh?'项':'tasks'):food?(zh?'袋':'bags'):(zh?'件':'parcels'),
    soup:!!r.soup,fragile:!!r.fragile,raised:Number(r.raised||0)>0,reward:Number(r.reward||0).toFixed(2)};
@@ -27,7 +27,7 @@ function card(trip,requests,language='zh',now=Date.now()){
  const hasDispute=items.some(r=>r.disputed),done=!hasDispute&&(trip.phase==='done'||trip.phase==='ended'||requests.length>0&&requests.every(r=>['confirmed','cancelled','refunded'].includes(r.status)));
  const genders=items.filter((r,i)=>r.genderKey&&items.findIndex(x=>x.genderKey===r.genderKey)===i).map(r=>({key:r.genderKey,label:r.gender}));
  const taskId=trip.category==='task'&&requests[0]?requests[0].id:'';
- return {...trip,taskId,done,hasDispute,items,genders,type:trip.category==='task'?(zh?'任务':'Task'):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
+ return {...trip,taskId,done,hasDispute,items,genders,night:trip.category==='takeout'&&requests.some(r=>r.night),type:trip.category==='task'?(zh?'任务':'Task'):trip.category==='takeout'?(requests.some(r=>r.night)?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels'),
   route:trip.category==='task'?(items[0]?.title||(zh?'任务':'Task')):(trip.category==='takeout'?(routeLabel.group(requests,language)||stationText(trip,language,routeLabel.place)):stationText(trip,language,name))+' → '+(trip.destinationType==='place'?name(trip.dorm):require('./trip-dorms').label(trip,language)),
   total:requests.reduce((sum,r)=>sum+Number(r.reward||0),0).toFixed(2),quantity:items.reduce((sum,r)=>sum+r.quantity,0),
   waiting:!requests.length&&!trip.cancelled&&trip.phase==='collect'&&Number(trip.joinUntil||0)>now,
