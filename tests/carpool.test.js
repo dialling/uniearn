@@ -48,7 +48,7 @@ assert.ok(j.includes("return this.data&&this.data.car?Math.max(2,m):") && j.incl
   // 2026-12-11 (user): the Jobs hall shows a Car pool post as a ride ticket
   const hj = fs.readFileSync('pages/jobs/index.js', 'utf8'), hw = fs.readFileSync('pages/jobs/index.wxml', 'utf8');
   assert.ok(hj.includes("car=task&&rs.length===1?require('../../utils/carpool').parse(rs[0].title):null,") && hj.includes('time:w.slice(-1)[0]'));
-  assert.ok(hw.includes('<block wx:elif="{{item.car}}"><view class="nj-car') && hw.includes("(zh?'找人送我':'Get a ride')") && hw.includes("item.car?(zh?'拼车 · ':'Car pool · ')") && hw.split("item.car?(item.car.mode==='together'?'friends':'carpool')").length === 3);
+  assert.ok(hw.includes('<block wx:elif="{{item.car}}"><view class="nj-a"><text class="job-route-origin">{{item.car.from}}</text>') && hw.includes("&&!item.buy&&!item.car?'nj-task':''") && hw.includes("(zh?'找人送我':'Get a ride')") && hw.includes("item.car?(zh?'拼车 · ':'Car pool · ')") && hw.split("item.car?(item.car.mode==='together'?'friends':'carpool')").length === 3);
   const p = c.parse('Car pool · Get a ride: Dorm area → Taicang Station · Fri 11 Dec 22:20 · car or e-bike · 1 person');
   assert.deepEqual([p.from, p.to, p.when, p.vehicle, p.seats], ['Dorm area', 'Taicang Station', 'Fri 11 Dec 22:20', 'car or e-bike', '1 person']);
 }
