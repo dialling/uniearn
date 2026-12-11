@@ -8,18 +8,32 @@ const WRITE_DELAY=300;
 // Keep persisted storage well under WeChat's 1 MB per-key limit by capping archived completed jobs on disk
 // while keeping the full list and exact completedTotal in memory.
 function snapshotForStorage(mem){
- if(!mem||!Array.isArray(mem.publicJobs))return mem;
- let doneKept=0;const trimmed=[];
- for(const r of mem.publicJobs){
-  if(r&&r.status==='confirmed'){if(doneKept>=60)continue;doneKept++;}
-  trimmed.push(r);
+ if(!mem||typeof mem!=='object')return mem;
+ let out=mem;
+ if(Array.isArray(mem.publicJobs)){
+  let doneKept=0;const trimmed=[];
+  for(const r of mem.publicJobs){
+   if(r&&r.status==='confirmed'){if(doneKept>=40)continue;doneKept++;}
+   trimmed.push(r);
+  }
+  if(trimmed.length!==mem.publicJobs.length)out={...out,publicJobs:trimmed};
  }
- return trimmed.length===mem.publicJobs.length?mem:{...mem,publicJobs:trimmed};
+ // Safety net: power runners with hundreds of personal historical orders must still stay < 1MB on disk.
+ try{
+  if(JSON.stringify(out).length>700000&&Array.isArray(out.requests)){
+   let mineDone=0;
+   out={...out,requests:out.requests.filter(r=>{
+    if(r&&['confirmed','cancelled','refunded'].includes(r.status)){if(mineDone>=60)return false;mineDone++;}
+    return true;
+   })};
+  }
+ }catch(_){}
+ return out;
 }
 function persist(){if(testMemory)return;writePending=true;if(writeTimer)return;writeTimer=setTimeout(()=>{writeTimer=null;if(!writePending)return;writePending=false;try{wx.setStorageSync(KEY,snapshotForStorage(memory));}catch(e){}},WRITE_DELAY);}
 function flush(){if(writeTimer){clearTimeout(writeTimer);writeTimer=null;}if(!writePending||testMemory)return;writePending=false;try{wx.setStorageSync(KEY,snapshotForStorage(memory));}catch(e){}}
 function fresh(){const s=domain.initial();s.requests=[];s.trips=[];s.publicTrips=[];s.photoURLs={};s.cloudRevision=-1;return flow.migrate(s);}
-function init(){if(memory)return memory;try{memory=wx.getStorageSync(KEY)||fresh();if(!memory.profile)memory=fresh();}catch(e){memory=fresh();}return memory;}
+function init(){if(memory)return memory;try{memory=wx.getStorageSync(KEY)||fresh();if(!memory.profile)memory=fresh();else if(!(Number(memory.completedTotal)>0)&&Array.isArray(memory.publicJobs)&&memory.publicJobs.length>60){memory.publicJobs=[];memory.openTrips=[];}}catch(e){memory=fresh();}return memory;}
 function get(){return flow.migrate(testMemory||init());}
 function notify(){for(const fn of [...listeners])try{fn();}catch(e){console.error('Local preference update',e);}}
 function subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);}

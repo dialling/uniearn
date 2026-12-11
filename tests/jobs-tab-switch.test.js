@@ -94,7 +94,7 @@ store.update((s) => { s.completedTotal = 1138; });
 store.flush();
 assert.ok(lastSaved, 'store.flush writes snapshot');
 assert.equal(lastSaved.completedTotal, 1138, 'persisted snapshot retains exact completedTotal');
-assert.equal(lastSaved.publicJobs.filter((r) => r.status === 'confirmed').length, 60, 'persisted snapshot caps completed orders to 60');
+assert.equal(lastSaved.publicJobs.filter((r) => r.status === 'confirmed').length, 40, 'persisted snapshot caps completed orders to 40');
 assert.equal(lastSaved.publicJobs.filter((r) => r.status !== 'confirmed').length, 12, 'persisted snapshot keeps all running/open orders');
 
 store.update((s) => { s.publicJobs = lastSaved.publicJobs; s.completedTotal = lastSaved.completedTotal; });
@@ -106,4 +106,25 @@ assert.equal(page.data.doneCount, 0, 'Filtered view uses matchingDone count rath
 page.clear();
 assert.equal(page.data.doneCount, 1138, 'Clearing filter restores exact completedTotal 1138');
 
-console.log('Jobs hall atomic tab switch (1000 done orders in ' + elapsed + 'ms) and exact completedTotal persistence passed');
+// Cold start / relaunch before first sync completes: even if user has 37 personal completed orders
+// and empty publicJobs, never flash "已完成 37" or the empty-hall card while syncing.
+const orders = require('../utils/orders');
+const origSyncing = orders.isSyncing, origReady = orders.isHallReady;
+orders.isSyncing = () => true;
+orders.isHallReady = () => false;
+try {
+  store.update((s) => {
+    s.publicJobs = [];
+    s.completedTotal = 0;
+    s.requests = doneOrders.slice(0, 37).map((r) => ({ ...r, isMine: true }));
+  });
+  page.refresh();
+  assert.equal(page.data.hallLoading, true, 'Cold start with empty publicJobs shows skeleton instead of empty-hall');
+  assert.equal(page.data.openCount, '', 'Cold start does not flash openCount 0 while loading');
+  assert.equal(page.data.doneCount, '', 'Cold start does not flash personal 37 completed orders as hall total');
+} finally {
+  orders.isSyncing = origSyncing;
+  orders.isHallReady = origReady;
+}
+
+console.log('Jobs hall atomic tab switch (1000 done orders in ' + elapsed + 'ms), cold-start skeleton guard and exact completedTotal persistence passed');
