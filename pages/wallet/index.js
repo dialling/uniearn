@@ -166,10 +166,16 @@ Page({
           console.log('[wallet] modal answer', r && r.confirm);
           if (!r || !r.confirm) return done(false);
           api.withdraw(bal).then((result) => {
-            const st = result && result.withdrawal && result.withdrawal.status;
-            console.log('[wallet] withdraw result', JSON.stringify((result && result.withdrawal) || result).slice(0, 160));
+            const wd = result && result.withdrawal;
+            const st = wd && wd.status;
+            console.log('[wallet] withdraw result', JSON.stringify(wd || result).slice(0, 160));
+            if (st === 'wait_confirm' && wd && wd.id) {
+              this.load().finally(() => {
+                this.promptUnconfirmed(wd, yuan(bal)).finally(() => done(true));
+              });
+              return;
+            }
             const title = st === 'approved' ? (ui.success || '已到账')
-              : st === 'wait_confirm' ? (ui.waitConfirmToast || '请在微信中确认收款')
               : st === 'processing' ? (ui.processing || '处理中')
               : (ui.failed || '提现失败');
             wx.showToast({ title, icon: 'none' });
@@ -183,6 +189,34 @@ Page({
         fail: (e) => { console.log('[wallet] modal fail', e && e.errMsg); done(false); },
       });
     } catch (err) { console.log('[wallet] modal threw', err && (err.message || err)); done(false); }
+  });
+ },
+ promptUnconfirmed(wd, amountYuan) {
+  const ui = this.data.ui || {};
+  return new Promise((resolve) => {
+    wx.showModal({
+      title: ui.unconfirmedTitle || '未完成收款确认',
+      content: String(ui.unconfirmedText || '尚未在微信页面点击「确认收款」，¥{n} 暂未到账。点击「继续收款」重新确认，或「退回余额」立即退回钱包。').replace('{n}', amountYuan || this.data.balance),
+      confirmText: String(ui.continueConfirmBtn || '继续收款').slice(0, 4),
+      cancelText: String(ui.returnBalanceBtn || '退回余额').slice(0, 4),
+      success: (r) => {
+        if (r && r.confirm) {
+          api.confirmWithdrawal({ mchId: this._mchId, appId: this._appId }, wd).then((res) => {
+            const st = res && res.withdrawal && res.withdrawal.status;
+            wx.showToast({ title: st === 'approved' ? (ui.success || '已到账微信零钱') : (ui.waitConfirmToast || '请在微信中确认收款'), icon: 'none' });
+          }).catch((err) => {
+            wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+          }).finally(() => this.load().finally(() => resolve()));
+          return;
+        }
+        api.cancelWithdrawal(wd.id).then(() => {
+          wx.showToast({ title: ui.cancelSuccess || '已撤回，余额已退回钱包', icon: 'none' });
+        }).catch((err) => {
+          wx.showToast({ title: (err && err.message) || '撤销失败，请刷新重试', icon: 'none' });
+        }).finally(() => this.load().finally(() => resolve()));
+      },
+      fail: () => resolve(),
+    });
   });
  },
  async confirmWithdraw(e) {

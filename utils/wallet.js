@@ -82,9 +82,11 @@ async function finishWithdrawal(wallet, transfer) {
     const errMsg = String((answer && (answer.errMsg || answer.errmsg)) || '');
     const explicitCancel = /cancel/i.test(errMsg) || (errMsg && !/ok/i.test(errMsg));
     current = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => transfer);
-    if (!explicitCancel && current && (current.state || current.transfer_state) === 'WAIT_USER_CONFIRM') {
-      await wait(700);
-      current = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => current);
+    if (!explicitCancel) {
+      for (let attempt = 0; attempt < 2 && current && (current.state || current.transfer_state) === 'WAIT_USER_CONFIRM'; attempt++) {
+        await wait(800);
+        current = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => current);
+      }
     }
     // 用户在微信收款页明确取消或拉起失败且仍在待确认态：立即撤销并把余额退回
     if (explicitCancel && current && (current.state || current.transfer_state) === 'WAIT_USER_CONFIRM') {
@@ -100,7 +102,8 @@ async function finishWithdrawal(wallet, transfer) {
     id: (current && (current.withdrawal_id || current.id)) || wid,
     status: withdrawalStatus(current),
     state,
-    canConfirm: state === 'WAIT_USER_CONFIRM' && !!(current && current.package_info),
+    package_info: (current && current.package_info) || (transfer && transfer.package_info) || '',
+    canConfirm: state === 'WAIT_USER_CONFIRM' && !!((current && current.package_info) || (transfer && transfer.package_info)),
   } };
 }
 

@@ -189,6 +189,11 @@ function loadPage(rel) {
     assert.equal(confirmedId, 282);
     await walletPage.cancelWithdraw({ currentTarget: { dataset: { id: 282 } } });
     assert.equal(cancelledId, 282);
+    // Unconfirmed prompt: choosing Return immediately cancels & returns balance
+    cancelledId = null;
+    global.wx.showModal = (opts) => opts.success && opts.success({ confirm: false });
+    await walletPage.promptUnconfirmed({ id: 282, package_info: 'PKG123' }, '22.00');
+    assert.equal(cancelledId, 282, 'Return button on unconfirmed modal must cancel & refund');
   } finally {
     walletApi.overview = origOverview;
     walletApi.confirmWithdrawal = origConfirmWd;
