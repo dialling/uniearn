@@ -88,6 +88,9 @@ Page({
    const res = await api.overview();
    if (request !== this._loadId || !this._visible) return;
    this._actor = store.get().profile.accountId;
+   this._mchId = res.mchId || '';
+   this._appId = res.appId || '';
+   this._rawWithdrawals = Array.from(res.withdrawals || []);
    const week = weekStats(res.transactions, language !== 'en'); this._weekBars = week.bars;
    this._series = Array.from(res.series || [], p => Number(p.cents) || 0);
    if (!this._series.length) this._series = [res.balance_cents || 0];
@@ -96,7 +99,15 @@ Page({
    this.setData({loading:false,balanceCents:res.balance_cents,balance:res.balance_yuan,todayIncome:yuan(res.today_income_cents),totalIncome:yuan(res.total_income_cents),pendingCents:res.pending_cents,pendingYuan:res.pending_yuan,debtCents:res.debt_cents,debt:yuan(res.debt_cents),rules:res.rules||{scope:'最低 ¥0.01 起提，无其他门槛；单笔提现金额为账户当前可用余额，不收手续费',limit_text:'每日不限次数；每次可提金额＝账户当前可用余额',time_window:'7×24 小时随时可提，无固定提现时段',arrive:'在微信中确认收款后实时到账微信零钱（通常 1 分钟内）；未确认或失败会自动退回余额',channel:'仅支持提现到本人微信零钱',fee:'免费',notice:'未确认收款会自动退回账户余额'},
     hideAmount:!!wx.getStorageSync('wallet_hide_amount:' + this._actor), chartMax:max > min ? yuan(max) : '',chartStart:(res.series && res.series[0] && res.series[0].date) ? String(res.series[0].date).slice(5).replace('-', '/') : '',
     transactions:Array.from(res.transactions || [], t => ({id:t.id,kindText:ui[t.kind] || t.kind,created_at:cnTime(t.created_at),positive:t.amount_cents >= 0,amountYuan:yuan(Math.abs(t.amount_cents))})),
-    withdrawals:Array.from(res.withdrawals || [], w => ({id:w.id,amountYuan:yuan(w.amount_cents),status:w.status,statusText:ui[w.status] || ui.processing,reject_reason:w.status === 'rejected' ? ui.failed : '',created_at:cnTime(w.created_at)})),
+    withdrawals:Array.from(res.withdrawals || [], w => ({
+      id: w.id, amountYuan: yuan(w.amount_cents), status: w.status,
+      statusText: ui[w.status] || ui.processing,
+      hint: w.status === 'wait_confirm' ? (ui.waitConfirmHint || '') : '',
+      canConfirm: !!w.canConfirm,
+      canCancel: !!w.canCancel,
+      reject_reason: w.status === 'rejected' ? (w.reject_reason && language !== 'en' ? w.reject_reason : ui.failed) : '',
+      created_at: cnTime(w.created_at),
+    })),
     pending:Array.from(res.pending || [], p => ({id:p.order_id,title:p.type==='parcel'?(language==='en'?'Parcel pickup':'快递代取'):p.type==='task'?(language==='en'?'Campus task':'校园任务'):p.night?(language==='en'?'Request a night market purchase':'夜市代买'):(language==='en'?'Takeaway pickup':p.title),amount:yuan(p.amount_cents),detail:p.disputed?ui.disputed:ui.auto+' '+cnTime(p.auto_settle_at)}))
    }, () => this.drawChart());
   } catch (e) { if (request === this._loadId && this._visible) { if (store.get().profile.loggedOut || this._actor && store.get().profile.accountId !== this._actor) this.clearWallet(); console.log('[wallet] load failed', e && (e.stack || e.message));
@@ -155,8 +166,13 @@ Page({
           console.log('[wallet] modal answer', r && r.confirm);
           if (!r || !r.confirm) return done(false);
           api.withdraw(bal).then((result) => {
+            const st = result && result.withdrawal && result.withdrawal.status;
             console.log('[wallet] withdraw result', JSON.stringify((result && result.withdrawal) || result).slice(0, 160));
-            wx.showToast({ title: (result.withdrawal && result.withdrawal.status === 'approved') ? (ui.success || '已提交') : (ui.failed || '提现失败'), icon: 'none' });
+            const title = st === 'approved' ? (ui.success || '已到账')
+              : st === 'wait_confirm' ? (ui.waitConfirmToast || '请在微信中确认收款')
+              : st === 'processing' ? (ui.processing || '处理中')
+              : (ui.failed || '提现失败');
+            wx.showToast({ title, icon: 'none' });
             this.load().finally(() => done(true));
           }).catch((e) => {
             console.log('[wallet] withdraw error', e && (e.message || e.errMsg || e));
@@ -167,6 +183,56 @@ Page({
         fail: (e) => { console.log('[wallet] modal fail', e && e.errMsg); done(false); },
       });
     } catch (err) { console.log('[wallet] modal threw', err && (err.message || err)); done(false); }
+  });
+ },
+ async confirmWithdraw(e) {
+  if (this.data.withdrawing) return;
+  const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id;
+  const raw = (this._rawWithdrawals || []).find((w) => String(w.id) === String(id));
+  if (!raw) return;
+  const ui = this.data.ui || {};
+  this.setData({ withdrawing: true, error: '' });
+  try {
+    const result = await api.confirmWithdrawal({ mchId: this._mchId, appId: this._appId }, raw);
+    const st = result && result.withdrawal && result.withdrawal.status;
+    const title = st === 'approved' ? (ui.success || '已到账')
+      : st === 'wait_confirm' ? (ui.waitConfirmToast || '请在微信中确认收款')
+      : st === 'processing' ? (ui.processing || '处理中')
+      : (ui.failed || '提现已退回');
+    wx.showToast({ title, icon: 'none' });
+  } catch (err) {
+    wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' });
+  } finally {
+    await this.load().catch(() => {});
+    this.setData({ withdrawing: false });
+  }
+ },
+ async cancelWithdraw(e) {
+  if (this.data.withdrawing) return;
+  const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id;
+  const item = (this.data.withdrawals || []).find((w) => String(w.id) === String(id));
+  if (!item) return;
+  const ui = this.data.ui || {};
+  this.setData({ withdrawing: true, error: '' });
+  return new Promise((resolve) => {
+    const done = (ok) => { this.setData({ withdrawing: false }); resolve(ok); };
+    wx.showModal({
+      title: ui.confirmCancelTitle || '撤回提现',
+      content: String(ui.confirmCancelText || '撤销这笔未确认的 ¥{n} 提现，余额将立即退回钱包？').replace('{n}', item.amountYuan),
+      confirmText: String(ui.cancelBtn || '撤回余额').slice(0, 4),
+      cancelText: String(ui.cancel || '取消').slice(0, 4),
+      success: (r) => {
+        if (!r || !r.confirm) return done(false);
+        api.cancelWithdrawal(item.id).then(() => {
+          wx.showToast({ title: ui.cancelSuccess || '已撤回，余额已退回钱包', icon: 'none' });
+          this.load().finally(() => done(true));
+        }).catch((err) => {
+          wx.showToast({ title: (err && err.message) || '撤销失败，请刷新重试', icon: 'none' });
+          this.load().finally(() => done(false));
+        });
+      },
+      fail: () => done(false),
+    });
   });
  }
 });

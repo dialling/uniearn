@@ -156,17 +156,44 @@ function loadPage(rel) {
       { id: 640, kind: 'withdraw', amount_cents: -300, created_at: now - 3 * DAY },
       { id: 636, kind: 'payout', amount_cents: 300, created_at: now - 4 * DAY },
     ],
-    withdrawals: [],
+    withdrawals: [
+      { id: 282, amount_cents: 2200, status: 'wait_confirm', state: 'WAIT_USER_CONFIRM', canConfirm: true, canCancel: true, package_info: 'PKG123', created_at: now - 500 },
+      { id: 278, amount_cents: 3300, status: 'approved', state: 'SUCCESS', canConfirm: false, canCancel: false, created_at: now - DAY },
+    ],
+    mchId: '1001317202',
+    appId: 'wxf85d5cbdae249978',
     pending: [],
   });
+  const origConfirmWd = walletApi.confirmWithdrawal;
+  const origCancelWd = walletApi.cancelWithdrawal;
+  const origShowModal = global.wx.showModal;
+  let confirmedId = null;
+  let cancelledId = null;
+  walletApi.confirmWithdrawal = async (w, row) => { confirmedId = row.id; return { withdrawal: { id: row.id, status: 'approved' } }; };
+  walletApi.cancelWithdrawal = async (id) => { cancelledId = id; return { ok: true, refunded: true }; };
+  global.wx.showModal = (opts) => opts.success && opts.success({ confirm: true });
   try {
     const walletPage = loadPage('pages/wallet/index');
     walletPage.onLoad();
     await walletPage.load();
     assert.equal(walletPage.data.weekIn, '9.00');
     assert.equal(walletPage.data.weekOut, '9.00', 'cancelled & refunded withdrawal must not inflate Out');
+    const waitRow = walletPage.data.withdrawals.find((w) => w.id === 282);
+    const doneRow = walletPage.data.withdrawals.find((w) => w.id === 278);
+    assert.equal(waitRow.status, 'wait_confirm');
+    assert.notEqual(waitRow.statusText, 'Paid out', 'WAIT_USER_CONFIRM must never display as Paid out');
+    assert.equal(waitRow.canConfirm, true);
+    assert.equal(waitRow.canCancel, true);
+    assert.equal(doneRow.status, 'approved');
+    await walletPage.confirmWithdraw({ currentTarget: { dataset: { id: 282 } } });
+    assert.equal(confirmedId, 282);
+    await walletPage.cancelWithdraw({ currentTarget: { dataset: { id: 282 } } });
+    assert.equal(cancelledId, 282);
   } finally {
     walletApi.overview = origOverview;
+    walletApi.confirmWithdrawal = origConfirmWd;
+    walletApi.cancelWithdrawal = origCancelWd;
+    global.wx.showModal = origShowModal;
   }
 
   console.log('Task refund/online/editTask and wallet net-out tests passed');

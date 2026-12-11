@@ -27,7 +27,18 @@ async function overview() {
         id: t.id, kind: t.kind, amount_cents: t.amount_cents, balance_after: t.balance_after,
         remark: t.remark, created_at: ms(t.created_at), order_no: t.order_id,
       })),
-      withdrawals: (res.withdrawals || []).map((w) => ({...w, created_at: ms(w.created_at)})),
+      withdrawals: (res.withdrawals || []).map((w) => {
+        const state = w.state || w.transfer_state || '';
+        const status = withdrawalStatus(w);
+        return {
+          ...w,
+          state,
+          status,
+          canConfirm: status === 'wait_confirm' && !!(w.can_confirm || w.package_info),
+          canCancel: status === 'wait_confirm' || !!w.can_cancel,
+          created_at: ms(w.created_at),
+        };
+      }),
       series: res.series || [],
       rules: (res.rules && typeof res.rules === 'object') ? res.rules : null,
       mchId: res.mch_id || '', appId: res.app_id || '',
@@ -53,30 +64,67 @@ const api = require('./api');
 function withdrawalStatus(row) {
   if (!row) return 'processing';
   if (row.status === 'rejected') return 'rejected';
-  if (row.state === 'SUCCESS' || (row.status === 'approved' && !row.out_bill_no)) return 'approved';
+  const state = row.state || row.transfer_state || '';
+  if (state === 'SUCCESS' || (row.status === 'approved' && !row.out_bill_no && !state)) return 'approved';
+  if (state === 'WAIT_USER_CONFIRM') return 'wait_confirm';
   return 'processing';
 }
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function finishWithdrawal(wallet, transfer) {
   let current = transfer;
-  if (transfer && transfer.package_info && wx.requestMerchantTransfer && wallet.mchId) {
+  const wid = (transfer && (transfer.withdrawal_id || transfer.id)) || '';
+  if (transfer && transfer.package_info && wx.requestMerchantTransfer && wallet && wallet.mchId) {
     const answer = await new Promise((resolve) => wx.requestMerchantTransfer({
       mchId: wallet.mchId, appId: wallet.appId, package: transfer.package_info, complete: resolve,
     }));
-    current = await api.get('/api/wallet/withdrawals/' + transfer.withdrawal_id + '/status').catch(() => transfer);
-    // 用户在微信收款页点了取消（或直接关掉）：撤销这笔转账并把余额退回
-    const cancelled = /cancel/i.test(String(answer && (answer.errMsg || answer.errmsg) || ''))
-      || (current && current.state === 'WAIT_USER_CONFIRM' && answer && answer.errMsg && !/ok/i.test(answer.errMsg));
-    if (cancelled) {
-      await api.post('/api/wallet/withdrawals/' + transfer.withdrawal_id + '/cancel', {}).catch(() => {});
+    const errMsg = String((answer && (answer.errMsg || answer.errmsg)) || '');
+    const explicitCancel = /cancel/i.test(errMsg) || (errMsg && !/ok/i.test(errMsg));
+    current = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => transfer);
+    if (!explicitCancel && current && (current.state || current.transfer_state) === 'WAIT_USER_CONFIRM') {
+      await wait(700);
+      current = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => current);
+    }
+    // 用户在微信收款页明确取消或拉起失败且仍在待确认态：立即撤销并把余额退回
+    if (explicitCancel && current && (current.state || current.transfer_state) === 'WAIT_USER_CONFIRM') {
+      const cancelled = await api.post('/api/wallet/withdrawals/' + wid + '/cancel', {}).catch(() => null);
+      if (cancelled && cancelled.ok) {
+        current = { ...current, status: 'rejected', state: 'CANCELLED' };
+      }
       await overview().catch(() => null);
     }
   }
+  const state = (current && (current.state || current.transfer_state)) || '';
   return { withdrawal: {
-    id: (current && current.withdrawal_id) || (transfer && transfer.withdrawal_id),
+    id: (current && (current.withdrawal_id || current.id)) || wid,
     status: withdrawalStatus(current),
-    canConfirm: current && current.state === 'WAIT_USER_CONFIRM',
+    state,
+    canConfirm: state === 'WAIT_USER_CONFIRM' && !!(current && current.package_info),
   } };
+}
+
+async function confirmWithdrawal(wallet, withdrawal) {
+  const wid = withdrawal && (withdrawal.id || withdrawal.withdrawal_id);
+  if (!wid) throw Error('提现记录无效');
+  const latest = await api.get('/api/wallet/withdrawals/' + wid + '/status').catch(() => withdrawal);
+  const transfer = {
+    ...withdrawal,
+    ...latest,
+    withdrawal_id: wid,
+    package_info: (latest && latest.package_info) || (withdrawal && withdrawal.package_info) || '',
+  };
+  if ((transfer.state || transfer.transfer_state) !== 'WAIT_USER_CONFIRM') {
+    return { withdrawal: { id: wid, status: withdrawalStatus(transfer), state: transfer.state || transfer.transfer_state || '', canConfirm: false } };
+  }
+  return finishWithdrawal(wallet, transfer);
+}
+
+async function cancelWithdrawal(id) {
+  if (!id) throw Error('提现记录无效');
+  const res = await api.post('/api/wallet/withdrawals/' + id + '/cancel', {});
+  if (!res || res.ok === false) throw Error((res && res.message) || '撤销失败，请刷新重试');
+  return res;
 }
 
 async function withdraw(amount) {
@@ -88,4 +136,4 @@ async function withdraw(amount) {
   // Existing order queue persists the operation ID across response loss and retries.
   return require('./orders').act('walletWithdraw', {amount_cents: amount});
 }
-module.exports = {overview, withdraw};
+module.exports = {overview, withdraw, confirmWithdrawal, cancelWithdrawal};

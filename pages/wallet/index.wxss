@@ -88,9 +88,17 @@
 .row-t { font-size: 28rpx; font-weight: 600; color: var(--ink); }
 .row-time { font-size: 22rpx; color: var(--ink-4); margin-top: 6rpx; font-variant-numeric: tabular-nums; }
 .row-reason { font-size: 21rpx; color: var(--danger); margin-top: 6rpx; }
+.row-hint { font-size: 21rpx; color: var(--warn-ink); margin-top: 6rpx; line-height: 1.45; }
+.wd-item { flex-direction: column; align-items: stretch; gap: 16rpx; }
+.wd-item-top { display: flex; align-items: center; gap: 20rpx; min-width: 0; }
+.wd-actions { display: flex; align-items: center; gap: 16rpx; padding-left: 84rpx; }
+.wd-act-btn { margin: 0; height: 64rpx; line-height: 64rpx; padding: 0 26rpx; border-radius: var(--r-pill); font-size: 24rpx; font-weight: 600; border: none; }
+.wd-act-btn::after { border: none; }
+.wd-act-btn.primary { background: var(--brand); color: #fff; }
+.wd-act-btn.ghost { background: var(--surface-2); color: var(--ink-2); }
 
 .wd-status { flex-shrink: 1; font-size: 22rpx; font-weight: 600; padding: 6rpx 16rpx; border-radius: var(--r-pill); background: var(--brand-100); color: var(--brand); }
-.wd-status.pending, .wd-status.processing { background: var(--warn-bg); color: var(--warn-ink); }
+.wd-status.pending, .wd-status.processing, .wd-status.wait_confirm { background: var(--warn-bg); color: var(--warn-ink); }
 .wd-status.rejected { background: var(--danger-bg); color: var(--danger); }
 
 .tx-amt { font-size: 31rpx; font-weight: 800; font-variant-numeric: tabular-nums; }
