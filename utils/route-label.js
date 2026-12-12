@@ -5,7 +5,15 @@
 const post = require('./post-copy');
 const lockers = require('./takeaway-lockers');
 
+// A parcel return runs the other way: from the student's dorm to the station.
 function pickup(order = {}, language = 'zh') {
+  return order.parcelReturn ? address(order, language) : source(order, language);
+}
+function destination(order = {}, language = 'zh') {
+  return order.parcelReturn ? source(order, language) : address(order, language);
+}
+
+function source(order = {}, language = 'zh') {
   const zh = language !== 'en';
   const category = order.category;
   if (category === 'task') return '';
@@ -13,7 +21,8 @@ function pickup(order = {}, language = 'zh') {
     if (order.night) return order.shop || (zh ? '夜市摊位' : 'Night market stall');
     return lockers.label(order.pickupPoint, language) || place(order.station, language);
   }
-  return require('./taicang-campus').parcelStationLabel(order.station, language) || post.label(order.station, language) || order.station || (zh ? '取件点' : 'Pickup point');
+  const tc = require('./taicang-campus');
+  return (order.parcelReturn ? tc.returnStationLabel : tc.parcelStationLabel)(order.station, language) || post.label(order.station, language) || order.station || (zh ? '取件点' : 'Pickup point');
 }
 
 // A station field that may hold either a real station name or the takeaway placeholder.
@@ -28,7 +37,7 @@ function group(orders = [], language = 'zh') {
   return [...new Set((orders || []).map(order => pickup(order, language)).filter(Boolean))].join(' · ');
 }
 
-function destination(order = {}, language = 'zh') {
+function address(order = {}, language = 'zh') {
   const zh = language !== 'en';
   if (order.destinationType === 'place') {
     return [order.placeName, order.deliveryAddress || order.deliveryLocation].filter(Boolean).join(' · ') || order.dorm || '';

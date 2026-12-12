@@ -148,3 +148,43 @@ image.action-icon{width:38rpx;height:38rpx;display:block;margin:0 auto 12rpx}
 .jt-bld-press{opacity:.7}
 .page-dark .jt-bld-chip{background:#242522;border-color:#3a3b37;color:#c8c7bd}
 .page-dark .jt-bld-chip.on{background:#1d2f28;border-color:#6fd0a8;color:#6fd0a8}
+
+/* 2026-12-12 (user): Pick up / Return. The two icons show which way the parcel travels. */
+.pc-dir{display:flex;gap:16rpx;margin:24rpx 0 0}
+.pc-dir-opt{flex:1;min-width:0;box-sizing:border-box;padding:24rpx 16rpx 22rpx;border:3rpx solid transparent;border-radius:30rpx;background:#fff;text-align:center;color:#4c5148}
+.pc-dir-opt.on{border-color:#c2410c;background:#fff8f3;color:#9a3412}
+.pc-dir-press{opacity:.8}
+.pc-dir-route{display:flex;align-items:center;justify-content:center;gap:10rpx}
+.pc-dir-route image{flex:none;width:56rpx;height:56rpx}
+.pc-dir-line{position:relative;width:52rpx;border-top:3rpx dashed #b9b5aa}
+.pc-dir-line::after{content:'';position:absolute;right:0;top:-9rpx;width:11rpx;height:11rpx;border-top:3rpx solid #b9b5aa;border-right:3rpx solid #b9b5aa;transform:rotate(45deg)}
+.pc-dir-opt.on .pc-dir-line,.pc-dir-opt.on .pc-dir-line::after{border-color:#c2410c}
+.pc-dir-name{margin-top:10rpx;font-size:28rpx;font-weight:800}
+.pc-dir-sub{margin-top:2rpx;font-size:22rpx;color:#6b6860}
+.pc-return-tip{display:flex;align-items:flex-start;gap:12rpx;margin:22rpx 4rpx 0;color:#6b6860;font-size:23rpx;line-height:1.5}.pc-return-tip image{flex:none;width:30rpx;height:30rpx;margin-top:2rpx}
+.page-dark .pc-dir-opt{background:#242522;color:#d8d5cb}.page-dark .pc-dir-opt.on{background:#3a2416;border-color:#f4a06e;color:#f4a06e}.page-dark .pc-dir-sub{color:#a5a298}.page-dark .pc-return-tip{color:#a5a298}
+/* Return form: station, then code + size per parcel, then pictures */
+.rt-stations{display:flex;flex-direction:column;gap:12rpx}
+.rt-station{display:flex;align-items:center;gap:18rpx;min-height:84rpx;box-sizing:border-box;padding:14rpx 22rpx;border:3rpx solid transparent;border-radius:24rpx;background:#f6f5f1;color:#44423c;font-size:27rpx;font-weight:650}
+.rt-station.on{border-color:#c2410c;background:#fff8f3;color:#9a3412;font-weight:800}
+.rt-radio{flex:none;width:32rpx;height:32rpx;box-sizing:border-box;border:3rpx solid #b9b5aa;border-radius:50%;background:#fff}
+.rt-station.on .rt-radio{border:10rpx solid #c2410c}
+.create-page.pc-v2 .rt-other{margin:12rpx 0 0}
+.rt-parcel{margin-top:20rpx}.rt-parcel+.rt-parcel{padding-top:20rpx;border-top:2rpx dashed #ebe7df}
+.rt-parcel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10rpx;font-size:25rpx;font-weight:700;color:#44423c}
+.rt-remove{padding:10rpx 0 10rpx 30rpx;color:#b4501f}
+.create-page.pc-v2 .rt-code{flex:1;min-width:0;width:auto;height:100rpx;min-height:100rpx;margin:0;padding:0;border:0;background:transparent;color:#1c1b18;font-size:31rpx;font-weight:750}
+.rt-sizes{display:flex;gap:10rpx;margin-top:14rpx}
+.rt-size{flex:1;min-width:0;box-sizing:border-box;padding:16rpx 2rpx 14rpx;border:3rpx solid transparent;border-radius:22rpx;background:#f6f5f1;color:#44423c;text-align:center}
+/* the box grows with the size, all four stand on one line */
+.rt-box{display:flex;align-items:flex-end;justify-content:center;height:84rpx;margin-bottom:8rpx}.rt-box-small{width:40rpx;height:40rpx}.rt-box-medium{width:54rpx;height:54rpx}.rt-box-large{width:68rpx;height:68rpx}.rt-box-oversized{width:84rpx;height:84rpx}
+.rt-size.on{border-color:#c2410c;background:#fff8f3;color:#9a3412}
+.rt-size-name{font-size:24rpx;font-weight:750;white-space:nowrap}.rt-size-price{margin-top:2rpx;font-size:26rpx;font-weight:750}
+.create-page.pc-v2 .rt-size-hint{margin:12rpx 4rpx 0}
+.rt-entry{display:flex;align-items:center;gap:12rpx;padding:0 12rpx 0 26rpx;border-radius:22rpx;background:#f6f5f1}
+.rt-photo{flex:none;display:flex;align-items:center;justify-content:center;gap:8rpx;height:76rpx;box-sizing:border-box;padding:0 22rpx;border-radius:16rpx;background:#ffe9da;color:#b93d0b;font-size:25rpx;font-weight:750}.rt-cam{width:34rpx;height:34rpx}
+.rt-photos{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:12rpx}.rt-photos .rt-tile{width:128rpx;height:128rpx}
+.rt-more{display:flex;align-items:center;justify-content:space-between;gap:16rpx;margin-top:22rpx;padding-top:20rpx;border-top:2rpx solid #f0ede6}.rt-more-count{color:#44423c;font-size:27rpx;font-weight:750}
+.rt-add{display:flex;align-items:center;gap:10rpx;height:80rpx;box-sizing:border-box;padding:0 28rpx 0 22rpx;border-radius:40rpx;background:#ffe9da;color:#b93d0b;font-size:26rpx;font-weight:750}.rt-add image{width:32rpx;height:32rpx}.rt-add.off{opacity:.4}
+.page-dark.create-page.pc-v2 .rt-entry .rt-code{background:transparent!important;color:#f1eee6}.page-dark .rt-entry{background:#31322e}.page-dark .rt-photo,.page-dark .rt-add{background:#3a2416;color:#f4a06e}.page-dark .rt-more{border-top-color:#3a3b37}.page-dark .rt-more-count{color:#d8d5cb}
+.page-dark .rt-station,.page-dark .rt-size{background:#31322e;color:#d8d5cb}.page-dark .rt-station.on,.page-dark .rt-size.on{background:#3a2416;border-color:#f4a06e;color:#f4a06e}.page-dark .rt-parcel-head{color:#d8d5cb}.page-dark .rt-parcel+.rt-parcel{border-top-color:#3a3b37}.page-dark .rt-remove{color:#f4a06e}.page-dark .rt-radio{background:#1b1c1a}

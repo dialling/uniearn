@@ -98,7 +98,7 @@ function addressLine(data) {
 }
 function titleOf(data) {
   if (data.title) return String(data.title).slice(0, 40);
-  if (data.category === 'parcel') return '快递代取';
+  if (data.category === 'parcel') return data.parcelReturn ? '快递退件' : '快递代取';
   if (data.night) return '夜市代买';
   return '外卖代取';
 }
@@ -108,7 +108,7 @@ function bodyOf(data) {
     campus: orderCampus,
     type: data.night ? 'night' : (TYPE[data.category] || 'other'),
     title: titleOf(data),
-    description: String(data.note || '').slice(0, 200),
+    description: String((data.parcelReturn && data.description) || data.note || '').slice(0, 200),
     pickup_location: String(data.pickupPoint || data.station || ''),
     delivery_location: addressLine(data),
     destination_type: data.destinationType === 'place' ? 'place' : 'dorm',
@@ -142,6 +142,8 @@ function bodyOf(data) {
     body.user_coupon_id = couponNum;
   }
   if (data.category === 'parcel') {
+    // A return keeps the same fields (pickup_location = station, delivery_location = dorm); only the direction flips.
+    if (data.parcelReturn) body.parcel_direction = 'return';
     if (data.parcelSize) body.size = String(data.parcelSize);
     if (Array.isArray(data.parcelItems)) {
       body.size_items = data.parcelItems.reduce((acc, it) => { acc[it.size] = (acc[it.size] || 0) + 1; return acc; }, {});
@@ -310,6 +312,7 @@ function toRequest(order, opts = {}) {
     id, xpId: order.id,
     category,
     night: order.type === 'night',
+    ...(category === 'parcel' && order.parcel_direction === 'return' ? { parcelReturn: true } : {}),
     title: order.title || '',
     note: order.description || order.note || '',
     shop: order.shop || '',

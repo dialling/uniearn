@@ -96,7 +96,7 @@
         id: o.id, type: o.type, title: o.title, description: o.description || '', pickup_location: o.pickup_location || '',
         delivery_location: show ? (o.delivery_location || '') : '接单后可见', public_delivery_location: o.delivery_location || '',
         recipient_phone: mine || runner ? (o.recipient_phone || '') : '', area: o.area || '', floor: o.floor || 0, shop: o.shop || '',
-        dorm_type: o.dorm_type || '', pickup_code: mine || runner ? (o.pickup_code || '') : '', size: o.size || '', size_items: o.size_items || null, bags: o.bags || 1,
+        dorm_type: o.dorm_type || '', pickup_code: mine || runner ? (o.pickup_code || '') : '', size: o.size || '', size_items: o.size_items || null, bags: o.bags || 1, parcel_direction: o.parcel_direction || 'pickup',
         price_cents: o.price_cents, status, await_confirm: o.status === 'delivered', payment_status: 'paid',
         publisher_id: pub.id, publisher: { id: pub.id, nickname: pub.nickname || pub.real_name || '同学', avatar: pub.avatar_url || '' },
         acceptor: run ? { id: run.id, nickname: run.nickname || run.real_name || '跑手' } : null, runner_phone: run && (mine || runner) ? (run.phone || '') : '',
@@ -178,13 +178,13 @@
       const codes = String(body.pickup_code || '').split(',').filter(Boolean).length;
       // the real server prices orders itself; these follow the app's posted prices (¥4 a bag, ¥3 a parcel, ¥3 a task)
       const bags = Math.max(1, Number(body.bags) || 1), parcels = Math.max(1, items || codes || 1);
-      const price = Number(body.price_cents) || (type === 'express' ? 300 * parcels : type === 'other' ? (Number(body.price) ? Math.round(Number(body.price) * 100) : 300) : 400 * bags);
+      const price = Number(body.price_cents) || (type === 'express' ? (items ? Object.entries(body.size_items).reduce((n, [k, v]) => n + ({ small: 300, medium: 400, large: 500, oversized: 1000 }[k] || 300) * Number(v || 0), 0) : 300 * parcels) : type === 'other' ? (Number(body.price) ? Math.round(Number(body.price) * 100) : 300) : 400 * bags);
       const id = (c.xp_order_seq = Math.max(9002, c.xp_order_seq || 0) + 1);
       const o = orders[id] = {
         id, type, title: String(body.title || ''), description: String(body.description || ''), pickup_location: String(body.pickup_location || ''),
         delivery_location: String(body.delivery_location || ''), recipient_phone: String(body.recipient_phone || ''), area: body.area || '', floor: Number(body.floor) || 0,
         shop: body.shop || '', dorm_type: body.dorm_type || '', pickup_code: String(body.pickup_code || ''), size: body.size || '', size_items: body.size_items || null,
-        bags, price_cents: price, status: 'pending', publisher_openid: me, acceptor_openid: '', created_at: now, images: body.images || []
+        bags, parcel_direction: type === 'express' && body.parcel_direction === 'return' ? 'return' : 'pickup', price_cents: price, status: 'pending', publisher_openid: me, acceptor_openid: '', created_at: now, images: body.images || []
       };
       // joining a trip: the order is offered to that runner first (they accept or decline it in their trip)
       const t = body.trip_id && trips[body.trip_id];
@@ -204,7 +204,7 @@
       const list = Object.values(orders).filter(o => want.includes(o.status)).sort((a, b) => b.created_at - a.created_at);
       return { status: 200, data: { ok: true, list: list.slice(0, Number(q.limit) || 200).map(orderOut), has_more: false } };
     }
-    const one = /^\/api\/orders\/(\d+)(?:\/(accept|status|confirm-complete|cancel))?$/.exec(route);
+    const one = /^\/api\/orders\/(\d+)(?:\/(accept|status|confirm-complete|cancel|quit))?$/.exec(route);
     if (one) {
       const o = orders[one[1]], act = one[2];
       if (!o) return fail('NOT_FOUND', '订单不存在');
@@ -230,6 +230,11 @@
           Object.values(trips).forEach(t => { t.request_ids = t.request_ids.filter(x => x !== o.id); });
           Object.assign(o, { status: 'pending', acceptor_openid: '', accepted_at: 0, picked_up_at: 0, runner_trip_id: null });
         } else return fail('FORBIDDEN', '这个订单现在不能取消');
+      } else if (act === 'quit') {
+        // the runner gives the job back before pickup; it returns to the hall
+        if (o.acceptor_openid !== me || o.status !== 'accepted') return fail('FORBIDDEN', '这个订单现在不能取消');
+        Object.values(trips).forEach(t => { t.request_ids = t.request_ids.filter(x => x !== o.id); });
+        Object.assign(o, { status: 'pending', acceptor_openid: '', accepted_at: 0, picked_up_at: 0, runner_trip_id: null });
       } else return fail('BAD_REQUEST', '不支持的操作');
       save(); return { status: 200, data: { ok: true, order: orderOut(o) } };
     }
