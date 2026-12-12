@@ -23,10 +23,7 @@
     "pages/address-add/index",
     "pages/address-edit/index",
     "pages/coupon-pick/index",
-    "pages/notify-guide/index",
-    "pages/route-edit/index",
-    "pages/student-check/index",
-    "pages/sms-scan/index"
+    "pages/route-edit/index"
   ],
   "window": {
     "navigationBarTitleText": "Uniearn",
@@ -174,6 +171,27 @@
     {
       "root": "pages/terms",
       "name": "terms",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/student-check",
+      "name": "student-check",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/sms-scan",
+      "name": "sms-scan",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/notify-guide",
+      "name": "notify-guide",
       "pages": [
         "index"
       ]

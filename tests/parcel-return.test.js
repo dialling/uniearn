@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.wx={getStorageSync(){},setStorageSync(){},removeStorageSync(){}};
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-// Off in the real app until the server stores parcel_direction.
-assert.equal(require('../utils/feature-flags').parcelReturn,false);
+// Enabled now that the live server stores and returns parcel_direction.
+assert.equal(require('../utils/feature-flags').parcelReturn,true);
 const label=require('../utils/route-label'),groups=require('../utils/hall-groups'),card=require('../utils/runner-trip-card').card;
 const base={id:'xp-1',category:'parcel',station:'翰林兔喜',dorm:'D01',room:'433',area:'wenyuan',floor:4,destinationType:'dorm',small:1,big:0,codes:['R1'],collected:[],reward:3,status:'waiting',campusId:'sip',arrivalAt:1000,createdAt:1000};
 const back={...base,id:'xp-2',parcelReturn:true};
@@ -26,7 +26,7 @@ assert.match(js,/setDirection\(e\)/);
 assert.match(read('utils/xp-orders.js'),/body\.parcel_direction = 'return'/);
 console.log('Parcel return: flag off by default, reversed route, no mixed bundles, runner card, order view and wiring passed');
 // The return form: one station for the order, a code and a size per parcel, each direction keeps its own draft.
-{let page;global.Page=x=>page=x;global.getApp=()=>({globalData:{}});wx.showToast=()=>{};const flags=require('../utils/feature-flags');flags.parcelReturn=true;require('../pages/create/index');flags.parcelReturn=false;
+{let page;global.Page=x=>page=x;global.getApp=()=>({globalData:{}});wx.showToast=()=>{};const flags=require('../utils/feature-flags');const prevFlag=flags.parcelReturn;flags.parcelReturn=true;require('../pages/create/index');flags.parcelReturn=prevFlag;
 const p={...page,data:{...structuredClone(page.data),category:'parcel',mode:'request',returnEnabled:true,codes:[]},setData(x){for(const k in x){const m=/^codes\[(\d+)\]$/.exec(k);if(m)this.data.codes[m[1]]=x[k];else this.data[k]=x[k];}},localize(){this.syncStation();},couponView(){}};
 const ev=d=>({currentTarget:{dataset:d}}),to=v=>p.setDirection(ev({value:v}));
 to('return');assert.deepEqual(p.data.returnSizes,['small']);assert.equal(p.data.parcelCount,1);
@@ -49,4 +49,6 @@ assert.match(src,/data\.parcelReturn && data\.description\) \|\| data\.note/);
 assert.equal(tc.returnStationLabel('翰林兔喜','en'),'Hanlin Tuxi');assert.equal(tc.returnStationLabel('翰林兔喜','zh'),'');
 assert.equal(tc.parcelStationLabel('翰林兔喜','en'),'');
 assert.equal(route.destination({category:'parcel',parcelReturn:true,station:'翰林兔喜'},'en'),'Hanlin Tuxi');
-console.log('Return note and English station names passed');}
+const pub=require('../utils/public-order').view(back,'zh');
+assert.equal(pub.type,'快递退件');assert.match(pub.routeFrom,/D01/);assert.match(pub.routeTo,/翰林兔喜/);
+console.log('Return note, public detail and English station names passed');}
