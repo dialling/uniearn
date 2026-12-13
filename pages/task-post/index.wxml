@@ -2,7 +2,7 @@
 <view style="{{motionStyle}}">
 <lang-switch></lang-switch>
 <!-- 2026-11-15 redesign (same family as Start a trip): help-type tiles, then one quiet card per step, total beside the button. -->
-<view class="flow-page task-post-page tp-page {{darkClass}}">
+<view class="flow-page task-post-page tp-page {{trash?'tr-blue':''}} {{darkClass}}">
  <view class="tp-head">
   <view class="tp-title">{{car?(zh?'拼车':'Car pool'):buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):ui.title}}</view>
   <view class="tp-lead">{{car?(carMode==='together'?(zh?'找同路的同学，一起打车，车费平摊。':'Find students going the same way and share the taxi fare.'):(zh?'同学开汽车或电动车送你过去。':'A student takes you there by car or e-bike.')):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):ui.sub}}</view>

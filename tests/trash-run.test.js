@@ -125,3 +125,12 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
     pg.trashDoorNoteToggle(); if (pg.data.note !== '2 bags') throw new Error('keeps what was typed: ' + pg.data.note);
   }
 }
+
+// 2026-12-13 (user): Trash run uses one colour, blue; the other forms that share these parts keep theirs
+{
+ const fs=require('fs'),w=fs.readFileSync('pages/task-post/index.wxml','utf8'),c=fs.readFileSync('pages/task-post/index.wxss','utf8');
+ assert.ok(w.includes("tp-page {{trash?'tr-blue':''}} {{darkClass}}"));
+ const blue=c.split('\n').filter(l=>l.startsWith('.tr-blue')).join('');
+ assert.ok(/\.tr-blue \.tr-change\{color:#1d3fae\}/.test(blue)&&!/1d6b47|9a5b00|9fd9b8/.test(blue),'no green or amber left');
+ console.log('trash run colour ok');
+}
