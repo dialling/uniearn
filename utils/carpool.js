@@ -36,13 +36,17 @@ const CAMPUS_NAMES = { sip: ['园区校区', 'SIP campus'], taicang: ['太仓校
 const otherCampus = c => (campusKey(c) === 'sip' ? 'taicang' : 'sip');
 const sides = (sel, zh) => ['sip', 'taicang'].map(id => ({ id, label: CAMPUS_NAMES[id][zh ? 0 : 1], on: sel === id }));
 const onCampus = (label, key, zh) => (zh ? CAMPUS_NAMES[key][0] + ' ' + label : label + ', ' + CAMPUS_NAMES[key][1]);
-// what a tapped place writes in the box; a dorm or building on the other campus carries that campus's name, because
-// the order itself only says the campus it was posted on
+// a dorm's name already says its campus: Dorm 1-7 are Taicang, Wenyuan / Wenxing / Wencui / Wenhui are SIP
+const isDorm = (key, s) => PLACES[key].dorm.some(p => p[1] === s || p[2] === s) || (key === 'sip' && AREAS.some(a => [a[1], a[2]].some(n => s.startsWith(n + ' ') && /^[A-D]\d\d$/.test(s.slice(n.length + 1)))));
+// what a tapped place writes in the box; a building or gate on the other campus carries that campus's name, because
+// the order itself only says the campus it was posted on. Dorms stay plain (2026-12-13, user).
 function value(campus, id, zh) {
   const own = places(campus).find(p => p[0] === id);
   if (own) return zh ? own[1] : own[2];
   const key = otherCampus(campus), there = PLACES[key].dorm.concat(PLACES[key].campus).find(p => p[0] === id);
-  return there ? onCampus(zh ? there[1] : there[2], key, zh) : '';
+  if (!there) return '';
+  const label = zh ? there[1] : there[2];
+  return isDorm(key, label) ? label : onCampus(label, key, zh);
 }
 // the tiles of one group (none until SIP or TC is chosen); a chosen place is marked as the pick-up or the destination
 function tiles(campus, g, side, from, to, zh) {
@@ -59,7 +63,7 @@ function splitCampus(text) {
   return null;
 }
 // is this end of the ride on the campus the order was not posted on?
-const isThere = (campus, text) => { const key = otherCampus(campus), s = splitCampus(text); return CAMPUS_NAMES[key].includes(String(text || '')) || !!(s && s.key === key); };
+const isThere = (campus, text) => { const key = otherCampus(campus), s = splitCampus(text); return CAMPUS_NAMES[key].includes(String(text || '')) || isDorm(key, String(text || '')) || !!(s && s.key === key); };
 function far(campus, from, to) {
   const a = place(from), b = place(to);
   if (isThere(campus, a) !== isThere(campus, b)) return true;
@@ -133,11 +137,11 @@ function betweenCampuses(r) {
   const p = parse(r.title);
   return !!p && (isThere(r.campusId, p.from) || isThere(r.campusId, p.to));
 }
-// a runner on the other campus reads "Dorm 3, TC campus": the place alone does not say which campus it is on
+// a runner on the other campus reads "Building D, TC campus": the place alone does not say which campus it is on
 function seenFrom(text, orderCampus, viewerCampus, zh) {
   const key = campusKey(orderCampus), label = relabel(text, zh), s = String(text || '');
   if (key === campusKey(viewerCampus)) return label;
-  const p = PLACES[key], listed = p.dorm.concat(p.campus).some(x => x[1] === s || x[2] === s) || /^\S+ [A-D]\d\d$/.test(s);
+  const p = PLACES[key], listed = p.campus.some(x => x[1] === s || x[2] === s);
   return listed ? onCampus(label, key, zh) : label;
 }
 module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };

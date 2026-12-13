@@ -84,7 +84,8 @@ assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).err
   tap('sip'); assert.deepEqual(got(), ['SIP campus', 'Building D'], 'fills the empty box');
   page._carFocus = 'carFrom'; tap('d5'); assert.deepEqual(got(), ['Dorm 5', 'Building D'], 'a tapped box is changed even when it is filled');
   tap('hq'); assert.deepEqual(got(), ['Dorm 5', 'Shanghai Hongqiao'], 'then the destination');
-  tap('hq'); tap('wenyuan'); assert.deepEqual(got(), ['Dorm 5', 'Wenyuan, SIP campus'], 'a place on the other campus says so');
+  tap('hq'); tap('north'); assert.deepEqual(got(), ['Dorm 5', 'North gate, SIP campus'], 'a gate on the other campus says so');
+  tap('north'); tap('wenyuan'); assert.deepEqual(got(), ['Dorm 5', 'Wenyuan'], 'a dorm does not (user)');
   tap('wenyuan'); assert.deepEqual(got(), ['Dorm 5', ''], 'and can be cleared');
 }
 { // 2026-12-13 (user): Dorms and Campus ask SIP or TC before the places show
@@ -92,9 +93,9 @@ assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).err
   assert.deepEqual(c.sides('taicang', false).map(x => x.label + (x.on ? '*' : '')), ['SIP campus', 'TC campus*']);
   assert.deepEqual(c.tiles('taicang', 'campus', 'sip', 'Dorm 3', 'North gate, SIP campus', false).map(p => p.label + p.role), ['North gateto', 'South gate', 'East gate']);
   for (const own of ['sip', 'taicang']) for (const side of ['sip', 'taicang']) for (const g of ['dorm', 'campus']) for (const zh of [true, false]) for (const p of c.tiles(own, g, side, '', '', zh)) { const v = c.value(own, p.id, zh); assert.equal(c.place(v), v, 'fits the box: ' + v); assert.equal(c.relabel(c.relabel(v, !zh), zh), v, 'both languages: ' + v); }
-  assert.deepEqual([c.far('taicang', 'Dorm 3', 'Wenyuan, SIP campus'), c.far('taicang', 'Wenyuan, SIP campus', 'North gate, SIP campus'), c.far('sip', '文缘 D01', '太仓校区 D栋')], [true, false, true]);
+  assert.deepEqual([c.far('taicang', 'Dorm 3', 'Wenyuan, SIP campus'), c.far('taicang', 'Wenyuan, SIP campus', 'North gate, SIP campus'), c.far('sip', '文缘 D01', '太仓校区 D栋'), c.far('taicang', 'Dorm 3', 'Wenxing'), c.far('taicang', 'Wenxing', 'North gate, SIP campus')], [true, false, true, true, false]);
   const r = (from, to, campusId) => ({ campusId, title: c.title({ from, to, at, seats: 1 }, false) });
-  assert.ok(c.betweenCampuses(r('Dorm 3', 'Wenyuan, SIP campus', 'taicang')) && c.betweenCampuses(r('Wenyuan D01', 'Building D, TC campus', 'sip')) && !c.betweenCampuses(r('Dorm 3', 'Building D, TC campus', 'taicang')));
+  assert.ok(c.betweenCampuses(r('Dorm 3', 'Wenyuan, SIP campus', 'taicang')) && c.betweenCampuses(r('Wenyuan D01', 'Building D, TC campus', 'sip')) && c.betweenCampuses(r('Dorm 3', 'Wenxing', 'taicang')) && c.betweenCampuses(r('Wenyuan D01', 'Dorm 3', 'sip')) && !c.betweenCampuses(r('Wenxing', 'North gate', 'sip')) && !c.betweenCampuses(r('Dorm 3', 'Building D, TC campus', 'taicang')));
   assert.equal(c.seenFrom('Wenyuan, SIP campus', 'taicang', 'sip', true), '园区校区 文缘');
   assert.ok(w.includes('bindtap="carSidePick"') && j.includes('\n carSidePick(e){'));
 }
@@ -107,7 +108,7 @@ assert.ok(j.includes('if(this.data.car&&this.data.carNow){const c=') && j.includ
   for (const r of [ride('Dorm 3', 'Building D', 'taicang'), ride('Dorm 3', 'Taicang Station', 'taicang'), ride('Wenyuan D01', 'SIP campus', 'sip'), { category: 'task', taskMode: 'offline', campusId: 'sip', title: 'Go to TC campus for me' }, { category: 'parcel', campusId: 'sip', title: '' }]) assert.equal(every(r), false, r.title);
   assert.equal(every({ category: 'task', taskMode: 'online', campusId: 'sip', title: 'x' }), true, 'online tasks as before');
   flags.carpoolBothCampuses = false; assert.equal(every(ride('Dorm 3', 'SIP campus', 'taicang')), false); flags.carpoolBothCampuses = true;
-  assert.deepEqual([c.seenFrom('Dorm 3', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'sip', true), c.seenFrom('SIP campus', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'taicang', false), c.seenFrom('文缘 D01', 'sip', 'taicang', false)], ['Dorm 3, TC campus', '太仓校区 3号宿舍', 'SIP campus', 'Dorm 3', 'Wenyuan D01, SIP campus']);
+  assert.deepEqual([c.seenFrom('Dorm 3', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'sip', true), c.seenFrom('SIP campus', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'taicang', false), c.seenFrom('文缘 D01', 'sip', 'taicang', false), c.seenFrom('Building D', 'taicang', 'sip', false)], ['Dorm 3', '3号宿舍', 'SIP campus', 'Dorm 3', 'Wenyuan D01', 'Building D, TC campus']);
 }
 console.log('carpool ok');
 
