@@ -2,9 +2,12 @@
      which photo goes with it, the money (option C) and what to do when something is sold out. Styles: pages/task tt-care. -->
 <template name="buy-list">
  <view class="tt-care by-care">
-  <view class="tt-care-label">{{mine?(zh?'你的购物清单':'Your list'):(zh?'按这个清单买':'Buy these')}} · {{b.shop}}</view>
+  <view class="tt-care-label">{{mine?b.paid?(zh?'你的订单':'Your order'):(zh?'你的购物清单':'Your list'):b.paid?(zh?'取这些':'Pick these up'):(zh?'按这个清单买':'Buy these')}} · {{b.shop}}</view>
   <view wx:for="{{b.items}}" wx:key="id" class="tt-care-row"><text class="tt-care-name">{{item.name}}</text><text wx:if="{{item.picText}}" class="by-care-pic">{{item.picText}}</text><text class="tt-care-fee">×{{item.qty}}</text></view>
-  <view class="tt-care-sum">{{mine?(zh?'最多花 ¥'+b.limitText+'，跑腿费 ¥'+b.feeText+'，都已付。没花完的退给你。':'Up to ¥'+b.limitText+' for the items and ¥'+b.feeText+' for your runner, both paid. Anything not spent comes back to you.'):(zh?'在店里先付，最多 ¥'+b.limitText+'。确认后按小票拿回，另得跑腿费 ¥'+b.feeText+'。':'Pay at the till, up to ¥'+b.limitText+'. You get the receipt total back, plus your ¥'+b.feeText+' fee.')}}</view>
-  <view class="tt-care-where">{{zh?'如果卖完了：':'If something is sold out: '}}{{b.soldOutText}}</view>
+  <!-- 2026-12-13 (user) Already ordered: the pickup number is what the runner needs at the counter -->
+  <view wx:if="{{b.paid && b.code}}" class="by-code"><text class="by-code-label">{{zh?'取餐号':'Pickup number'}}</text><text class="by-code-num" user-select="{{true}}">{{b.code}}</text></view>
+  <view wx:if="{{b.paid}}" class="tt-care-sum">{{mine?(zh?'商品你已经付过了。跑腿费 ¥'+b.feeText+'。':'You already paid the shop. Your runner gets ¥'+b.feeText+'.'):b.code?(zh?'已经付过钱，到店报取餐号就行。':'Already paid. Show this number at the shop.'):(zh?'已经付过钱。在聊天里向同学要取餐号。':'Already paid. Ask the student for the pickup number in the chat.')}}</view>
+  <view wx:if="{{!b.paid}}" class="tt-care-sum">{{mine?(zh?'最多花 ¥'+b.limitText+'，跑腿费 ¥'+b.feeText+'，都已付。没花完的退给你。':'Up to ¥'+b.limitText+' for the items and ¥'+b.feeText+' for your runner, both paid. Anything not spent comes back to you.'):(zh?'在店里先付，最多 ¥'+b.limitText+'。确认后按小票拿回，另得跑腿费 ¥'+b.feeText+'。':'Pay at the till, up to ¥'+b.limitText+'. You get the receipt total back, plus your ¥'+b.feeText+' fee.')}}</view>
+  <view wx:if="{{!b.paid}}" class="tt-care-where">{{zh?'如果卖完了：':'If something is sold out: '}}{{b.soldOutText}}</view>
  </view>
 </template>

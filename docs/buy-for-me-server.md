@@ -28,3 +28,11 @@ Then set `buyDoorPhoto:true`.
 
 The receipt refund is shown but not paid: on confirm the student sees "¥x back to you", but the server still pays the
 runner the full amount held. It should pay the runner receipt total + fee and refund the rest (see utils/buy-for-me.js).
+
+# Buy for me: Already ordered (2026-12-13, check on the real server)
+
+The student ordered and paid in the shop's app; the runner only picks it up. `POST /api/orders` sends `type: "other"` with
+`pickup_code` (up to 20 characters) and a `title` that ends in `· already ordered` / `· 已下单`. The price is only the runner fee.
+
+The server needs to keep `pickup_code` on `type: "other"` orders and return it only to the publisher and the runner who
+took the order, as it does for parcels. It must not appear in the open orders list.

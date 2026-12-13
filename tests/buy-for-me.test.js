@@ -211,3 +211,24 @@ console.log('shops ok');
   assert.ok(w.includes('<view wx:if="{{request.deliveryPhotos.length>1}}" class="by-proofs">') && w.includes('<image wx:elif="{{request.photo}}"'));
   console.log('door photo ok');
 }
+
+// 2026-12-13 (user): Already ordered. The student paid the shop, the runner only picks it up
+{
+  const sel = { shopName: 'Molly Tea', items: [{ name: 'Jasmine milk', qty: 2 }], paid: true, code: ' A128 ', limit: '50' };
+  const en = b.title(sel, false), zh = b.title(sel, true);
+  assert.equal(en, 'Buy for me · Molly Tea: Jasmine milk ×2 · already ordered');
+  assert.equal(zh, '帮我买 · 茉莉奶白：Jasmine milk ×2 · 已下单');
+  assert.ok(!/A128/.test(en + zh), 'the pickup number stays off the public title');
+  assert.equal(b.title({ ...sel, code: ' ' }, false), '', 'no number, no post');
+  assert.equal(b.missing({ ...sel, code: '' }, true, false), 'Add the pickup number');
+  assert.equal(b.missing({ ...sel, items: [] }, true, false), 'Add what you ordered');
+  assert.equal(b.missing(sel, false, false), 'Add your dorm address');
+  assert.equal(b.missing(sel, true, false), '');
+  assert.equal(b.code('12, 34'), '12 34', 'a comma would split the number on the order');
+  for (const t of [en, zh]) { const p = b.parse(t, false, 3); assert.ok(b.isBuy(t) && b.isPaid(t)); assert.deepEqual([p.shop, p.items.length, p.paid, p.limit, p.feeText, b.settle(p, 0)], ['Molly Tea', 1, true, 0, '3', null]); }
+  const usual = b.title({ ...sel, paid: false }, false); assert.ok(!b.isPaid(usual)); assert.equal(b.parse(usual, false, 53).paid, false);
+  const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8'), tj = fs.readFileSync('pages/task/index.js', 'utf8');
+  assert.ok(w.includes('data-value="paid" bindtap="buyPaidPick"') && w.includes('data-field="buyCode" bindinput="buyField"') && j.includes(' buyPaidPick('));
+  assert.ok(j.includes('a.buy&&a.buyPaid?{codes:[') && tj.includes('if(paid&&!photo)return ui.toast('), 'number travels as pickup_code; the door photo is required');
+  console.log('already ordered ok');
+}

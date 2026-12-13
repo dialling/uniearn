@@ -53,17 +53,26 @@ function items(list) { let n = 0; return (list || []).map(x => ({ name: cleanNam
 function amount(v, max) { const s = String(v == null ? '' : v).trim(); if (!s) return 0; const n = Number(s); return Number.isFinite(n) && n >= 1 && n <= (max || LIMIT_MAX) && Math.abs(Math.round(n * 100) - n * 100) < 1e-6 ? n : -1; }
 const limit = v => amount(v, LIMIT_MAX);
 
+// 2026-12-13 (user): Already ordered. The student ordered and paid in the shop's app; the runner only picks it up, so there
+// is no spend limit, sold-out rule or receipt. The pickup number never goes in the title (the Jobs hall is public); it
+// travels as pickup_code, like a parcel's code.
+const code = v => String(v == null ? '' : v).replace(/[,，、\s]+/g, ' ').trim().slice(0, 20);
+const isPaid = t => HEAD.test(String(t || '')) && /\s·\s(?:already ordered|已下单)\s*$/.test(String(t || ''));
+
 function title(sel, zh) {
   const list = items(sel && sel.items), l = limit(sel && sel.limit), shop = pickShop(sel, zh), rule = soldOutLabel((sel && sel.soldOut) || 'skip', zh);
-  if (!shop || !list.length || l <= 0) return '';
+  const paid = !!(sel && sel.paid);
+  if (!shop || !list.length || (paid ? !code(sel.code) : l <= 0)) return '';
   const where = shop;
   const what = list.map(x => x.name + ' ×' + x.qty + (x.pic ? (zh ? '（图' + x.pic + '）' : ' (photo ' + x.pic + ')') : '')).join(zh ? '、' : ', ');
+  if (paid) return (zh ? '帮我买 · ' + where + '：' : 'Buy for me · ' + where + ': ') + what + (zh ? ' · 已下单' : ' · already ordered');
   return zh ? '帮我买 · ' + where + '：' + what + ' · 最多花 ¥' + money(l) + ' · 缺货：' + rule
     : 'Buy for me · ' + where + ': ' + what + ' · spend up to ¥' + money(l) + ' · if sold out: ' + rule;
 }
 function missing(sel, hasDoor, zh) {
   if (!pickShop(sel, zh)) return zh ? '选一家店，或写店名' : 'Choose or type a shop';
-  if (!items(sel.items).length) return zh ? '写下要买什么' : 'Add something to buy';
+  if (!items(sel.items).length) return sel.paid ? (zh ? '写下你点了什么' : 'Add what you ordered') : (zh ? '写下要买什么' : 'Add something to buy');
+  if (sel.paid) return !code(sel.code) ? (zh ? '写下取餐号' : 'Add the pickup number') : hasDoor ? '' : (zh ? '先添加宿舍地址' : 'Add your dorm address');
   const l = limit(sel.limit);
   if (l < 0) return zh ? '最多花 ¥1–' + LIMIT_MAX : 'Spend limit must be ¥1–' + LIMIT_MAX;
   if (!l) return zh ? '写下最多花多少钱' : 'Set how much they can spend';
@@ -73,14 +82,15 @@ function missing(sel, hasDoor, zh) {
 
 // reading a Buy for me order back (either language), for the runner and the student
 const HEAD = /^\s*(?:Buy for me|帮我买)\s*·\s*/;
-const isBuy = t => HEAD.test(String(t || '')) && /(?:spend up to|最多花) ¥\d/.test(String(t || ''));
+const isBuy = t => isPaid(t) || (HEAD.test(String(t || '')) && /(?:spend up to|最多花) ¥\d/.test(String(t || '')));
 function parse(t, zh, reward) {
   const s = String(t || '');
   if (!isBuy(s)) return null;
   const body = s.replace(HEAD, '');
-  const m = body.match(/^(.*?)(?::|：)\s?(.*?)\s·\s(?:spend up to|最多花) ¥([\d.]+)(?:\s·\s(?:if sold out: |缺货：)(.*))?$/);
+  const paid = isPaid(s);
+  const m = paid ? body.match(/^(.*?)(?::|：)\s?(.*?)\s·\s(?:already ordered|已下单)\s*$/) : body.match(/^(.*?)(?::|：)\s?(.*?)\s·\s(?:spend up to|最多花) ¥([\d.]+)(?:\s·\s(?:if sold out: |缺货：)(.*))?$/);
   if (!m) return null;
-  const shopText = m[1].trim(), l = Number(m[3]) || 0;
+  const shopText = m[1].trim(), l = paid ? 0 : Number(m[3]) || 0;
   const list = m[2].split(/, |、/).map(x => { const r = x.match(/^(.*?) ×(\d+)(?: \(photo (\d)\)|（图(\d)）)?$/); return r ? { name: r[1], qty: Number(r[2]), pic: Number(r[3] || r[4] || 0) } : { name: x, qty: 1, pic: 0 }; }).filter(x => x.name);
   const shopId = (SHOPS.find(x => shopText.startsWith(x[1]) || shopText.startsWith(x[2])) || [])[0] || '';
   const extra = shopId ? shopText.replace(SHOPS.find(x => x[0] === shopId)[1], '').replace(SHOPS.find(x => x[0] === shopId)[2], '').replace(/^\s*[(（]|[)）]\s*$/g, '').trim() : '';
@@ -91,7 +101,7 @@ function parse(t, zh, reward) {
     items: list.map((x, i) => ({ ...x, id: i, picText: x.pic ? (zh ? '图' + x.pic : 'Photo ' + x.pic) : '' })),
     count: list.reduce((n, x) => n + x.qty, 0),
     limit: l, limitText: money(l), fee, feeText: money(fee),
-    soldOut: ruleId, soldOutText: soldOutLabel(ruleId, zh)
+    paid, soldOut: paid ? '' : ruleId, soldOutText: paid ? '' : soldOutLabel(ruleId, zh)
   };
 }
 
@@ -105,4 +115,4 @@ function settle(info, receipt) {
   const spent = Math.min(cents(receipt), cents(info.limit)), back = cents(info.limit) - spent, runner = spent + cents(info.fee);
   return { spentText: money(spent / 100), backText: money(back / 100), back: back > 0, runnerText: money(runner / 100) };
 }
-module.exports = { enabled, KINDS, SHOPS, kinds, shopName, badge, SOLD_OUT, MAX_ITEMS, MAX_QTY, LIMIT_MAX, BIG, MAX_PHOTOS, shops, shopLabel, soldOuts, soldOutLabel, items, amount, limit, title, missing, isBuy, parse, receiptNote, readReceipt, settle, money };
+module.exports = { enabled, KINDS, SHOPS, kinds, shopName, badge, SOLD_OUT, MAX_ITEMS, MAX_QTY, LIMIT_MAX, BIG, MAX_PHOTOS, shops, shopLabel, soldOuts, soldOutLabel, items, amount, limit, title, missing, code, isPaid, isBuy, parse, receiptNote, readReceipt, settle, money };

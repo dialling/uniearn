@@ -411,6 +411,12 @@ button.tk-confirm::after{border:none}
 
 /* 2026-12-08 (user) Buy for me, option C: the list (tt-care), the runner's receipt total, the student's receipt split */
 .by-care .tt-care-fee{min-width:56rpx}
+.by-code{display:flex;align-items:baseline;justify-content:space-between;gap:20rpx;margin-top:14rpx;padding:18rpx 24rpx;border-radius:20rpx;background:#fff}
+.by-code-label{flex:none;font-size:24rpx;font-weight:700;color:#6b6860}
+.by-code-num{min-width:0;font-size:44rpx;font-weight:800;line-height:1.15;color:#1c2a54;font-variant-numeric:tabular-nums;word-break:break-all;text-align:right}
+.page-dark .by-code{background:#252a28}
+.page-dark .by-code-label{color:#a3a89f}
+.page-dark .by-code-num{color:#e3e8ff}
 .by-care-pic{flex:none;padding:2rpx 12rpx;border-radius:999rpx;background:#dbe7f7;color:#1f5fae;font-size:21rpx;font-weight:700}
 .by-receipt{display:flex;align-items:center;gap:10rpx;margin:18rpx 0 6rpx;padding:16rpx 22rpx;border-radius:24rpx;background:#f6f5f1;border:3rpx solid transparent}
 .by-receipt.bad{border-color:#e0a2a2}
