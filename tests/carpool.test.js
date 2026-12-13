@@ -86,6 +86,15 @@ assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).err
 }
 assert.ok(w.includes('bindtap="carGroupPick"') && w.includes('data-value="now" bindtap="carNowPick"') && w.includes('data-value="later" bindtap="carNowPick"') && j.includes('\n carGroupPick(e){') && j.includes('\n carNowPick(e){'));
 assert.ok(j.includes('if(this.data.car&&this.data.carNow){const c=') && j.includes('if(a.car&&!a.carNow){const r='), 'Now is worked out again on posting');
+{ // 2026-12-13 (user): rides between SIP and Taicang show in both campuses' Jobs
+  const every = require('../utils/every-campus'), flags = require('../utils/feature-flags');
+  const ride = (from, to, campusId, zh, mode) => ({ category: 'task', taskMode: 'offline', campusId, title: c.title({ mode, from, to, at, seats: 1 }, zh) });
+  for (const r of [ride('Dorm 3', 'SIP campus', 'taicang'), ride('SIP campus', 'Dorm 3', 'taicang'), ride('文缘 D01', '太仓校区', 'sip', true), ride('SIP campus', 'TC campus', 'sip', false, 'together')]) assert.equal(every(r), true, r.title);
+  for (const r of [ride('Dorm 3', 'Building D', 'taicang'), ride('Dorm 3', 'Taicang Station', 'taicang'), ride('Wenyuan D01', 'SIP campus', 'sip'), { category: 'task', taskMode: 'offline', campusId: 'sip', title: 'Go to TC campus for me' }, { category: 'parcel', campusId: 'sip', title: '' }]) assert.equal(every(r), false, r.title);
+  assert.equal(every({ category: 'task', taskMode: 'online', campusId: 'sip', title: 'x' }), true, 'online tasks as before');
+  flags.carpoolBothCampuses = false; assert.equal(every(ride('Dorm 3', 'SIP campus', 'taicang')), false); flags.carpoolBothCampuses = true;
+  assert.deepEqual([c.seenFrom('Dorm 3', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'sip', true), c.seenFrom('SIP campus', 'taicang', 'sip', false), c.seenFrom('Dorm 3', 'taicang', 'taicang', false), c.seenFrom('文缘 D01', 'sip', 'taicang', false)], ['Dorm 3, TC campus', '太仓校区 3号宿舍', 'SIP campus', 'Dorm 3', 'Wenyuan D01, SIP campus']);
+}
 console.log('carpool ok');
 
 // 2026-12-10 (user): Take me to: by car, by e-bike, or either. An e-bike carries one person.

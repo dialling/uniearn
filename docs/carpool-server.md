@@ -27,3 +27,18 @@ The server should:
 4. Allow `free: true` only for car pool Go together titles, so other tasks cannot be posted for free.
 
 Then turn `carpoolFree` on.
+
+## Rides between SIP and Taicang (2026-12-13, needs the server)
+The user wants these rides in both campuses' Jobs. The app already loads the other campus's pending orders and
+keeps the car pool posts with one end on the other campus (`utils/every-campus.js`, `utils/carpool.js`
+`betweenCampuses`).
+
+A runner accepts with `{ campus: <the runner's campus> }`, so for these rides the server should:
+
+1. Not answer `CAMPUS_MISMATCH` on `POST /api/orders/:id/accept`. Same request as for online tasks
+   (docs/gym-coupon-expiry-server.md).
+2. Return the ride to its runner in `GET /api/orders/mine` and `GET /api/trips`, whichever campus is asked for.
+
+A ride is between the campuses when the title starts with `Car pool ·` / `拼车·` and its From or To is
+`TC campus` / `太仓校区` on a SIP order, or `SIP campus` / `园区校区` on a Taicang order.
+If this is not live at release, set `carpoolBothCampuses` to false in `utils/feature-flags.js`.

@@ -94,4 +94,18 @@ function parse(t) {
   const parts = s.replace(/^(Car pool · (Get a ride|Take me to|Go together): |拼车·(找人送我|送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
   return { mode: m, from: route[0] || '', to: route[1] || '', when: parts[1] || '', vehicle: parts.length > 3 ? parts[2] : '', seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
-module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, tiles, far, dormPlace, relabel, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };
+// 2026-12-13 (user): a ride between the two campuses: one end is the campus the order was not posted on
+const CAMPUS_NAMES = { sip: ['园区校区', 'SIP campus'], taicang: ['太仓校区', 'TC campus', 'Taicang campus'] };
+function betweenCampuses(r) {
+  if (!require('./feature-flags').carpoolBothCampuses || !r) return false;
+  const p = parse(r.title), other = CAMPUS_NAMES[campusKey(r.campusId) === 'sip' ? 'taicang' : 'sip'];
+  return !!p && (other.includes(p.from) || other.includes(p.to));
+}
+// a runner on the other campus reads "Dorm 3, TC campus": the place alone does not say which campus it is on
+function seenFrom(text, orderCampus, viewerCampus, zh) {
+  const key = campusKey(orderCampus), label = relabel(text, zh), s = String(text || '');
+  if (key === campusKey(viewerCampus)) return label;
+  const p = PLACES[key], listed = p.dorm.concat(p.campus).some(x => x[1] === s || x[2] === s) || /^\S+ [A-D]\d\d$/.test(s);
+  return !listed ? label : zh ? CAMPUS_NAMES[key][0] + ' ' + label : label + ', ' + CAMPUS_NAMES[key][1];
+}
+module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };

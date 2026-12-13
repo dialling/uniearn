@@ -9,4 +9,5 @@
 // 2026-12-06: tcGymForm = Gym coupon post page asks sports centre first, then sport, day and time (utils/gym-coupon.js). Set false for the plain task form.
 // 2026-12-09 (user): carpoolFree = Car pool · Go together posts for free (¥0, no payment). Keep false until the server accepts it (docs/carpool-server.md).
 // 2026-12-10 (user): buyDoorPhoto = Buy for me finishes with two photos, the receipt and the bag at the door. Keep false until the server keeps two photos (docs/buy-for-me-server.md).
-module.exports={buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};
+// 2026-12-13 (user): carpoolBothCampuses = rides between SIP and Taicang show in both campuses' Jobs. The server must let a runner from the other campus take them (docs/carpool-server.md); set false if it does not yet.
+module.exports={carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};

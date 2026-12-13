@@ -476,7 +476,7 @@ async function hall() {
     return { list: out };
   }
   // 2026-12-07: online tasks (e.g. Gym coupon bookings) can be done from either campus, so the hall also lists the other
-  // campus's open online tasks (pages/jobs inCampus already shows online tasks from every campus)
+  // campus's open online tasks and rides between the campuses (utils/every-campus.js)
   const otherCid = tc.normalizeCampusId(tc.currentCampus(), 'sip') === 'taicang' ? 'sip' : 'taicang';
   const [openRes, doneRes, accRes, pickRes, otherRes] = await Promise.all([
     api.get('/api/orders?status=pending&campus=' + cid).catch(() => ({})),
@@ -492,7 +492,7 @@ async function hall() {
     .concat(pick(accRes).map(o => toRequest(o)))
     .concat(pick(pickRes).map(o => toRequest(o)));
   const seen = new Set(rows.map(r => r.id));
-  for (const r of pick(otherRes).map(o => toRequest(o))) if (r.category === 'task' && r.taskMode === 'online' && !seen.has(r.id)) { seen.add(r.id); rows.push(r); }
+  for (const r of pick(otherRes).map(o => toRequest(o))) if (require('./every-campus')(r) && !seen.has(r.id)) { seen.add(r.id); rows.push(r); }
   store.update(s => { s.publicJobs = rows; });
   return rows;
 }
