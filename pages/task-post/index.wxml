@@ -29,7 +29,7 @@
    <view class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/store.svg"/><text>{{zh?'去哪家店？':'Which shop?'}}</text></view>
     <!-- 2026-12-08 (user, shorter form): after a pick the card folds to one line; Change opens it again -->
-    <view wx:if="{{buyBadge && !buyShopOpen}}" class="by-picked" role="button" hover-class="tp-press" aria-label="{{(zh?'商店：':'Shop: ')+buyBadge.label}}" bindtap="buyShopEdit"><text class="by-mark by-mark-{{buyBadge.tint}}">{{buyBadge.mark}}</text><view class="tp-grow"><view class="by-picked-name">{{buyBadge.label}}</view><view wx:if="{{buyBadge.kind}}" class="by-picked-kind">{{buyBadge.kind}}</view></view><text class="tr-change">{{zh?'更换':'Change'}}</text></view>
+    <view wx:if="{{buyBadge && !buyShopOpen}}" class="by-picked" role="button" hover-class="tp-press" aria-label="{{(zh?'商店：':'Shop: ')+buyBadge.label}}" bindtap="buyShopEdit"><image wx:if="{{buyBadge.logo}}" class="by-logo" src="{{buyBadge.logo}}" mode="aspectFit" aria-hidden="true"/><text wx:else class="by-mark by-mark-{{buyBadge.tint}}">{{buyBadge.mark}}</text><view class="tp-grow"><view class="by-picked-name">{{buyBadge.label}}</view><view wx:if="{{buyBadge.kind}}" class="by-picked-kind">{{buyBadge.kind}}</view></view><text class="tr-change">{{zh?'更换':'Change'}}</text></view>
     <block wx:else>
      <!-- 2026-12-08 (user) the kind as two icon cards like Offline/Online, then the shops as letter tiles, then the name box -->
      <view class="tp-modes by-kinds" role="radiogroup" aria-label="{{zh?'商店类型':'Kind of shop'}}">
@@ -37,7 +37,7 @@
      </view>
      <block wx:if="{{buyKind}}">
       <view class="by-shops" role="radiogroup" aria-label="{{zh?'商店':'Shop'}}">
-       <view wx:for="{{buyShops}}" wx:key="id" class="by-shop {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyShopPick"><text class="by-mark by-mark-{{item.tint}}">{{item.mark}}</text><text class="by-shop-name">{{item.label}}</text><text wx:if="{{item.on}}" class="by-shop-tick">✓</text></view>
+       <view wx:for="{{buyShops}}" wx:key="id" class="by-shop {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="buyShopPick"><image wx:if="{{item.logo}}" class="by-logo" src="{{item.logo}}" mode="aspectFit" aria-hidden="true"/><text wx:else class="by-mark by-mark-{{item.tint}}">{{item.mark}}</text><text class="by-shop-name">{{item.label}}</text><text wx:if="{{item.on}}" class="by-shop-tick">✓</text></view>
       </view>
       <view class="by-name {{buyShopName?'filled':''}}"><text class="by-name-label">{{zh?'店名':'Shop'}}</text><input always-embed class="by-name-input" value="{{buyShopName}}" data-field="buyShopName" bindinput="buyField" bindblur="buyShopBlur" maxlength="20" placeholder="{{zh?'不在上面？写店名':'Not listed? Type its name'}}" placeholder-class="ue-ph" aria-label="{{zh?'店名':'Shop name'}}"/></view>
      </block>

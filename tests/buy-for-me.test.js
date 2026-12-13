@@ -97,7 +97,11 @@ console.log('buy-for-me option C ok');
 
 // 2026-12-08 (user): first Convenience store or Campus shop, then a named shop; the name box stays editable
 assert.deepEqual(b.kinds('', false).map(x => x.label), ['Convenience store', 'Campus shop']);
-assert.deepEqual(b.shops('store', '', false).map(x => x.label), ['7-Eleven', 'FamilyMart', 'Supermarket']);
+assert.deepEqual(b.shops('store', '', false).map(x => x.label), ['7-Eleven', 'FamilyMart', 'Century Hualian']);
+// 2026-12-13 (user): the supermarket is 世纪华联 and the three convenience shops show their logo
+assert.deepEqual(b.shops('store', '世纪华联', true).map(x => [x.label, x.on, x.logo]), [['7-11', false, '/assets/shops/seven.svg'], ['全家', false, '/assets/shops/family.svg'], ['世纪华联', true, '/assets/shops/hualian.svg']]);
+for (const s of b.shops('store', '', false)) assert.ok(require('fs').existsSync('.' + s.logo), s.logo);
+assert.equal(b.shops('campus', '', true)[0].logo, '', 'other shops keep their letter');
 assert.deepEqual(b.shops('campus', '', true).map(x => x.label), ['茉莉奶白', '麦当劳']);
 assert.deepEqual(b.shops('', '', false), [], 'no list before a kind is chosen');
 assert.deepEqual(b.shops('campus', " mcdonald's ", false).map(x => x.on), [false, true], 'typing a listed name lights its chip');
@@ -138,8 +142,8 @@ console.log('shops ok');
 // 2026-12-08 (user): shorter form. Shop folds to one line, spend limit sits in the Payment card, note behind + Add, one-row sold-out
 {
   const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), js = fs.readFileSync('pages/task-post/index.js', 'utf8');
-  assert.deepEqual(b.badge('familymart', 'store', false), { mark: 'F', tint: 'b', label: 'FamilyMart', kind: 'Convenience store' });
-  assert.deepEqual(b.badge('Luckin', 'campus', true), { mark: 'L', tint: 'b', label: 'Luckin', kind: '校内商店' });
+  assert.deepEqual(b.badge('familymart', 'store', false), { mark: 'F', tint: 'b', logo: '/assets/shops/family.svg', label: 'FamilyMart', kind: 'Convenience store' });
+  assert.deepEqual(b.badge('Luckin', 'campus', true), { mark: 'L', tint: 'b', logo: '', label: 'Luckin', kind: '校内商店' });
   assert.equal(b.badge('  ', 'store', false), null);
   assert.ok(w.includes('wx:if="{{buyBadge && !buyShopOpen}}" class="by-picked"') && w.includes('bindtap="buyShopEdit"') && w.includes('bindblur="buyShopBlur"'));
   assert.ok(!w.includes("最多花多少钱？"), 'no separate spend-limit card');

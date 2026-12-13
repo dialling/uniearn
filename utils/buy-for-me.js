@@ -10,11 +10,14 @@ const enabled = serviceId => serviceId === 'market';
 // other shop can be typed. Convenience stores: the two chains and the one supermarket. Campus shops: places that sell
 // takeaway on campus.
 const KINDS = [
-  ['store', '便利店', 'Convenience store', [['seven', '7-11', '7-Eleven'], ['family', '全家', 'FamilyMart'], ['super', '超市', 'Supermarket']]],
+  ['store', '便利店', 'Convenience store', [['seven', '7-11', '7-Eleven'], ['family', '全家', 'FamilyMart'], ['super', '世纪华联', 'Century Hualian']]],
   ['campus', '校内商店', 'Campus shop', [['molly', '茉莉奶白', 'Molly Tea'], ['mcd', '麦当劳', "McDonald's"]]]
 ];
 const KIND_ICON = { store: 'snacks', campus: 'takeout' };
-const MARK = { seven: ['7', 'g'], family: ['F', 'b'], super: ['S', 'o'], molly: ['M', 'g'], mcd: ['M', 'y'] };
+const MARK = { seven: ['7', 'g'], family: ['F', 'b'], super: ['H', 'o'], molly: ['M', 'g'], mcd: ['M', 'y'] };
+// 2026-12-13 (user): the three convenience shops show their logo; any other shop keeps its letter
+const LOGO = { seven: 'seven', family: 'family', super: 'hualian' };
+const logo = id => LOGO[id] ? '/assets/shops/' + LOGO[id] + '.svg' : '';
 const SHOPS = KINDS.reduce((all, k) => all.concat(k[3]), []);
 // what the runner does if something is sold out
 const SOLD_OUT = [
@@ -30,7 +33,7 @@ const cents = n => Math.round(Number(n) * 100);
 
 function kinds(sel, zh) { return KINDS.map(([id, z, e]) => ({ id, label: zh ? z : e, icon: KIND_ICON[id], on: id === sel })); }
 // the named shops of one kind; a chip is on while the name box says its name (in either language)
-function shops(kind, name, zh) { const k = KINDS.find(x => x[0] === kind), n = shopName(name).toLowerCase(); return k ? k[3].map(([id, z, e]) => ({ id, label: zh ? z : e, mark: MARK[id][0], tint: MARK[id][1], on: !!n && (n === z.toLowerCase() || n === e.toLowerCase()) })) : []; }
+function shops(kind, name, zh) { const k = KINDS.find(x => x[0] === kind), n = shopName(name).toLowerCase(); return k ? k[3].map(([id, z, e]) => ({ id, label: zh ? z : e, mark: MARK[id][0], tint: MARK[id][1], logo: logo(id), on: !!n && (n === z.toLowerCase() || n === e.toLowerCase()) })) : []; }
 function shopLabel(id, zh) { const s = SHOPS.find(x => x[0] === id); return s ? (zh ? s[1] : s[2]) : ''; }
 // what the student typed, safe for the title (no list separators or colons); a known shop shows in the reader's language
 function shopName(v) { return String(v || '').replace(/[,，、·:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); }
@@ -38,7 +41,7 @@ function known(name) { const n = shopName(name).toLowerCase(); return n ? SHOPS.
 function badge(name, kind, zh) {
   const n = shopName(name); if (!n) return null;
   const k = known(n), kd = KINDS.find(x => k ? x[3].some(s => s[0] === k[0]) : x[0] === kind);
-  return { mark: k ? MARK[k[0]][0] : n.charAt(0).toUpperCase(), tint: k ? MARK[k[0]][1] : 'b', label: k ? (zh ? k[1] : k[2]) : n, kind: kd ? (zh ? kd[1] : kd[2]) : '' };
+  return { mark: k ? MARK[k[0]][0] : n.charAt(0).toUpperCase(), tint: k ? MARK[k[0]][1] : 'b', logo: k ? logo(k[0]) : '', label: k ? (zh ? k[1] : k[2]) : n, kind: kd ? (zh ? kd[1] : kd[2]) : '' };
 }
 const pickShop = (sel, zh) => { const n = shopName(sel && sel.shopName), k = known(n); return k ? (zh ? k[1] : k[2]) : n || shopLabel(sel && sel.shop, zh); };
 function soldOuts(sel, zh) { return SOLD_OUT.map(([id, z, e]) => ({ id, label: zh ? z : e.charAt(0).toUpperCase() + e.slice(1), on: id === sel })); }
