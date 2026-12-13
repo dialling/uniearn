@@ -99,7 +99,9 @@ const MODES = [['take', '找人送我', 'Get a ride'], ['together', '找人同�
 const HEADS = { take: ['拼车·找人送我：', 'Car pool · Get a ride: '], together: ['拼车·找同路：', 'Car pool · Go together: '] };
 const MAX_SEATS = 4, MAX_WANTED = 3;
 const mode = m => (m === 'together' ? 'together' : 'take');
-const modes = (sel, zh) => MODES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: mode(sel) === id }));
+// 2026-12-13 (user): Go together is coming soon, like Group buy, until carpoolFree is on (docs/carpool-server.md)
+const soon = m => mode(m) === 'together' && !require('./feature-flags').carpoolFree;
+const modes = (sel, zh) => MODES.map(([id, cn, en]) => ({ id, label: zh ? cn : en, soon: soon(id), on: mode(sel) === id }));
 const place = s => String(s || '').replace(/[·→:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
 // 2026-12-10 (user): Take me to asks how: by car, by e-bike, or either. An e-bike carries one person, so E-bike and
 // Either allow one person; Car allows up to 4.
@@ -144,4 +146,4 @@ function seenFrom(text, orderCampus, viewerCampus, zh) {
   const p = PLACES[key], listed = p.campus.some(x => x[1] === s || x[2] === s);
   return listed ? onCampus(label, key, zh) : label;
 }
-module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };
+module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, soon, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };

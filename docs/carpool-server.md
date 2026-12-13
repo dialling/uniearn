@@ -26,7 +26,7 @@ The server should:
 3. Pay nobody at confirmation (no settlement, no platform fee).
 4. Allow `free: true` only for car pool Go together titles, so other tasks cannot be posted for free.
 
-Then turn `carpoolFree` on.
+Then turn `carpoolFree` on. Until then the form shows Go together as Coming soon (2026-12-13, user).
 
 ## Rides between SIP and Taicang (2026-12-13, needs the server)
 The user wants these rides in both campuses' Jobs. The app already loads the other campus's pending orders and
