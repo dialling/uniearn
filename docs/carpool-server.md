@@ -40,5 +40,6 @@ A runner accepts with `{ campus: <the runner's campus> }`, so for these rides th
 2. Return the ride to its runner in `GET /api/orders/mine` and `GET /api/trips`, whichever campus is asked for.
 
 A ride is between the campuses when the title starts with `Car pool ·` / `拼车·` and its From or To is
-`TC campus` / `太仓校区` on a SIP order, or `SIP campus` / `园区校区` on a Taicang order.
+on the campus the order was not posted on: the campus itself (`TC campus` / `太仓校区` on a SIP order, `SIP campus` /
+`园区校区` on a Taicang order), or a place there (`Dorm 3, TC campus` / `太仓校区 3号宿舍`).
 If this is not live at release, set `carpoolBothCampuses` to false in `utils/feature-flags.js`.

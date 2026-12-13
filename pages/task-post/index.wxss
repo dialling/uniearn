@@ -403,6 +403,12 @@
 .cp-groups{margin-top:22rpx}
 .cp-groups .tp-seg-item{display:flex;flex-direction:column;align-items:center;gap:6rpx;padding:14rpx 8rpx 12rpx;line-height:1.25}
 .cp-group-icon{width:56rpx;height:56rpx}
+.cp-places.cp-places-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cp-input.cp-input-long{font-size:26rpx}
+.cp-sides{display:flex;align-items:center;gap:12rpx;margin-top:20rpx}
+.cp-sides-name{flex:1;font-size:25rpx;font-weight:650;color:#4c5148}
+.cp-side{min-height:68rpx;box-sizing:border-box;display:flex;align-items:center;padding:0 24rpx;border:2rpx solid #e3e0d6;border-radius:34rpx;background:#fff;font-size:25rpx;font-weight:650;color:#4c5148}
+.cp-side.on{border-color:#1d3fae;background:#eef2ff;color:#1d3fae}
 .cp-when{margin-bottom:20rpx}
 .cp-places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12rpx;margin-top:16rpx}
 .cp-places.cp-places-wide{grid-template-columns:repeat(2,minmax(0,1fr))}

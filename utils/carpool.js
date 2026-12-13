@@ -31,9 +31,40 @@ const campusKey = c => (c === 'taicang' ? 'taicang' : 'sip');
 const group = g => (GROUPS.some(x => x[0] === g) ? g : 'dorm');
 const groups = (sel, zh) => GROUPS.map(([id, cn, en, icon]) => ({ id, icon, label: zh ? cn : en, on: group(sel) === id }));
 const places = campus => { const p = PLACES[campusKey(campus)]; return p.dorm.concat(p.campus, p.off); };
-// the tiles of one group; a chosen place is marked as the pick-up or the destination
-const tiles = (campus, g, from, to, zh) => PLACES[campusKey(campus)][group(g)].map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, role: place(from) === label ? 'from' : place(to) === label ? 'to' : '' }; });
-const far = (campus, from, to) => places(campus).some(p => FAR[campusKey(campus)].includes(p[0]) && [p[1], p[2]].some(l => l === place(from) || l === place(to)));
+// 2026-12-13 (user): Dorms and Campus ask SIP or TC first, then show that campus's places
+const CAMPUS_NAMES = { sip: ['园区校区', 'SIP campus'], taicang: ['太仓校区', 'TC campus', 'Taicang campus'] };
+const otherCampus = c => (campusKey(c) === 'sip' ? 'taicang' : 'sip');
+const sides = (sel, zh) => ['sip', 'taicang'].map(id => ({ id, label: CAMPUS_NAMES[id][zh ? 0 : 1], on: sel === id }));
+const onCampus = (label, key, zh) => (zh ? CAMPUS_NAMES[key][0] + ' ' + label : label + ', ' + CAMPUS_NAMES[key][1]);
+// what a tapped place writes in the box; a dorm or building on the other campus carries that campus's name, because
+// the order itself only says the campus it was posted on
+function value(campus, id, zh) {
+  const own = places(campus).find(p => p[0] === id);
+  if (own) return zh ? own[1] : own[2];
+  const key = otherCampus(campus), there = PLACES[key].dorm.concat(PLACES[key].campus).find(p => p[0] === id);
+  return there ? onCampus(zh ? there[1] : there[2], key, zh) : '';
+}
+// the tiles of one group (none until SIP or TC is chosen); a chosen place is marked as the pick-up or the destination
+function tiles(campus, g, side, from, to, zh) {
+  const kind = group(g), list = kind === 'off' ? PLACES[campusKey(campus)].off : side ? PLACES[campusKey(side)][kind] : [];
+  return list.map(([id, cn, en]) => { const v = value(campus, id, zh); return { id, label: zh ? cn : en, role: place(from) === v ? 'from' : place(to) === v ? 'to' : '' }; });
+}
+// "Wenyuan, SIP campus" / "园区校区 文缘" → the place and its campus
+function splitCampus(text) {
+  const s = String(text || '');
+  for (const key of Object.keys(CAMPUS_NAMES)) for (const n of CAMPUS_NAMES[key]) {
+    if (s.endsWith(', ' + n)) return { name: s.slice(0, -n.length - 2), key };
+    if (s.startsWith(n + ' ')) return { name: s.slice(n.length + 1), key };
+  }
+  return null;
+}
+// is this end of the ride on the campus the order was not posted on?
+const isThere = (campus, text) => { const key = otherCampus(campus), s = splitCampus(text); return CAMPUS_NAMES[key].includes(String(text || '')) || !!(s && s.key === key); };
+function far(campus, from, to) {
+  const a = place(from), b = place(to);
+  if (isThere(campus, a) !== isThere(campus, b)) return true;
+  return places(campus).some(p => FAR[campusKey(campus)].includes(p[0]) && !['sip', 'tc'].includes(p[0]) && [p[1], p[2]].some(l => l === a || l === b));
+}
 // the saved dorm as a pick-up: Taicang "3号楼" → Dorm 3, SIP "D01" → Wenyuan D01
 function dormPlace(code, zh) {
   const s = String(code || '').trim(), n = s.match(/^([1-7])号楼$/);
@@ -44,6 +75,8 @@ function dormPlace(code, zh) {
 // a listed place in the reader's language; a typed place stays as it is
 const ALL = places('taicang').concat(places('sip'), [['dorm', '宿舍区', 'Dorm area'], ['gate', '校门口', 'Campus gate']]);
 function relabel(text, zh) {
+  const there = splitCampus(text);
+  if (there) return onCampus(relabel(there.name, zh), there.key, zh);
   const s = String(text || ''), hit = ALL.find(p => p[1] === s || p[2] === s);
   if (hit) return zh ? hit[1] : hit[2];
   const m = s.match(/^(\S+) ([A-D]\d\d)$/), area = m && AREAS.find(a => a[1] === m[1] || a[2] === m[1]);
@@ -94,18 +127,17 @@ function parse(t) {
   const parts = s.replace(/^(Car pool · (Get a ride|Take me to|Go together): |拼车·(找人送我|送我去|找同路)：|Car pool: |拼车：)/, '').split(' · '), route = (parts[0] || '').split(' → ');
   return { mode: m, from: route[0] || '', to: route[1] || '', when: parts[1] || '', vehicle: parts.length > 3 ? parts[2] : '', seats: parts.length > 2 ? parts[parts.length - 1] : '' };
 }
-// 2026-12-13 (user): a ride between the two campuses: one end is the campus the order was not posted on
-const CAMPUS_NAMES = { sip: ['园区校区', 'SIP campus'], taicang: ['太仓校区', 'TC campus', 'Taicang campus'] };
+// 2026-12-13 (user): a ride between the two campuses: one end is on the campus the order was not posted on
 function betweenCampuses(r) {
   if (!require('./feature-flags').carpoolBothCampuses || !r) return false;
-  const p = parse(r.title), other = CAMPUS_NAMES[campusKey(r.campusId) === 'sip' ? 'taicang' : 'sip'];
-  return !!p && (other.includes(p.from) || other.includes(p.to));
+  const p = parse(r.title);
+  return !!p && (isThere(r.campusId, p.from) || isThere(r.campusId, p.to));
 }
 // a runner on the other campus reads "Dorm 3, TC campus": the place alone does not say which campus it is on
 function seenFrom(text, orderCampus, viewerCampus, zh) {
   const key = campusKey(orderCampus), label = relabel(text, zh), s = String(text || '');
   if (key === campusKey(viewerCampus)) return label;
   const p = PLACES[key], listed = p.dorm.concat(p.campus).some(x => x[1] === s || x[2] === s) || /^\S+ [A-D]\d\d$/.test(s);
-  return !listed ? label : zh ? CAMPUS_NAMES[key][0] + ' ' + label : label + ', ' + CAMPUS_NAMES[key][1];
+  return listed ? onCampus(label, key, zh) : label;
 }
-module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };
+module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };

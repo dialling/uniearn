@@ -62,7 +62,7 @@ assert.ok(fs.existsSync('docs/carpool-server.md'));
 // 2026-12-13 (user): rides on campus, off campus and between the campuses: Dorms / Campus / Off campus, per campus
 assert.deepEqual(c.groups('campus', false).map(g => g.label + (g.on ? '*' : '')), ['Dorms', 'Campus*', 'Off campus']);
 for (const g of c.groups('dorm', false)) assert.ok(fs.existsSync('assets/icons3d/' + g.icon + '.svg'), g.icon); // 2026-12-13 (user): an icon on each tab
-const names = (campus, g, zh) => c.tiles(campus, g, '', '', zh).map(p => p.label);
+const names = (campus, g, zh) => c.tiles(campus, g, campus, '', '', zh).map(p => p.label);
 assert.deepEqual(names('taicang', 'dorm', false), ['Dorm 1', 'Dorm 2', 'Dorm 3', 'Dorm 4', 'Dorm 5', 'Dorm 6', 'Dorm 7']);
 assert.deepEqual(names('taicang', 'campus', false), ['Building A', 'Building B', 'Building C', 'Building D', 'Building E', 'Building F', 'Building G', 'Building H']);
 assert.deepEqual(names('taicang', 'off', false), ['SIP campus', 'Taicang Station', 'Taicang South Station', 'Suzhou Center', 'Shanghai Hongqiao']);
@@ -84,6 +84,19 @@ assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).err
   tap('sip'); assert.deepEqual(got(), ['SIP campus', 'Building D'], 'fills the empty box');
   page._carFocus = 'carFrom'; tap('d5'); assert.deepEqual(got(), ['Dorm 5', 'Building D'], 'a tapped box is changed even when it is filled');
   tap('hq'); assert.deepEqual(got(), ['Dorm 5', 'Shanghai Hongqiao'], 'then the destination');
+  tap('hq'); tap('wenyuan'); assert.deepEqual(got(), ['Dorm 5', 'Wenyuan, SIP campus'], 'a place on the other campus says so');
+  tap('wenyuan'); assert.deepEqual(got(), ['Dorm 5', ''], 'and can be cleared');
+}
+{ // 2026-12-13 (user): Dorms and Campus ask SIP or TC before the places show
+  assert.deepEqual([c.tiles('taicang', 'dorm', '', '', '', false).length, c.tiles('taicang', 'campus', '', '', '', false).length, c.tiles('taicang', 'off', '', '', '', false).length], [0, 0, 5]);
+  assert.deepEqual(c.sides('taicang', false).map(x => x.label + (x.on ? '*' : '')), ['SIP campus', 'TC campus*']);
+  assert.deepEqual(c.tiles('taicang', 'campus', 'sip', 'Dorm 3', 'North gate, SIP campus', false).map(p => p.label + p.role), ['North gateto', 'South gate', 'East gate']);
+  for (const own of ['sip', 'taicang']) for (const side of ['sip', 'taicang']) for (const g of ['dorm', 'campus']) for (const zh of [true, false]) for (const p of c.tiles(own, g, side, '', '', zh)) { const v = c.value(own, p.id, zh); assert.equal(c.place(v), v, 'fits the box: ' + v); assert.equal(c.relabel(c.relabel(v, !zh), zh), v, 'both languages: ' + v); }
+  assert.deepEqual([c.far('taicang', 'Dorm 3', 'Wenyuan, SIP campus'), c.far('taicang', 'Wenyuan, SIP campus', 'North gate, SIP campus'), c.far('sip', '文缘 D01', '太仓校区 D栋')], [true, false, true]);
+  const r = (from, to, campusId) => ({ campusId, title: c.title({ from, to, at, seats: 1 }, false) });
+  assert.ok(c.betweenCampuses(r('Dorm 3', 'Wenyuan, SIP campus', 'taicang')) && c.betweenCampuses(r('Wenyuan D01', 'Building D, TC campus', 'sip')) && !c.betweenCampuses(r('Dorm 3', 'Building D, TC campus', 'taicang')));
+  assert.equal(c.seenFrom('Wenyuan, SIP campus', 'taicang', 'sip', true), '园区校区 文缘');
+  assert.ok(w.includes('bindtap="carSidePick"') && j.includes('\n carSidePick(e){'));
 }
 assert.ok(w.includes('bindtap="carGroupPick"') && w.includes('data-value="now" bindtap="carNowPick"') && w.includes('data-value="later" bindtap="carNowPick"') && j.includes('\n carGroupPick(e){') && j.includes('\n carNowPick(e){'));
 assert.ok(j.includes('if(this.data.car&&this.data.carNow){const c=') && j.includes('if(a.car&&!a.carNow){const r='), 'Now is worked out again on posting');
