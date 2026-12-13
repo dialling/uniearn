@@ -95,3 +95,7 @@ Use the trial version on a real phone, with small real payments, on a student an
 3. What are the **SIP teaching building names**? Car pool only lists the three SIP gates for now.
 
 To click through the design without WeChat, run `npm run preview` and open http://127.0.0.1:4180.
+
+The simulated server in this branch is an older version than the one used for testing, so the preview is good for checking
+the design, not the order rules. Campus separation, booking times, rides between campuses and problem reports may behave
+differently there. Use the real server for those.
