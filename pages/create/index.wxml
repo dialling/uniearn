@@ -71,5 +71,4 @@
 </view>
 <yuni-assistant topic="parcel-post" intro="{{ui['Upload your pickup screenshot or paste the SMS, and Iʼll read the station and codes for you.']}}" floating="{{mode==='request' && category==='parcel'}}"/>
 
-<coach-tip name="parcel" when="{{category==='parcel' && mode==='request' && !tripId}}"/>
 </view>
