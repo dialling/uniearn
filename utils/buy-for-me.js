@@ -65,7 +65,7 @@ function title(sel, zh) {
   if (!shop || !list.length || (paid ? !code(sel.code) : l <= 0)) return '';
   const where = shop;
   const what = list.map(x => x.name + ' ×' + x.qty + (x.pic ? (zh ? '（图' + x.pic + '）' : ' (photo ' + x.pic + ')') : '')).join(zh ? '、' : ', ');
-  if (paid) return (zh ? '帮我买 · ' + where + '：' : 'Buy for me · ' + where + ': ') + what + (zh ? ' · 已下单' : ' · already ordered');
+  if (paid) return jobName(true, zh) + ' · ' + where + (zh ? '：' : ': ') + what + (zh ? ' · 已下单' : ' · already ordered');
   return zh ? '帮我买 · ' + where + '：' + what + ' · 最多花 ¥' + money(l) + ' · 缺货：' + rule
     : 'Buy for me · ' + where + ': ' + what + ' · spend up to ¥' + money(l) + ' · if sold out: ' + rule;
 }
@@ -81,7 +81,9 @@ function missing(sel, hasDoor, zh) {
 }
 
 // reading a Buy for me order back (either language), for the runner and the student
-const HEAD = /^\s*(?:Buy for me|帮我买)\s*·\s*/;
+const HEAD = /^\s*(?:Buy for me|Pick up for me|帮我买|帮我取)\s*·\s*/;
+// 2026-12-13 (user): when the student already ordered, the job is called Pick up for me; the runner buys nothing
+const jobName = (paid, zh) => paid ? (zh ? '帮我取' : 'Pick up for me') : (zh ? '帮我买' : 'Buy for me');
 const isBuy = t => isPaid(t) || (HEAD.test(String(t || '')) && /(?:spend up to|最多花) ¥\d/.test(String(t || '')));
 function parse(t, zh, reward) {
   const s = String(t || '');
@@ -101,7 +103,7 @@ function parse(t, zh, reward) {
     items: list.map((x, i) => ({ ...x, id: i, picText: x.pic ? (zh ? '图' + x.pic : 'Photo ' + x.pic) : '' })),
     count: list.reduce((n, x) => n + x.qty, 0),
     limit: l, limitText: money(l), fee, feeText: money(fee),
-    paid, soldOut: paid ? '' : ruleId, soldOutText: paid ? '' : soldOutLabel(ruleId, zh)
+    paid, name: jobName(paid, zh), soldOut: paid ? '' : ruleId, soldOutText: paid ? '' : soldOutLabel(ruleId, zh)
   };
 }
 

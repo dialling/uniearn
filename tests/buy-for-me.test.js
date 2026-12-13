@@ -186,7 +186,7 @@ console.log('shops ok');
   const jw = fs.readFileSync('pages/jobs/index.wxml', 'utf8'), jj = fs.readFileSync('pages/jobs/index.js', 'utf8');
   assert.ok(jj.includes("buy=task&&rs.length===1&&rs[0].service==='buy'?require('../../utils/buy-for-me').parse(rs[0].title,zh,rs[0].reward):null"));
   assert.ok(jj.includes("buyFee:buy?Number(buy.fee).toFixed(2):''"), 'the card price is the runner fee');
-  assert.ok(jw.includes("{{item.buy?item.buyFee:item.total}}") && jw.includes("'Up to ¥'+item.buyLimit+', paid back'") && jw.includes("(zh?'已下单':'Already ordered'):(zh?'你先垫付':'You pay first')") && !jw.includes('+ items up to'), 'fee big, who pays the shop is labelled');
+  assert.ok(jw.includes("{{item.buy?item.buyFee:item.total}}") && jw.includes("{{zh?'另付商品，最多 ¥':'+ items up to ¥'}}{{item.buyLimit}}"), 'fee big, spend limit under it');
   assert.ok(jw.includes('<block wx:elif="{{item.buy}}"><view class="nj-a"><text class="job-route-origin">{{item.buyShop}}</text><text class="nj-buy-count">{{item.buyCount}}</text></view>'), 'shop to the door route');
   assert.ok(jw.includes('class="nj-buy-list">{{item.buyList}}</view>'));
   assert.equal((jw.match(/item\.buy\?'market':item\.trash\?'trash'/g) || []).length, 2, 'cart icon on the card and the Done row');
@@ -194,7 +194,7 @@ console.log('shops ok');
   const p = b.parse('Buy for me · FamilyMart: Water ×2, Bread ×1, Oreo ×1, Tissues ×1 · spend up to ¥30 · if sold out: similar is fine', false, 32);
   assert.deepEqual([p.shop, p.items.length, p.fee, p.limitText], ['FamilyMart', 4, 2, '30']);
   const tw = fs.readFileSync('pages/task/index.wxml', 'utf8');
-  assert.equal(tw.split("(buyInfo?(zh?'帮我买':'Buy for me'):laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?").length - 1, 3, 'posted pop-up says Buy for me, not Trash run');
+  assert.equal(tw.split("(buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?").length - 1, 3, 'posted pop-up says Buy for me, not Trash run');
   console.log('hall card ok');
 }
 
@@ -216,8 +216,8 @@ console.log('shops ok');
 {
   const sel = { shopName: 'Molly Tea', items: [{ name: 'Jasmine milk', qty: 2 }], paid: true, code: ' A128 ', limit: '50' };
   const en = b.title(sel, false), zh = b.title(sel, true);
-  assert.equal(en, 'Buy for me · Molly Tea: Jasmine milk ×2 · already ordered');
-  assert.equal(zh, '帮我买 · 茉莉奶白：Jasmine milk ×2 · 已下单');
+  assert.equal(en, 'Pick up for me · Molly Tea: Jasmine milk ×2 · already ordered');
+  assert.equal(zh, '帮我取 · 茉莉奶白：Jasmine milk ×2 · 已下单');
   assert.ok(!/A128/.test(en + zh), 'the pickup number stays off the public title');
   assert.equal(b.title({ ...sel, code: ' ' }, false), '', 'no number, no post');
   assert.equal(b.missing({ ...sel, code: '' }, true, false), 'Add the pickup number');
@@ -226,7 +226,8 @@ console.log('shops ok');
   assert.equal(b.missing(sel, true, false), '');
   assert.equal(b.code('12, 34'), '12 34', 'a comma would split the number on the order');
   for (const t of [en, zh]) { const p = b.parse(t, false, 3); assert.ok(b.isBuy(t) && b.isPaid(t)); assert.deepEqual([p.shop, p.items.length, p.paid, p.limit, p.feeText, b.settle(p, 0)], ['Molly Tea', 1, true, 0, '3', null]); }
-  const usual = b.title({ ...sel, paid: false }, false); assert.ok(!b.isPaid(usual)); assert.equal(b.parse(usual, false, 53).paid, false);
+  assert.deepEqual([b.parse(en, false, 3).name, b.parse(en, true, 3).name, b.parse(en.replace('Pick up', 'Buy'), false, 3).name], ['Pick up for me', '帮我取', 'Pick up for me'], 'posts made before the rename read the same');
+  const usual = b.title({ ...sel, paid: false }, false); assert.ok(!b.isPaid(usual)); assert.deepEqual([b.parse(usual, false, 53).paid, b.parse(usual, false, 53).name], [false, 'Buy for me']);
   const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8'), tj = fs.readFileSync('pages/task/index.js', 'utf8');
   assert.ok(w.includes('data-value="paid" bindtap="buyPaidPick"') && w.includes('data-field="buyCode" bindinput="buyField"') && j.includes(' buyPaidPick('));
   assert.ok(j.includes('a.buy&&a.buyPaid?{codes:[') && tj.includes('if(paid&&!photo)return ui.toast('), 'number travels as pickup_code; the door photo is required');

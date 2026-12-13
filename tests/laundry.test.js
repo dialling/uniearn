@@ -182,7 +182,7 @@ page.trashUse(null); assert.equal(page.data.postLabel, 'Add your dorm address');
     assert.ok(i > 0 && j > i && /<\/view>\r?\n <\/view>$/.test(tw.slice(i, j).trimEnd()), 'contact row closes before the service title'); }
   // 2026-12-08 flow check: the posted pop-up names Laundry, and the runnerʼs finish question is about the laundry and the photo
   { const tw = read('pages/task/index.wxml'), tj = read('pages/task/index.js');
-    assert.ok(tw.includes("(buyInfo?(zh?'帮我买':'Buy for me'):laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run')") && tw.includes("icons3d/{{serviceIcon||'task'}}.svg"), 'posted pop-up names the service');
+    assert.ok(tw.includes("(buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run')") && tw.includes("icons3d/{{serviceIcon||'task'}}.svg"), 'posted pop-up names the service');
     assert.ok(tj.includes("this.data.laundryInfo?(zh?'同学会看到你的照片，然后确认完成。':'The student sees your photo, then confirms.')"), 'finish question for laundry'); }
   // 2026-12-07 (user): posting with such an address asks menʼs / womenʼs dorms once, saves it, and blocks the post without an answer
   { const da = require('../utils/dorm-gender-ask'), saved = [], routes = { list: () => [{ id: 'b', destinationType: 'dorm', dorm: '3号楼', room: '43', dormGender: '' }], save: x => saved.push(x) };

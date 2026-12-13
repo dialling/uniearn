@@ -44,7 +44,7 @@ assert.ok(reqWxml.includes(`<text wx:if="{{item.gym}}" class="hint">{{zh?'帮订
 assert.ok(runnerWxml.includes(`<text>{{order.gym?(zh?'帮订场 · ':'Help book · '):''}}{{order.status}}</text>`),'runner card: Help book · status');
 const taskX=read('pages/task/index.wxml'),postX=read('pages/task-post/index.wxml');
 assert.ok(taskX.includes(`gymSlip?(zh?'健身券 · 帮订场':'Gym coupon · Help book')`),'task page head, like "Task · Offline help"');
-assert.ok(taskX.includes(`<view class="task-ticket-type"><image class="task-ticket-type-icon" mode="aspectFit" src="/assets/icons3d/{{serviceIcon}}.svg"/>{{buyInfo?(zh?'帮我买':'Buy for me'):laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'帮订场':'Help book')`));
+assert.ok(taskX.includes(`<view class="task-ticket-type"><image class="task-ticket-type-icon" mode="aspectFit" src="/assets/icons3d/{{serviceIcon}}.svg"/>{{buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'帮订场':'Help book')`));
 assert.ok(taskX.includes(`gymSlip?(zh?'健身券':'Gym coupon'):ui.badge`));
 assert.ok(postX.includes(`gym?(zh?'健身券':'Gym coupon'):ui.title`)&&postX.includes(`'Help book · Out of coupons?`),'post form: short title, Help book in the line under it');
 // task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
