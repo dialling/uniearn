@@ -26,7 +26,7 @@ const PLACES = {
 };
 // trips too long for an e-bike
 const FAR = { taicang: ['sip', 'szc', 'hq'], sip: ['tc', 'hq'] };
-const GROUPS = [['dorm', '宿舍', 'Dorms', 'home'], ['campus', '校内', 'Campus', 'campus'], ['off', '校外', 'Off campus', 'city']];
+const GROUPS = [['dorm', '宿舍', 'Dorms', 'home'], ['campus', '校内', 'Campus', 'campus'], ['off', '校外', 'Off campus', 'roadtrip']];
 const campusKey = c => (c === 'taicang' ? 'taicang' : 'sip');
 const group = g => (GROUPS.some(x => x[0] === g) ? g : 'dorm');
 const groups = (sel, zh) => GROUPS.map(([id, cn, en, icon]) => ({ id, icon, label: zh ? cn : en, on: group(sel) === id }));
