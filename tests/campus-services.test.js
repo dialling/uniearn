@@ -47,5 +47,9 @@ assert.equal(flags.tcNoFilter,true);assert.equal(svc.noFilter('taicang'),true);a
 assert.ok(wxml.includes(`<view wx:if="{{!hideFilter}}" id="filter" class="filter-trigger`));assert.ok(wxml.includes(`<view wx:if="{{filtersOpen && !hideFilter}}" class="filter-panel">`));
 assert.ok(wxml.includes(`id="type-chips" class="nj-rail"`)&&wxml.includes('bindtap="onTypeFilter"'));
 {const steps=require('../utils/app-guide').steps('en',false);assert.equal(steps[1].target,'#filter');
- assert.deepEqual(svc.guideSteps(steps,false,false),steps);const g=svc.guideSteps(steps,true,false);assert.equal(g[1].target,'#type-chips');assert.equal(g[0].target,steps[0].target);assert.ok(svc.guideSteps(steps,true,true)[1].text.includes('外卖'));}
+ assert.deepEqual(svc.guideSteps(steps,false,false),steps);const g=svc.guideSteps(steps,true,false);assert.equal(g[1].target,'#type-chips');assert.equal(g[0].target,steps[0].target);assert.ok(svc.guideSteps(steps,true,true)[1].text.includes('外卖'));
+ // 2026-12-13: with the service grid the guide points at the grid, and the + step is about trips
+ const t=svc.guideSteps(steps,true,false,true);assert.equal(t.length,5);assert.equal(t[1].target,'#svc-grid');assert.match(t[2].text,/start a trip/);assert.ok(require('fs').readFileSync(require('path').join(__dirname,'../pages/jobs/index.wxml'),'utf8').includes('id="svc-grid"'));
+ // and it never mentions things the app no longer has
+ const all=JSON.stringify(['en','zh'].flatMap(l=>[true,false].flatMap(e=>require('../utils/app-guide').steps(l,e))))+JSON.stringify(require('../utils/coach').steps('parcel','en'));assert.doesNotMatch(all,/near me|附近新任务|Nobody has posted|Yuni reads|dorm and room in Me/);}
 console.log('Taicang service grid: 8 tiles open real pages, Taicang only, service text still needs the student\'s words.');

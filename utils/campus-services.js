@@ -37,8 +37,13 @@ const thousands = n => { const d = String(Math.floor(Number(n) || 0)); let out =
 // 2026-12-06: no Filter button on Taicang (switch: feature-flags tcNoFilter). Only the type chips choose what shows, so any
 // gender, dorm area, building or time filter left over from before is cleared and cannot hide jobs unseen.
 const noFilter = campusId => !!require('./feature-flags').tcNoFilter && campusId === 'taicang';
-// with no Filter button, the guide's "find jobs" step points at the type chips instead
-function guideSteps(steps, hideFilter, zh) {
+// 2026-12-13: with the service grid, the guide shows the grid (instead of the filter) and what else + can do;
+// with no Filter button and no grid, the "find jobs" step points at the type chips
+function guideSteps(steps, hideFilter, zh, grid) {
+  if (grid) return steps.map(s => s.target === '#filter'
+    ? { ...s, target: '#svc-grid', title: zh ? '需要什么，点一下' : 'Pick what you need', text: zh ? '外卖、快递、扔垃圾、洗衣服、购物、拼车…… 点一个服务就能发布。' : 'Takeaway, parcels, trash, laundry, shopping, car pool and more. Tap a service to post it.' }
+    : /nav-plus/.test(s.target)
+      ? { ...s, title: zh ? '正好要出门？' : 'Going out anyway?', text: zh ? '点击「＋」发起行程，同学把订单加进来，顺路赚点零花钱。在这里也可以发布代取或其他需求。' : 'Tap + to start a trip. Classmates add their orders and you earn on the way. You can also post a pick-up or any task here.' } : s);
   if (!hideFilter) return steps;
   return steps.map(s => s.target === '#filter' ? { ...s, target: '#type-chips', text: zh ? '点任务类型，只看外卖、快递或其他任务。' : 'Tap a type to see only takeaway, parcels or other tasks.' } : s);
 }
