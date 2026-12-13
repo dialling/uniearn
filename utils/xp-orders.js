@@ -110,7 +110,8 @@ function bodyOf(data) {
     campus: orderCampus,
     type: data.night ? 'night' : (TYPE[data.category] || 'other'),
     title: titleOf(data),
-    description: String(data.note || '').slice(0, 200),
+    // 2026-12-13: the parcel page keeps "Note for the runner" in description; only note was sent, so the runner never got it
+    description: String((data.category === 'parcel' && data.description) || data.note || '').slice(0, 200),
     pickup_location: String(data.pickupPoint || data.station || ''),
     delivery_location: addressLine(data),
     destination_type: data.destinationType === 'place' ? 'place' : 'dorm',
@@ -143,9 +144,11 @@ function bodyOf(data) {
     body.user_coupon_id = couponNum;
   }
   if (data.category === 'parcel') {
-    if (data.parcelSize) body.size = String(data.parcelSize);
+    // Same as main (b63d15f): the server calls the biggest size xlarge
+    const toServerSize = (k) => (k === 'oversized' ? 'xlarge' : String(k || ''));
+    if (data.parcelSize) body.size = toServerSize(data.parcelSize);
     if (Array.isArray(data.parcelItems)) {
-      body.size_items = data.parcelItems.reduce((acc, it) => { acc[it.size] = (acc[it.size] || 0) + 1; return acc; }, {});
+      body.size_items = data.parcelItems.reduce((acc, it) => { const k = toServerSize(it.size); if (k) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
       body.pickup_code = data.parcelItems.map(it => it.code).filter(Boolean).join(',');
     }
   }
@@ -257,10 +260,17 @@ function toRequest(order, opts = {}) {
   const codes = order.pickup_code
     ? String(order.pickup_code).split(',').map(s => s.trim()).filter(Boolean)
     : (category === 'takeout' ? [''] : []);
-  const sizeItems = order.size_items && typeof order.size_items === 'object' ? order.size_items : null;
+  const fromServerSize = (k) => (k === 'xlarge' ? 'oversized' : String(k || ''));
+  const rawSizeItems = order.size_items && typeof order.size_items === 'object' ? order.size_items : null;
+  const sizeItems = rawSizeItems ? Object.keys(rawSizeItems).reduce((acc, k) => {
+    const ck = fromServerSize(k);
+    if (ck) acc[ck] = (acc[ck] || 0) + (Number(rawSizeItems[k]) || 0);
+    return acc;
+  }, {}) : null;
+  const orderSize = fromServerSize(order.size);
   const big = sizeItems
     ? (Number(sizeItems.large || 0) + Number(sizeItems.oversized || 0))
-    : (['large', 'oversized'].includes(order.size) ? 1 : 0);
+    : (['large', 'oversized'].includes(orderSize) ? 1 : 0);
   // 2026-11-27: count parcels from size_items when the server sends them. The hall hides pickup codes from other
   // runners, so counting codes showed "1 box" for a 6-parcel order.
   const sizedTotal = sizeItems ? Object.values(sizeItems).reduce((n, v) => n + (Number(v) || 0), 0) : 0;
@@ -273,8 +283,8 @@ function toRequest(order, opts = {}) {
         const cnt = Math.max(0, Math.floor(Number(sizeItems[k]) || 0));
         for (let i = 0; i < cnt; i++) out.push({ size: k, code: codes[idx++] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
       }
-    } else if (order.size) {
-      const sz = orderKeys.includes(order.size) ? order.size : 'small';
+    } else if (orderSize) {
+      const sz = orderKeys.includes(orderSize) ? orderSize : 'small';
       const cnt = Math.max(1, codes.length);
       for (let i = 0; i < cnt; i++) out.push({ size: sz, code: codes[i] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
     }
@@ -1234,9 +1244,9 @@ async function runAct(action, payload = {}) {
     store.update(s => { s.profile = { ...s.profile, loggedOut: true }; });
     return { ok: true, local: true };
   }
-  if (action === 'raise') throw Error('加价需要服务端接口（当前未提供）');
+  if (action === 'raise') throw Error(say('暂时不能加价', 'You canʼt raise the offer yet'));
   if (action === 'collectCoupon' || action === 'invite') throw Error('优惠券/邀请需要服务端接口（当前未提供）');
-  throw Error('该操作尚未接入西浦跑后端：' + action);
+  throw Error(say('这个功能暂时不能用', 'This isnʼt available yet'));
 }
 function uploadFileSize(filePath) {
   try {

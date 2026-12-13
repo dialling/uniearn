@@ -180,3 +180,6 @@ page{background:#f2f1ec}.journey-page{background:#f2f1ec;padding:30rpx 28rpx 75r
 .journey-details-title.rq-fold.rq-fold-open{margin-bottom:13rpx}
 .rq-fold-chev{flex:none;width:14rpx;height:14rpx;margin:0 6rpx 8rpx;border-right:4rpx solid #8a877e;border-bottom:4rpx solid #8a877e;transform:rotate(45deg);transition:var(--ue-transition,transform .2s ease)}
 .rq-fold-chev.open{transform:rotate(-135deg);margin:8rpx 6rpx 0}
+
+/* 2026-12-13: no offer buttons above the total (feature-flags extraOffer) */
+.rq-offer .rq-bill.no-offer{margin-top:0;padding-top:0;border-top:0}

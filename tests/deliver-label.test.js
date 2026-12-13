@@ -7,7 +7,7 @@ assert.equal(label({deadline:'23:59',deliveryDate:tomorrow},now,false),'Deliver 
 assert.equal(label({deadline:'23:59',deliveryDate:tomorrow},now,true),'明天送达');
 assert.equal(label({deadline:'13:00',deliveryDate:today},now,true),'中午前送达');
 assert.equal(label({deadline:'20:30',deliveryDate:today},now,false),'Deliver by 20:30');
-assert.equal(label({},now,false),'Deliver tonight');
+assert.equal(label({},now,false),'','no time known: say nothing');
 const create=require('node:fs').readFileSync(require('node:path').join(__dirname,'../pages/create/index.js'),'utf8');
 assert.match(create,/id:'evening',zh:'今天晚上',en:'Night'/);
 console.log('deliver-label ok');

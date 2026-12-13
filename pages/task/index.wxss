@@ -454,3 +454,6 @@ button.tk-confirm::after{border:none}
 .page-dark .by-shot-name{color:#9fd9b8}
 .page-dark .by-shot-sub{color:#8fb3a0}
 .page-dark .by-shot-tag{background:#3a2a1c;color:#f3a46d}
+
+/* 2026-12-13: no offer buttons above the total (feature-flags extraOffer) */
+.task-page .task-offer-v2 .tk-bill.no-offer{margin-top:0;padding-top:0;border-top:0}

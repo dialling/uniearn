@@ -146,4 +146,6 @@ function seenFrom(text, orderCampus, viewerCampus, zh) {
   const p = PLACES[key], listed = p.campus.some(x => x[1] === s || x[2] === s);
   return listed ? onCampus(label, key, zh) : label;
 }
-module.exports = { enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, soon, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };
+// 2026-12-13: a ride leaves the Jobs hall once its time has passed, like Laundry and Gym coupon
+const past = (r, now = Date.now()) => !!r && isCarpool(r.title) && Number(r.dueAt) > 0 && Number(r.dueAt) <= now;
+module.exports = { past, enabled, VEHICLES, vehicle, vehicles, vehicleText, maxSeats, groups, group, places, sides, value, tiles, far, dormPlace, relabel, betweenCampuses, seenFrom, nowAt, stamp, MODES, mode, modes, soon, MAX_WANTED, MAX_SEATS, place, seats, label, seatText, title, missing, isCarpool, parse, days: laundry.days, check, when: laundry.when };

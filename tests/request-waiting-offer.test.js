@@ -8,8 +8,8 @@ const at = s => { const i = xml.indexOf(s); assert.ok(i >= 0, 'missing ' + s); r
 assert.ok(xml.indexOf('journey-offer-panel') < 0, 'no offer panel inside the ticket any more');
 assert.match(xml, /<view wx:if="\{\{request\.isMine && request\.status==='waiting'\}\}" class="flow-card offer-card rq-offer">/);
 assert.match(xml, /class="rq-head-icon" mode="aspectFit" src="\/assets\/icons3d\/bolt\.svg"/);
-assert.ok(at('class="offer-options"') < at('class="rq-bill"') && at('class="rq-bill"') < at('class="offer-footer"'), 'pills, total, cancel');
-assert.ok(!xml.slice(at('class="rq-bill"'), at('class="offer-footer"')).includes('serviceFee'), 'no service fee row');
+assert.ok(at('class="offer-options"') < at('class="rq-bill ') && at('class="rq-bill ') < at('class="offer-footer"'), 'pills, total, cancel');
+assert.ok(!xml.slice(at('class="rq-bill '), at('class="offer-footer"')).includes('serviceFee'), 'no service fee row');
 assert.match(xml, /class="offer-cancel" hover-class="offer-cancel-press" bindtap="cancel">\{\{cancelWindow\.button\}\}/);
 assert.match(xml, /request\.isMine && request\.status!=='waiting' && \(request\.status==='taken'\|\|request\.status==='collected'\|\|cancelWindow\.phase!=='hidden'\)\}\}" class="journey-ticket-footer"/, 'ticket footer only after acceptance');
 assert.match(xml, /cancelWindow\.phase!=='hidden' && !\(request\.isMine && request\.status==='waiting'\)\}\}" class="flow-card cancel-window-card"/, 'one cancel button while waiting');
