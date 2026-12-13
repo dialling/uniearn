@@ -79,7 +79,7 @@
   </block>
   <!-- 2026-12-07 Laundry (user screenshots of the campus laundry app): the student picks the exact programs, with the machine
        prices, so the runner just runs them. One wash and/or one dry; Drum clean is an add-on to a wash. Low heat has no price yet. -->
-  <view wx:if="{{laundry}}" class="flow-card tp-card">
+  <view wx:if="{{laundry}}" id="tipLaundry" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/laundry.svg"/><text>{{zh?'选洗衣程序':'Choose the programs'}}</text></view>
    <!-- 2026-12-07 (user picked design C): Wash and Dry headings with their 3D icon, then price pills that wrap;
         the "Fully dry" suggestion (High + Medium) is a button under the dry pills; the chosen programs' times show underneath -->
@@ -129,7 +129,7 @@
    <view wx:if="{{laundryDay}}" class="lt-time {{laundryTimeInvalid?'invalid':''}} {{laundryAt&&!laundryTimeFocus?'set':''}}"><view class="lt-seq"><text class="{{laundryDigits.length>=1?'filled':''}}">{{laundryD1}}</text><text class="{{laundryDigits.length>=2?'filled':''}}">{{laundryD2}}</text><text class="lt-colon">:</text><text class="{{laundryDigits.length>=3?'filled':''}}">{{laundryD3}}</text><text class="{{laundryDigits.length>=4?'filled':''}}">{{laundryD4}}</text></view><input always-embed class="lt-input" type="number" maxlength="4" value="{{laundryDigits}}" focus="{{laundryTimeFocus}}" bindfocus="startLaundryTime" bindinput="inputLaundryTime" bindblur="blurLaundryTime" confirm-type="done" aria-label="{{zh?'四位上门时间':'Four-digit pickup time'}}"/></view>
    <view class="tp-note {{laundryTimeError?'lt-error':''}}">{{laundryTimeError?laundryTimeError:laundryWhen?(zh?'跑手会在 '+laundryWhen+' 到你门口取走洗衣篮。':'Pickup '+laundryWhen+'. Your runner comes to your door to take the basket.'):(zh?'输入跑手上门的时间，至少 30 分钟后。洗衣中心 24 小时开放，几点都可以。':'Type when your runner should come, at least 30 minutes from now. The laundry centre is open 24 hours.')}}</view>
   </view>
-  <view class="flow-card tp-card">
+  <view id="tipTrashNote" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/note.svg"/><text>{{buy?(zh?'给跑手的备注':'Note for your runner'):(zh?'照片或备注':'Photo or note')}}</text><text wx:if="{{buy && !note && !buyNoteOpen}}" class="tr-change" role="button" bindtap="buyNoteAdd">{{zh?'+ 添加':'+ Add'}}</text><text wx:else class="tr-need {{photos.length||note||laundry||buy?'ok':''}}">{{(photos.length&&!buy)||note?(zh?'已填写':'Added'):laundry||buy?(zh?'选填':'Optional'):(zh?'至少填一项':'Add one')}}</text></view>
    <view wx:if="{{!buy && !photos.length}}" class="tp-photo-add tr-photo-add" hover-class="tp-press" role="button" bindtap="handlePhoto"><image src="/assets/icons/camera-white.svg" mode="aspectFit"/><text>{{buy?(zh?'加一张商品图片':'Add a photo of the product'):laundry?(zh?'拍一下洗衣篮':'Add a photo of the basket'):(zh?'拍一下垃圾袋':'Add a photo of the bags')}}</text><text class="tp-photo-count">0/3</text></view>
    <block wx:elif="{{!buy}}"><view class="pg-grid tp-photos"><view wx:for="{{photos}}" wx:key="*this" class="pg-tile" data-index="{{index}}" bindtap="previewPhoto"><image class="pg-img" src="{{item}}" mode="aspectFill"/><view class="pg-x" data-index="{{index}}" catchtap="removePhoto">×</view></view><view wx:if="{{photos.length<3}}" class="pg-add-square" hover-class="pg-add-press" aria-label="{{zh?'继续添加图片':'Add another photo'}}" bindtap="handlePhoto"><text class="pg-add-plus">+</text></view></view></block>
@@ -139,7 +139,7 @@
  </block>
  <!-- 2026-12-06 Gym coupon: sports centre first, then sport, day and time; the slip shows exactly what the runner books -->
  <block wx:elif="{{gym}}">
-  <view class="flow-card tp-card">
+  <view id="tipGym" class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/gym.svg"/><text>{{zh?'在哪个体育馆？':'Which sports centre?'}}</text></view>
    <view class="gy-centres" role="radiogroup" aria-label="{{zh?'体育馆':'Sports centre'}}">
     <view wx:for="{{gymCentres}}" wx:key="id" class="gy-centre {{gymCentre===item.id?'on':''}}" role="radio" aria-checked="{{gymCentre===item.id}}" aria-label="{{item.label}}" hover-class="gy-press" data-field="centre" data-value="{{item.id}}" bindtap="gymPick">
@@ -315,5 +315,11 @@
   <button class="btn tp-go" disabled="{{!agreed||busy||!validTitle||!validPrice||!deadlineReady||(trash&&!photos.length&&!note)}}" loading="{{busy}}" bindtap="post">{{postLabel}}</button>
  </view>
 </view>
+<!-- 2026-12-13 (user): first-time tips on the Taicang service pages (utils/coach.js) -->
+<coach-tip wx:if="{{trash}}" name="trash" when="{{true}}"/>
+<coach-tip wx:elif="{{laundry}}" name="laundry" when="{{true}}"/>
+<coach-tip wx:elif="{{gym}}" name="gym" when="{{true}}"/>
+<coach-tip wx:elif="{{buy}}" name="buy" when="{{true}}"/>
+<coach-tip wx:elif="{{car}}" name="carpool" when="{{true}}"/>
 <yuni-assistant topic=""/>
 </view>

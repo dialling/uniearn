@@ -24,6 +24,23 @@ const TIPS = {
   ],
   parcel: [
     { target: '.notice-upload', pose: 'look', zh: ['上传截图就行', '上传驿站短信或取件 App 的截图，就不用手动输入取件码，选好驿站即可。只有接单的跑手能看到。'], en: ['Just upload a screenshot', 'Add a screenshot of the station SMS or app and you donʼt have to type the pickup codes. Just choose the station. Only the runner who takes your order sees them.'] }
+  ],
+  // 2026-12-13 (user): Taicang's service pages. Each tip explains the one thing people could misread, never the post button.
+  trash: [
+    { target: '#tipTrashNote', pose: 'look', zh: ['让跑手认出你的垃圾', '拍张照片或写一句备注，二选一就行。垃圾已经放在门外？勾选照片下面那一行就行。'], en: ['Help your runner find the bags', 'Add a photo or a short note. One is enough. Bags already outside? Just tick the line under the photo button.'] }
+  ],
+  laundry: [
+    { target: '#tipLaundry', pose: 'think', zh: ['先洗，再烘干', '洗衣选一个，烘干可以多选。标的价格是洗衣机和烘干机的费用，跑腿费在下面另外填。'], en: ['Pick a wash, then a dry', 'Choose one wash and as many dry programs as you need. The prices are for the machines. You set your runnerʼs pay further down.'] }
+  ],
+  gym: [
+    { target: '#tipGym', pose: 'think', zh: ['帮你订场，不是卖券', '选体育馆、运动和时间。还有券的同学在西浦 App 帮你订好，再把预约二维码发给你。'], en: ['You get a booking, not a coupon', 'Choose the centre, sport and time. A student with coupons left books it in the XJTLU app and sends you the QR code.'] }
+  ],
+  buy: [
+    { target: '.by-paid', pose: 'think', zh: ['已经下单了吗？', '跑手去买：写好清单和商品最多花多少。我已下单：你已在店里的 App 付过钱，填上取餐号，跑手只需帮你取。'], en: ['Already ordered or not?', 'Runner buys it: write your list and the most to spend on it. Already ordered: you paid in the shopʼs app, so add the pickup number and the runner just collects it.'] }
+  ],
+  carpool: [
+    { target: '.cp-groups', pose: 'go', zh: ['点一下就能选地点', '选宿舍、校内或校外，再点一个地点，它会填进空的格子。宿舍和校内要先选园区或太仓校区。'], en: ['Tap to choose your places', 'Pick Dorms, Campus or Off campus, then tap a place to fill the empty box. For dorms and campus, choose SIP or TC first.'] },
+    { target: '.cp-when', pose: 'wave', zh: ['现在走，还是晚点走？', '「现在」大约 10 分钟后来接你。想晚点走，选日期再输入时间。'], en: ['Leaving now or later?', 'Now means a pickup in about 10 minutes. To leave later, pick a day and type the time.'] }
   ]
 };
 const who = () => { const p = store.get().profile || {}; return p.accountId || 'local'; };
