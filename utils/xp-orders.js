@@ -142,11 +142,16 @@ function bodyOf(data) {
     body.user_coupon_id = couponNum;
   }
   if (data.category === 'parcel') {
+    const toServerSize = (k) => (k === 'oversized' ? 'xlarge' : String(k || ''));
     // A return keeps the same fields (pickup_location = station, delivery_location = dorm); only the direction flips.
     if (data.parcelReturn) body.parcel_direction = 'return';
-    if (data.parcelSize) body.size = String(data.parcelSize);
+    if (data.parcelSize) body.size = toServerSize(data.parcelSize);
     if (Array.isArray(data.parcelItems)) {
-      body.size_items = data.parcelItems.reduce((acc, it) => { acc[it.size] = (acc[it.size] || 0) + 1; return acc; }, {});
+      body.size_items = data.parcelItems.reduce((acc, it) => {
+        const k = toServerSize(it.size);
+        if (k) acc[k] = (acc[k] || 0) + 1;
+        return acc;
+      }, {});
       body.pickup_code = data.parcelItems.map(it => it.code).filter(Boolean).join(',');
     }
   }
@@ -255,24 +260,31 @@ function toRequest(order, opts = {}) {
   const codes = order.pickup_code
     ? String(order.pickup_code).split(',').map(s => s.trim()).filter(Boolean)
     : (category === 'takeout' ? [''] : []);
-  const sizeItems = order.size_items && typeof order.size_items === 'object' ? order.size_items : null;
+  const fromServerSize = (k) => (k === 'xlarge' ? 'oversized' : String(k || ''));
+  const rawSizeItems = order.size_items && typeof order.size_items === 'object' ? order.size_items : null;
+  const sizeItems = rawSizeItems ? Object.keys(rawSizeItems).reduce((acc, k) => {
+    const ck = fromServerSize(k);
+    if (ck) acc[ck] = (acc[ck] || 0) + (Number(rawSizeItems[k]) || 0);
+    return acc;
+  }, {}) : null;
+  const orderSize = fromServerSize(order.size);
   const big = sizeItems
     ? (Number(sizeItems.large || 0) + Number(sizeItems.oversized || 0))
-    : (['large', 'oversized'].includes(order.size) ? 1 : 0);
+    : (['large', 'oversized'].includes(orderSize) ? 1 : 0);
   // 2026-11-27: count parcels from size_items when the server sends them. The hall hides pickup codes from other
   // runners, so counting codes showed "1 box" for a 6-parcel order.
   const sizedTotal = sizeItems ? Object.values(sizeItems).reduce((n, v) => n + (Number(v) || 0), 0) : 0;
+  const orderKeys = ['small', 'medium', 'large', 'oversized'];
   const parcelItems = category === 'parcel' ? (() => {
     const out = [];
-    const orderKeys = ['small', 'medium', 'large', 'oversized'];
     if (sizeItems && sizedTotal > 0) {
       let idx = 0;
       for (const k of orderKeys) {
         const cnt = Math.max(0, Math.floor(Number(sizeItems[k]) || 0));
         for (let i = 0; i < cnt; i++) out.push({ size: k, code: codes[idx++] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
       }
-    } else if (order.size) {
-      const sz = orderKeys.includes(order.size) ? order.size : 'small';
+    } else if (orderSize) {
+      const sz = orderKeys.includes(orderSize) ? orderSize : 'small';
       const cnt = Math.max(1, codes.length);
       for (let i = 0; i < cnt; i++) out.push({ size: sz, code: codes[i] || '', pickupPoint: STATION_FROM_ZH[order.pickup_location] || order.pickup_location || '' });
     }
@@ -364,6 +376,7 @@ function toRequest(order, opts = {}) {
     codes,
     small,
     big,
+    ...(category === 'parcel' && orderKeys.includes(orderSize) ? { parcelSize: orderSize } : {}),
     ...(parcelItems && parcelItems.length ? { parcelItems } : {}),
     collected,
     arrived: !!order.arrived,

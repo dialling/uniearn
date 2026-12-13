@@ -201,7 +201,59 @@ function loadPage(rel) {
     global.wx.showModal = origShowModal;
   }
 
-  console.log('Task refund/online/editTask and wallet net-out tests passed');
+  // 5. Oversized parcel maps cleanly between frontend 'oversized' and backend 'xlarge'
+  const catalog = require('../utils/catalog');
+  const oversizedBody = xpOrders.bodyOf({
+    category: 'parcel',
+    parcelSize: 'oversized',
+    parcelItems: [{ size: 'oversized', code: '11', pickupPoint: '翰林妈妈驿站' }],
+    station: '翰林妈妈驿站',
+    dorm: 'D01',
+    room: '301',
+    phone: '13800138000',
+  });
+  assert.equal(oversizedBody.size, 'xlarge');
+  assert.deepEqual(oversizedBody.size_items, { xlarge: 1 });
+
+  const fromXlarge = xpOrders.toRequest({
+    id: 2013,
+    type: 'express',
+    campus: 'sip',
+    status: 'pending',
+    payment_status: 'paid',
+    reward: 1000,
+    size: 'xlarge',
+    size_items: { xlarge: 1 },
+    pickup_location: '翰林妈妈驿站',
+    delivery_location: 'D01 301',
+    pickup_code: '11',
+    publisher_id: 160,
+  }, { defaultMine: true });
+  assert.equal(fromXlarge.parcelSize, 'oversized');
+  assert.equal(fromXlarge.big, 1);
+  assert.equal(fromXlarge.small, 0);
+  assert.equal(fromXlarge.parcelItems.length, 1);
+  assert.equal(fromXlarge.parcelItems[0].size, 'oversized');
+  assert.equal(catalog.sizeId(fromXlarge), 'oversized');
+  assert.equal(catalog.label(fromXlarge), 'Extra large × 1');
+
+  const fromXlargeOnlySize = xpOrders.toRequest({
+    id: 2014,
+    type: 'express',
+    campus: 'sip',
+    status: 'pending',
+    payment_status: 'paid',
+    reward: 1000,
+    size: 'xlarge',
+    pickup_location: '翰林妈妈驿站',
+    delivery_location: 'D01 301',
+    publisher_id: 160,
+  }, { defaultMine: true });
+  assert.equal(fromXlargeOnlySize.parcelSize, 'oversized');
+  assert.equal(fromXlargeOnlySize.big, 1);
+  assert.equal(fromXlargeOnlySize.parcelItems[0].size, 'oversized');
+
+  console.log('Task refund/online/editTask, wallet net-out, and oversized parcel tests passed');
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;
