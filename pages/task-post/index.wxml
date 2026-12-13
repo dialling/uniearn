@@ -205,18 +205,28 @@
     <view class="cp-field cp-to {{carTo?'filled':''}}"><text class="cp-tag">{{zh?'去':'To'}}</text><input always-embed class="cp-input" value="{{carTo}}" data-field="carTo" bindinput="carField" bindfocus="carFocus" maxlength="24" placeholder="{{zh?'要去哪里':'Where to'}}" placeholder-class="ue-ph" aria-label="{{zh?'目的地':'Destination'}}"/></view>
     <view class="cp-swap" role="button" aria-label="{{zh?'交换上车地点和目的地':'Swap pick-up and destination'}}" hover-class="gy-press" bindtap="carSwap"><view class="cp-swap-up"/><view class="cp-swap-down"/></view>
    </view>
-   <view class="cp-places" aria-label="{{zh?'常用地点':'Popular places'}}">
-    <view wx:for="{{carPlaces}}" wx:key="id" class="cp-place {{item.role?'is-'+item.role:''}}" role="button" aria-pressed="{{!!item.role}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carPick"><view wx:if="{{item.role}}" class="cp-place-dot"/><text>{{item.label}}</text></view>
+   <!-- 2026-12-13 (user): rides on campus, off campus and between the campuses: three groups, one shown at a time -->
+   <view class="tp-seg cp-groups" role="tablist" aria-label="{{zh?'地点类型':'Kind of place'}}">
+    <view wx:for="{{carGroups}}" wx:key="id" class="tp-seg-item {{item.on?'on':''}}" role="tab" aria-selected="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carGroupPick">{{item.label}}</view>
    </view>
-   <view class="tp-note cp-places-note">{{zh?'点一个地点填进空的格子，再点一次取消。':'Tap a place to fill the empty box. Tap it again to clear it.'}}</view>
+   <view class="cp-places {{carGroup==='off'?'cp-places-wide':''}}" aria-label="{{zh?'常用地点':'Popular places'}}">
+    <view wx:for="{{carPlaces}}" wx:key="id" class="cp-place {{item.id==='gate'?'cp-place-long':''}} {{item.role?'is-'+item.role:''}}" role="button" aria-pressed="{{!!item.role}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carPick"><view wx:if="{{item.role}}" class="cp-place-dot"/><text>{{item.label}}</text></view>
+   </view>
+   <view class="tp-note cp-places-note">{{zh?'不在上面？直接在格子里写。点一下已选的地点可以取消。':'Not listed? Type it in the box. Tap a chosen place to clear it.'}}</view>
   </view>
   <view class="flow-card tp-card">
    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{carMode==='together'?(zh?'什么时候出发？':'When do you leave?'):(zh?'几点来接你？':'When should they pick you up?')}}</text></view>
+   <view class="tp-seg cp-when" role="radiogroup" aria-label="{{zh?'出发时间':'Time to leave'}}">
+    <view class="tp-seg-item {{carNow?'on':''}}" role="radio" aria-checked="{{carNow}}" hover-class="gy-press" data-value="now" bindtap="carNowPick">{{zh?'现在':'Now'}}</view>
+    <view class="tp-seg-item {{carNow?'':'on'}}" role="radio" aria-checked="{{!carNow}}" hover-class="gy-press" data-value="later" bindtap="carNowPick">{{zh?'选时间':'Pick a time'}}</view>
+   </view>
+   <block wx:if="{{!carNow}}">
    <view class="gy-days" role="radiogroup" aria-label="{{zh?'日期':'Day'}}">
     <view wx:for="{{carDays}}" wx:key="key" class="gy-day {{carDay===item.key?'on':''}} {{item.open?'':'off'}}" role="radio" aria-checked="{{carDay===item.key}}" aria-disabled="{{!item.open}}" hover-class="{{item.open?'gy-press':'none'}}" data-value="{{item.key}}" bindtap="carDayPick"><text class="gy-day-top">{{item.top}}</text><text class="gy-day-num">{{item.num}}</text></view>
    </view>
    <view wx:if="{{carDay}}" class="lt-time {{carTimeInvalid?'invalid':''}} {{carAt&&!carTimeFocus?'set':''}}"><view class="lt-seq"><text class="{{carDigits.length>=1?'filled':''}}">{{carD1}}</text><text class="{{carDigits.length>=2?'filled':''}}">{{carD2}}</text><text class="lt-colon">:</text><text class="{{carDigits.length>=3?'filled':''}}">{{carD3}}</text><text class="{{carDigits.length>=4?'filled':''}}">{{carD4}}</text></view><input always-embed class="lt-input" type="number" maxlength="4" value="{{carDigits}}" focus="{{carTimeFocus}}" bindfocus="startCarTime" bindinput="inputCarTime" bindblur="blurCarTime" confirm-type="done" aria-label="{{zh?'四位出发时间':'Four-digit time to leave'}}"/></view>
-   <view class="tp-note {{carTimeError?'lt-error':''}}">{{carTimeError?carTimeError:carWhen?(carMode==='together'?(zh?'出发时间：'+carWhen:'Leaving '+carWhen):(zh?'接你时间：'+carWhen:'Pickup '+carWhen)):(zh?'输入时间，例如 1530，至少 30 分钟后。':'Type a time, like 1530, at least 30 minutes from now.')}}</view>
+   </block>
+   <view class="tp-note {{carTimeError&&!carNow?'lt-error':''}}">{{carNow?(zh?'大约 10 分钟后，'+carWhen+'。':'In about 10 minutes: '+carWhen+'.'):carTimeError?carTimeError:carWhen?(carMode==='together'?(zh?'出发时间：'+carWhen:'Leaving '+carWhen):(zh?'接你时间：'+carWhen:'Pickup '+carWhen)):(zh?'输入时间，例如 1530，至少 30 分钟后。':'Type a time, like 1530, at least 30 minutes from now.')}}</view>
    <!-- 2026-12-10 (user): Take me to: by car, by e-bike, or either -->
    <view wx:if="{{carMode!=='together'}}" class="cp-ride">
     <text class="cp-seats-name">{{zh?'怎么送':'Ride by'}}</text>

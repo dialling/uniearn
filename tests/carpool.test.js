@@ -27,17 +27,16 @@ assert.equal(c.place(' Gate · A → B: x '), 'Gate A B x', 'title separators ar
 assert.deepEqual((p => [p.mode, p.from, p.to, p.seats])(c.parse(t)), ['take', 'Campus gate', 'Shanghai Hongqiao', '2 people']);
 assert.deepEqual((p => [p.mode, p.from, p.to, p.seats])(c.parse(g)), ['together', 'A', 'B', 'looking for 2']);
 assert.ok(c.isCarpool(g) && c.isCarpool('Car pool: an older post') && !c.isCarpool('Laundry: x'));
-assert.equal(c.chips(c.TO, 'Taicang Station', false).filter(x => x.on).length, 1);
 // the page
 const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFileSync('pages/task-post/index.js', 'utf8');
 assert.ok(w.includes('<block wx:elif="{{car}}">'));
-for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places"', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
+for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places ', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
 assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
 assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
 assert.ok(w.indexOf('icons3d/carpool.svg') > w.indexOf('class="cp-rides"'), 'the car only in the Ride by tiles; the route card uses the map');
 assert.ok(j.includes("if(sv&&require('../../utils/carpool').enabled(sv.id))this.carInit();"));
-assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',"), 'Take me to first');
+assert.ok(j.includes("carInit(){this._carVehicleSet=false;this._carFocus='';this.setData({car:true,carMode:'take',"), 'Take me to first');
 assert.ok(j.includes("if(a.car)orderData.dueAt=a.carAt;"), 'the ride time is the due time');
 assert.ok(j.includes("a.car?(zh?'发布拼车 · ¥':'Post car pool · ¥')"));
 for (const h of ['carModePick', 'carField', 'carPick', 'carSwap', 'carSeat', 'carNoteAdd', 'carDayPick', 'startCarTime', 'inputCarTime', 'blurCarTime']) assert.ok(j.includes('\n ' + h + '('), h);
@@ -60,27 +59,33 @@ assert.equal(require('../utils/feature-flags').carpoolFree, false, 'stays off un
 assert.ok(w.includes("<view wx:if=\"{{car && carMode==='together'}}\" class=\"flow-card tp-card cp-free\">") && w.includes('<view wx:else class="flow-card task-fee-card tp-card">'), 'free card replaces the price card');
 assert.ok(fs.readFileSync('utils/xp-orders.js', 'utf8').includes('if (data.free === true) { body.price_cents = 0; body.unit_reward_cents = 0; body.free = true; }'));
 assert.ok(fs.existsSync('docs/carpool-server.md'));
-// 2026-12-10 (user): Go together lists SIP campus and TC campus first, in both rows; Take me to does not
-assert.deepEqual(c.fromList('together').slice(0, 2).map(p => p[2]), ['SIP campus', 'TC campus']);
-assert.deepEqual(c.toList('together').slice(0, 2).map(p => p[1]), ['园区校区', '太仓校区']);
-assert.ok(!c.fromList('take').some(p => p[0] === 'sip') && !c.toList('take').some(p => p[0] === 'tc'));
-assert.equal(c.label(c.toList('together'), 'tc', false), 'TC campus');
-assert.deepEqual(c.toList('together')[2], ['szc', '苏州中心', 'Suzhou Center'], 'Suzhou Center after the campuses');
-// 2026-12-10 (user, redesign): one set of places (no clipped rows); a chosen place is marked as the pick-up or the destination
-assert.ok(j.includes("carPlaces:c.placeChips(a.carMode,a.carFrom,a.carTo,a.zh)"));
-assert.deepEqual(c.places('together').map(p => p[0]), ['sip', 'tc', 'szc', 'gate', 'dorm', 'tcs', 'tcss', 'hq'], 'no duplicates; Suzhou city removed 2026-12-10 (user)');
-assert.deepEqual(c.placeChips('together', 'SIP campus', 'TC campus', false).slice(0, 3).map(p => p.role), ['from', 'to', '']);
-{ // tapping a place: fills the empty box, then the next; tapping it again clears it
-  let data = { carMode: 'together', carFrom: '', carTo: '', zh: false };
-  const page = { data, _carFocus: '', setData(o, cb) { Object.assign(this.data, o); cb && cb(); }, carTitle() {} };
+// 2026-12-13 (user): rides on campus, off campus and between the campuses: Dorms / Campus / Off campus, per campus
+assert.deepEqual(c.groups('campus', false).map(g => g.label + (g.on ? '*' : '')), ['Dorms', 'Campus*', 'Off campus']);
+const names = (campus, g, zh) => c.tiles(campus, g, '', '', zh).map(p => p.label);
+assert.deepEqual(names('taicang', 'dorm', false), ['Dorm 1', 'Dorm 2', 'Dorm 3', 'Dorm 4', 'Dorm 5', 'Dorm 6', 'Dorm 7']);
+assert.deepEqual(names('taicang', 'campus', false), ['Building A', 'Building B', 'Building C', 'Building D', 'Building E', 'Building F', 'Building G', 'Building H', 'Campus gate']);
+assert.deepEqual(names('taicang', 'off', false), ['SIP campus', 'Taicang Station', 'Taicang South Station', 'Suzhou Center', 'Shanghai Hongqiao']);
+assert.deepEqual(names('sip', 'off', true), ['太仓校区', '苏州中心', '上海虹桥'], 'SIP students get the Taicang campus, not its stations');
+assert.deepEqual(names('sip', 'dorm', false), ['Wenyuan', 'Wenxing', 'Wencui', 'Wenhui']);
+for (const campus of ['sip', 'taicang']) { const ids = c.places(campus).map(p => p[0]); assert.equal(new Set(ids).size, ids.length, 'no duplicate places'); }
+assert.deepEqual([c.dormPlace('3号楼', false), c.dormPlace('3号楼', true), c.dormPlace('D01', false), c.dormPlace('D01', true), c.dormPlace('', false)], ['Dorm 3', '3号宿舍', 'Wenyuan D01', '文缘 D01', '']);
+assert.deepEqual([c.relabel('3号宿舍', false), c.relabel('Building D', true), c.relabel('文缘 D01', false), c.relabel('Dorm area', true), c.relabel('My aunt', true)], ['Dorm 3', 'D栋', 'Wenyuan D01', '宿舍区', 'My aunt']);
+assert.deepEqual([c.far('taicang', 'Dorm 3', 'Building D'), c.far('taicang', 'Dorm 3', 'SIP campus'), c.far('sip', '太仓校区', ''), c.far('sip', 'Wenyuan', 'Suzhou Center')], [false, true, true, false], 'a long trip is by car');
+{ const n = Date.parse('2026-12-13T15:21:30+08:00'); assert.equal(c.nowAt(n), Date.parse('2026-12-13T15:35:00+08:00'), 'Now: at least 10 minutes away, on a 5-minute mark'); }
+assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).error));
+{ // tapping a place: fills the first empty box, then the next; tapping it again clears it
+  const page = { data: { carMode: 'take', carCampus: 'taicang', carFrom: '', carTo: '', zh: false }, _carFocus: '', setData(o, cb) { Object.assign(this.data, o); cb && cb(); }, carTitle() {} };
   const src = j.split('\n').find(l => l.startsWith(' carPick(e){')).trim().replace(/^carPick\(e\)/, 'function(e)').replace(/,$/, '');
   const pick = new Function('require', 'return ' + src)(p => require(p.replace('../../', '../')));
-  const tap = id => pick.call(page, { currentTarget: { dataset: { value: id } } });
-  tap('sip'); tap('tc'); assert.deepEqual([page.data.carFrom, page.data.carTo], ['SIP campus', 'TC campus']);
-  tap('sip'); assert.deepEqual([page.data.carFrom, page.data.carTo], ['', 'TC campus'], 'tap again clears');
-  tap('szc'); assert.equal(page.data.carFrom, 'Suzhou Center', 'fills the empty box');
-  page._carFocus = 'carTo'; page.data.carTo = ''; tap('hq'); assert.equal(page.data.carTo, 'Shanghai Hongqiao', 'fills the box you were in');
+  const tap = id => pick.call(page, { currentTarget: { dataset: { value: id } } }), got = () => [page.data.carFrom, page.data.carTo];
+  tap('d3'); tap('bD'); assert.deepEqual(got(), ['Dorm 3', 'Building D']);
+  tap('d3'); assert.deepEqual(got(), ['', 'Building D'], 'tap again clears');
+  tap('sip'); assert.deepEqual(got(), ['SIP campus', 'Building D'], 'fills the empty box');
+  page._carFocus = 'carFrom'; tap('d5'); assert.deepEqual(got(), ['Dorm 5', 'Building D'], 'a tapped box is changed even when it is filled');
+  tap('hq'); assert.deepEqual(got(), ['Dorm 5', 'Shanghai Hongqiao'], 'then the destination');
 }
+assert.ok(w.includes('bindtap="carGroupPick"') && w.includes('data-value="now" bindtap="carNowPick"') && w.includes('data-value="later" bindtap="carNowPick"') && j.includes('\n carGroupPick(e){') && j.includes('\n carNowPick(e){'));
+assert.ok(j.includes('if(this.data.car&&this.data.carNow){const c=') && j.includes('if(a.car&&!a.carNow){const r='), 'Now is worked out again on posting');
 console.log('carpool ok');
 
 // 2026-12-10 (user): Take me to: by car, by e-bike, or either. An e-bike carries one person.
@@ -99,7 +104,7 @@ console.log('carpool ok');
   // the tile says how many people it takes; the counter shows only for Car (and Go together)
   assert.deepEqual(c.vehicles('car', false).map(v => v.cap), ['Up to 4', '1 person', '1 person']);
   assert.ok(w.includes(`<view wx:if="{{carMode==='together' || carVehicle==='car'}}" class="cp-seats">`) && w.includes('class="cp-ride-cap">{{item.cap}}') && w.includes('class="cp-ride-tick"'));
-  assert.ok(j.includes("carInit(){this.setData({car:true,carMode:'take',carVehicle:'either',") && j.includes('\n carVehiclePick(e){'));
+  assert.ok(j.includes("carInit(){this._carVehicleSet=false;this._carFocus='';this.setData({car:true,carMode:'take',carVehicle:'either',") && j.includes('\n carVehiclePick(e){'));
   // 2026-12-10 (user): 3D icon tiles; Either shows the car and the e-bike together
   assert.ok(w.includes('class="cp-rides"') && w.includes("src=\"/assets/icons3d/{{item.id==='car'?'carpool':'ebike'}}.svg\"") && w.includes('cp-ride-a') && w.includes('cp-ride-b'));
   assert.ok(fs.existsSync('assets/icons3d/ebike.svg') && !fs.existsSync('assets/icons3d/steering.svg'));
