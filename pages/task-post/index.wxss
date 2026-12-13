@@ -291,6 +291,7 @@
 .by-name-label{flex:none;font-size:24rpx;font-weight:750;color:#8a877e}
 .by-name-input{flex:1;min-width:0;height:88rpx;font-size:28rpx;font-weight:650;color:#1f231e}
 .page-dark .by-shop{background:#30362f;border-color:#454c44}
+.page-dark .by-logo{background:#fff;border-radius:14rpx}
 .page-dark .by-shop.on{background:#26304a;border-color:#7d9cf0}
 .page-dark .by-shop-name{color:#e3e6df}
 .page-dark .by-shop.on .by-shop-name{color:#c9d4ff}
