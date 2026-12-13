@@ -186,7 +186,7 @@ console.log('shops ok');
   const jw = fs.readFileSync('pages/jobs/index.wxml', 'utf8'), jj = fs.readFileSync('pages/jobs/index.js', 'utf8');
   assert.ok(jj.includes("buy=task&&rs.length===1&&rs[0].service==='buy'?require('../../utils/buy-for-me').parse(rs[0].title,zh,rs[0].reward):null"));
   assert.ok(jj.includes("buyFee:buy?Number(buy.fee).toFixed(2):''"), 'the card price is the runner fee');
-  assert.ok(jw.includes("{{item.buy?item.buyFee:item.total}}") && jw.includes("{{zh?'另付商品，最多 ¥':'+ items up to ¥'}}{{item.buyLimit}}"), 'fee big, spend limit under it');
+  assert.ok(jw.includes("{{item.buy?item.buyFee:item.total}}") && jw.includes("{{zh?'先垫最多 ¥'+item.buyLimit+'，会还你':'Pay up to ¥'+item.buyLimit+', get it back'}}") && !jw.includes('+ items up to'), 'fee big, what they pay first under it');
   assert.ok(jw.includes('<block wx:elif="{{item.buy}}"><view class="nj-a"><text class="job-route-origin">{{item.buyShop}}</text><text class="nj-buy-count">{{item.buyCount}}</text></view>'), 'shop to the door route');
   assert.ok(jw.includes('class="nj-buy-list">{{item.buyList}}</view>'));
   assert.equal((jw.match(/item\.buy\?'market':item\.trash\?'trash'/g) || []).length, 2, 'cart icon on the card and the Done row');
