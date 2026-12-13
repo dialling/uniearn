@@ -101,7 +101,8 @@ assert.deepEqual(b.shops('store', '', false).map(x => x.label), ['7-Eleven', 'Fa
 // 2026-12-13 (user): the supermarket is 世纪华联 and the three convenience shops show their logo
 assert.deepEqual(b.shops('store', '世纪华联', true).map(x => [x.label, x.on, x.logo]), [['7-11', false, '/assets/shops/seven.svg'], ['全家', false, '/assets/shops/family.svg'], ['世纪华联', true, '/assets/shops/hualian.svg']]);
 for (const s of b.shops('store', '', false)) assert.ok(require('fs').existsSync('.' + s.logo), s.logo);
-assert.equal(b.shops('campus', '', true)[0].logo, '', 'other shops keep their letter');
+assert.deepEqual(b.shops('campus', '', true).map(x => x.logo), ['/assets/shops/molly.svg', '/assets/shops/mcd.svg']);
+for (const s of b.shops('campus', '', false)) assert.ok(require('fs').existsSync('.' + s.logo), s.logo);
 assert.deepEqual(b.shops('campus', '', true).map(x => x.label), ['茉莉奶白', '麦当劳']);
 assert.deepEqual(b.shops('', '', false), [], 'no list before a kind is chosen');
 assert.deepEqual(b.shops('campus', " mcdonald's ", false).map(x => x.on), [false, true], 'typing a listed name lights its chip');

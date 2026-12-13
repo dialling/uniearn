@@ -15,8 +15,9 @@ const KINDS = [
 ];
 const KIND_ICON = { store: 'snacks', campus: 'takeout' };
 const MARK = { seven: ['7', 'g'], family: ['F', 'b'], super: ['H', 'o'], molly: ['M', 'g'], mcd: ['M', 'y'] };
-// 2026-12-13 (user): the three convenience shops show their logo; any other shop keeps its letter
-const LOGO = { seven: 'seven', family: 'family', super: 'hualian' };
+// 2026-12-13 (user): listed shops show their logo; a typed shop keeps its letter. Molly Tea uses its jasmine logo, not
+// the newer black four-petal flower: a court found that one infringes Louis Vuitton's trademark (July 2026, under appeal)
+const LOGO = { seven: 'seven', family: 'family', super: 'hualian', molly: 'molly', mcd: 'mcd' };
 const logo = id => LOGO[id] ? '/assets/shops/' + LOGO[id] + '.svg' : '';
 const SHOPS = KINDS.reduce((all, k) => all.concat(k[3]), []);
 // what the runner does if something is sold out
