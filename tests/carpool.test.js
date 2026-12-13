@@ -61,15 +61,16 @@ assert.ok(fs.readFileSync('utils/xp-orders.js', 'utf8').includes('if (data.free 
 assert.ok(fs.existsSync('docs/carpool-server.md'));
 // 2026-12-13 (user): rides on campus, off campus and between the campuses: Dorms / Campus / Off campus, per campus
 assert.deepEqual(c.groups('campus', false).map(g => g.label + (g.on ? '*' : '')), ['Dorms', 'Campus*', 'Off campus']);
+for (const g of c.groups('dorm', false)) assert.ok(fs.existsSync('assets/icons3d/' + g.icon + '.svg'), g.icon); // 2026-12-13 (user): an icon on each tab
 const names = (campus, g, zh) => c.tiles(campus, g, '', '', zh).map(p => p.label);
 assert.deepEqual(names('taicang', 'dorm', false), ['Dorm 1', 'Dorm 2', 'Dorm 3', 'Dorm 4', 'Dorm 5', 'Dorm 6', 'Dorm 7']);
-assert.deepEqual(names('taicang', 'campus', false), ['Building A', 'Building B', 'Building C', 'Building D', 'Building E', 'Building F', 'Building G', 'Building H', 'Campus gate']);
+assert.deepEqual(names('taicang', 'campus', false), ['Building A', 'Building B', 'Building C', 'Building D', 'Building E', 'Building F', 'Building G', 'Building H']);
 assert.deepEqual(names('taicang', 'off', false), ['SIP campus', 'Taicang Station', 'Taicang South Station', 'Suzhou Center', 'Shanghai Hongqiao']);
 assert.deepEqual(names('sip', 'off', true), ['太仓校区', '苏州中心', '上海虹桥'], 'SIP students get the Taicang campus, not its stations');
 assert.deepEqual(names('sip', 'dorm', false), ['Wenyuan', 'Wenxing', 'Wencui', 'Wenhui']);
 for (const campus of ['sip', 'taicang']) { const ids = c.places(campus).map(p => p[0]); assert.equal(new Set(ids).size, ids.length, 'no duplicate places'); }
 assert.deepEqual([c.dormPlace('3号楼', false), c.dormPlace('3号楼', true), c.dormPlace('D01', false), c.dormPlace('D01', true), c.dormPlace('', false)], ['Dorm 3', '3号宿舍', 'Wenyuan D01', '文缘 D01', '']);
-assert.deepEqual([c.relabel('3号宿舍', false), c.relabel('Building D', true), c.relabel('文缘 D01', false), c.relabel('Dorm area', true), c.relabel('My aunt', true)], ['Dorm 3', 'D栋', 'Wenyuan D01', '宿舍区', 'My aunt']);
+assert.deepEqual([c.relabel('3号宿舍', false), c.relabel('Building D', true), c.relabel('文缘 D01', false), c.relabel('Campus gate', true), c.relabel('Dorm area', true), c.relabel('My aunt', true)], ['Dorm 3', 'D栋', 'Wenyuan D01', '校门口', '宿舍区', 'My aunt']);
 assert.deepEqual([c.far('taicang', 'Dorm 3', 'Building D'), c.far('taicang', 'Dorm 3', 'SIP campus'), c.far('sip', '太仓校区', ''), c.far('sip', 'Wenyuan', 'Suzhou Center')], [false, true, true, false], 'a long trip is by car');
 { const n = Date.parse('2026-12-13T15:21:30+08:00'); assert.equal(c.nowAt(n), Date.parse('2026-12-13T15:35:00+08:00'), 'Now: at least 10 minutes away, on a 5-minute mark'); }
 assert.ok(/or choose Now$/.test(c.check(c.days(false)[0].key, '0000', false).error));

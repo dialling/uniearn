@@ -401,10 +401,11 @@
 .cp-swap-up::before{top:0;transform:rotate(45deg)}
 .cp-swap-down::after{bottom:0;transform:rotate(225deg)}
 .cp-groups{margin-top:22rpx}
+.cp-groups .tp-seg-item{display:flex;flex-direction:column;align-items:center;gap:6rpx;padding:14rpx 8rpx 12rpx;line-height:1.25}
+.cp-group-icon{width:56rpx;height:56rpx}
 .cp-when{margin-bottom:20rpx}
 .cp-places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12rpx;margin-top:16rpx}
 .cp-places.cp-places-wide{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cp-place.cp-place-long{grid-column:span 2}
 .cp-place{position:relative;display:flex;align-items:center;justify-content:center;gap:8rpx;min-height:80rpx;box-sizing:border-box;padding:8rpx 6rpx;border-radius:20rpx;text-align:center;background:#f6f5f1;border:2rpx solid transparent;color:#4c5148;font-size:24rpx;font-weight:650;line-height:1.25}
 .cp-place-dot{position:absolute;top:-6rpx;right:-6rpx;width:16rpx;height:16rpx;box-sizing:border-box;border-radius:50%}
 .cp-place.is-from{background:#f1f7f3;border-color:#1d6b47;color:#1d6b47}

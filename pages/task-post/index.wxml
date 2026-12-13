@@ -207,10 +207,10 @@
    </view>
    <!-- 2026-12-13 (user): rides on campus, off campus and between the campuses: three groups, one shown at a time -->
    <view class="tp-seg cp-groups" role="tablist" aria-label="{{zh?'地点类型':'Kind of place'}}">
-    <view wx:for="{{carGroups}}" wx:key="id" class="tp-seg-item {{item.on?'on':''}}" role="tab" aria-selected="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carGroupPick">{{item.label}}</view>
+    <view wx:for="{{carGroups}}" wx:key="id" class="tp-seg-item {{item.on?'on':''}}" role="tab" aria-selected="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carGroupPick"><image class="cp-group-icon" mode="aspectFit" src="/assets/icons3d/{{item.icon}}.svg"/><text>{{item.label}}</text></view>
    </view>
    <view class="cp-places {{carGroup==='off'?'cp-places-wide':''}}" aria-label="{{zh?'常用地点':'Popular places'}}">
-    <view wx:for="{{carPlaces}}" wx:key="id" class="cp-place {{item.id==='gate'?'cp-place-long':''}} {{item.role?'is-'+item.role:''}}" role="button" aria-pressed="{{!!item.role}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carPick"><view wx:if="{{item.role}}" class="cp-place-dot"/><text>{{item.label}}</text></view>
+    <view wx:for="{{carPlaces}}" wx:key="id" class="cp-place {{item.role?'is-'+item.role:''}}" role="button" aria-pressed="{{!!item.role}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="carPick"><view wx:if="{{item.role}}" class="cp-place-dot"/><text>{{item.label}}</text></view>
    </view>
    <view class="tp-note cp-places-note">{{zh?'不在上面？直接在格子里写。点一下已选的地点可以取消。':'Not listed? Type it in the box. Tap a chosen place to clear it.'}}</view>
   </view>

@@ -7,7 +7,7 @@ const enabled = serviceId => serviceId === 'carpool';
 // and one group shows at a time; the boxes stay editable for any other place. "Dorm 3", not "Building 3": the Taicang
 // teaching buildings are Building A-H, and the two are easy to mix up.
 const P = {
-  gate: ['gate', '校门口', 'Campus gate'], sip: ['sip', '园区校区', 'SIP campus'], tc: ['tc', '太仓校区', 'TC campus'],
+  sip: ['sip', '园区校区', 'SIP campus'], tc: ['tc', '太仓校区', 'TC campus'],
   tcs: ['tcs', '太仓站', 'Taicang Station'], tcss: ['tcss', '太仓南站', 'Taicang South Station'],
   szc: ['szc', '苏州中心', 'Suzhou Center'], hq: ['hq', '上海虹桥', 'Shanghai Hongqiao']
 };
@@ -15,7 +15,7 @@ const AREAS = [['wenyuan', '文缘', 'Wenyuan'], ['wenxing', '文星', 'Wenxing'
 const PLACES = {
   taicang: {
     dorm: [1, 2, 3, 4, 5, 6, 7].map(n => ['d' + n, n + '号宿舍', 'Dorm ' + n]),
-    campus: 'ABCDEFGH'.split('').map(x => ['b' + x, x + '栋', 'Building ' + x]).concat([P.gate]),
+    campus: 'ABCDEFGH'.split('').map(x => ['b' + x, x + '栋', 'Building ' + x]),
     off: [P.sip, P.tcs, P.tcss, P.szc, P.hq]
   },
   sip: {
@@ -26,10 +26,10 @@ const PLACES = {
 };
 // trips too long for an e-bike
 const FAR = { taicang: ['sip', 'szc', 'hq'], sip: ['tc', 'hq'] };
-const GROUPS = [['dorm', '宿舍', 'Dorms'], ['campus', '校内', 'Campus'], ['off', '校外', 'Off campus']];
+const GROUPS = [['dorm', '宿舍', 'Dorms', 'dorm'], ['campus', '校内', 'Campus', 'campus'], ['off', '校外', 'Off campus', 'train']];
 const campusKey = c => (c === 'taicang' ? 'taicang' : 'sip');
 const group = g => (GROUPS.some(x => x[0] === g) ? g : 'dorm');
-const groups = (sel, zh) => GROUPS.map(([id, cn, en]) => ({ id, label: zh ? cn : en, on: group(sel) === id }));
+const groups = (sel, zh) => GROUPS.map(([id, cn, en, icon]) => ({ id, icon, label: zh ? cn : en, on: group(sel) === id }));
 const places = campus => { const p = PLACES[campusKey(campus)]; return p.dorm.concat(p.campus, p.off); };
 // the tiles of one group; a chosen place is marked as the pick-up or the destination
 const tiles = (campus, g, from, to, zh) => PLACES[campusKey(campus)][group(g)].map(([id, cn, en]) => { const label = zh ? cn : en; return { id, label, role: place(from) === label ? 'from' : place(to) === label ? 'to' : '' }; });
@@ -42,7 +42,7 @@ function dormPlace(code, zh) {
   return area ? (zh ? area[1] : area[2]) + ' ' + s : '';
 }
 // a listed place in the reader's language; a typed place stays as it is
-const ALL = places('taicang').concat(places('sip'), [['dorm', '宿舍区', 'Dorm area']]);
+const ALL = places('taicang').concat(places('sip'), [['dorm', '宿舍区', 'Dorm area'], ['gate', '校门口', 'Campus gate']]);
 function relabel(text, zh) {
   const s = String(text || ''), hit = ALL.find(p => p[1] === s || p[2] === s);
   if (hit) return zh ? hit[1] : hit[2];
