@@ -4,8 +4,8 @@
 const laundry = require('./laundry');
 const enabled = serviceId => serviceId === 'carpool';
 // 2026-12-13 (user): rides inside the campus, off campus, and between the two campuses. The places sit in three groups
-// and one group shows at a time; the boxes stay editable for any other place. "Dorm 3", not "Building 3": the Taicang
-// teaching buildings are Building A-H, and the two are easy to mix up.
+// and one group shows at a time; the boxes stay editable for any other place. The Taicang dorms are Building 1-7 (user) and the
+// teaching buildings are Building A-H.
 const P = {
   sip: ['sip', '园区校区', 'SIP campus'], tc: ['tc', '太仓校区', 'TC campus'],
   tcs: ['tcs', '太仓站', 'Taicang Station'], tcss: ['tcss', '太仓南站', 'Taicang South Station'],
@@ -14,7 +14,7 @@ const P = {
 const AREAS = [['wenyuan', '文缘', 'Wenyuan'], ['wenxing', '文星', 'Wenxing'], ['wencui', '文萃', 'Wencui'], ['wenhui', '文荟', 'Wenhui']];
 const PLACES = {
   taicang: {
-    dorm: [1, 2, 3, 4, 5, 6, 7].map(n => ['d' + n, n + '号宿舍', 'Dorm ' + n]),
+    dorm: [1, 2, 3, 4, 5, 6, 7].map(n => ['d' + n, n + '号楼', 'Building ' + n]),
     campus: 'ABCDEFGH'.split('').map(x => ['b' + x, x + '栋', 'Building ' + x]),
     off: [P.sip, P.tcs, P.tcss, P.szc, P.hq]
   },
@@ -36,7 +36,7 @@ const CAMPUS_NAMES = { sip: ['园区校区', 'SIP campus'], taicang: ['太仓校
 const otherCampus = c => (campusKey(c) === 'sip' ? 'taicang' : 'sip');
 const sides = (sel, zh) => ['sip', 'taicang'].map(id => ({ id, label: CAMPUS_NAMES[id][zh ? 0 : 1], on: sel === id }));
 const onCampus = (label, key, zh) => (zh ? CAMPUS_NAMES[key][0] + ' ' + label : label + ', ' + CAMPUS_NAMES[key][1]);
-// a dorm's name already says its campus: Dorm 1-7 are Taicang, Wenyuan / Wenxing / Wencui / Wenhui are SIP
+// a dorm's name already says its campus: Building 1-7 are Taicang, Wenyuan / Wenxing / Wencui / Wenhui are SIP
 const isDorm = (key, s) => PLACES[key].dorm.some(p => p[1] === s || p[2] === s) || (key === 'sip' && AREAS.some(a => [a[1], a[2]].some(n => s.startsWith(n + ' ') && /^[A-D]\d\d$/.test(s.slice(n.length + 1)))));
 // what a tapped place writes in the box; a building or gate on the other campus carries that campus's name, because
 // the order itself only says the campus it was posted on. Dorms stay plain (2026-12-13, user).
@@ -69,10 +69,10 @@ function far(campus, from, to) {
   if (isThere(campus, a) !== isThere(campus, b)) return true;
   return places(campus).some(p => FAR[campusKey(campus)].includes(p[0]) && !['sip', 'tc'].includes(p[0]) && [p[1], p[2]].some(l => l === a || l === b));
 }
-// the saved dorm as a pick-up: Taicang "3号楼" → Dorm 3, SIP "D01" → Wenyuan D01
+// the saved dorm as a pick-up: Taicang "3号楼" → Building 3, SIP "D01" → Wenyuan D01
 function dormPlace(code, zh) {
   const s = String(code || '').trim(), n = s.match(/^([1-7])号楼$/);
-  if (n) return zh ? n[1] + '号宿舍' : 'Dorm ' + n[1];
+  if (n) return zh ? n[1] + '号楼' : 'Building ' + n[1];
   const a = require('./campus').areaOfBuilding(s), area = a && AREAS.find(x => x[0] === a.id);
   return area ? (zh ? area[1] : area[2]) + ' ' + s : '';
 }

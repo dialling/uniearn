@@ -42,6 +42,6 @@ A runner accepts with `{ campus: <the runner's campus> }`, so for these rides th
 A ride is between the campuses when the title starts with `Car pool ·` / `拼车·` and its From or To is
 on the campus the order was not posted on: the campus itself (`TC campus` / `太仓校区` on a SIP order, `SIP campus` /
 `园区校区` on a Taicang order), a building or gate there (`Building D, TC campus` / `太仓校区 D栋`), or a dorm there, which has no campus name:
-`Dorm 1`-`Dorm 7` / `1号宿舍`-`7号宿舍` are Taicang; `Wenyuan`, `Wenxing`, `Wencui`, `Wenhui` / `文缘`, `文星`, `文萃`, `文荟`,
+`Building 1`-`Building 7` / `1号楼`-`7号楼` are Taicang; `Wenyuan`, `Wenxing`, `Wencui`, `Wenhui` / `文缘`, `文星`, `文萃`, `文荟`,
 alone or with a building (`Wenyuan D01`), are SIP.
 If this is not live at release, set `carpoolBothCampuses` to false in `utils/feature-flags.js`.
