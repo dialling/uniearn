@@ -262,24 +262,16 @@
 .tr-quick.on .tr-quick-box{background:#1d6b47;color:#fff}
 .page-dark .tr-quick{background:#1f2420;border-color:#343a35;color:#d7dcd5}
 .page-dark .tr-quick.on{background:#18302a;border-color:#3aa57a;color:#bfe9d4}
-/* 2026-12-13 (user): Trash run uses one colour. Everything you tap or pick is the blue of the photo row and the Post button */
-.tr-blue .tr-change{color:#1d3fae}
-.tr-blue .tr-addr.pickable.on{background:#f1f4fc;border-color:#1d4ed8}
-.tr-blue .tr-addr.on .tr-check{background-color:#1d4ed8}
-.tr-blue .tr-empty{border-color:#c3cdf2;background:#f7f9ff}
-.tr-blue .tr-empty-title{color:#1d3fae}
-.tr-blue .tr-need{background:#f1f0eb;color:#6b6860}
-.tr-blue .tr-need.ok{background:#e8edfb;color:#1d4ed8}
-.tr-blue .tr-quick-box{background:#e8edfb;color:#1d4ed8}
-.tr-blue .tr-quick.on{border-color:#1d4ed8;background:#f1f4fc;color:#1d3fae}
-.tr-blue .tr-quick.on .tr-quick-box{background:#1d4ed8;color:#fff}
-.tr-blue.page-dark .tr-change,.tr-blue.page-dark .tr-empty-title{color:#c9d4ff}
-.tr-blue.page-dark .tr-addr.pickable.on,.tr-blue.page-dark .tr-quick.on{background:#26304a;border-color:#7d9cf0}
-.tr-blue.page-dark .tr-empty{background:#26304a;border-color:#3a4566}
-.tr-blue.page-dark .tr-need{background:#30362f;color:#a3a89f}
-.tr-blue.page-dark .tr-need.ok,.tr-blue.page-dark .tr-quick-box{background:#26304a;color:#c9d4ff}
-.tr-blue.page-dark .tr-quick.on{color:#c9d4ff}
-.tr-blue.page-dark .tr-quick.on .tr-quick-box{background:#1d4ed8;color:#fff}
+/* 2026-12-13 (user): Trash run is all green, like its bin: the shared blue parts (photo row, price, Post) turn green here */
+.tr-green .tr-need{background:#f1f0eb;color:#6b6860}
+.tr-green .tr-need.ok{background:#e6f3ea;color:#1d6b47}
+.tr-green .tp-photo-add{border-color:#9cc7ae;background:#f2f8f4;color:#145236}
+.tr-green .tp-photo-add image{background:#1d6b47}
+.tr-green .tp-photo-count{background:#dfefe5;color:#1d6b47}
+.tr-green .pg-add-square{border-color:#9cc7ae;background:#f2f8f4;color:#1d6b47}
+.tr-green .tp-round{color:#1d6b47}
+.tr-green .tp-yuan,.tr-green .tp-price,.tr-green .tp-sum-money{color:#143d2b}
+.tr-green .tp-bottom .btn.tp-go:not([disabled]){background:#1d6b47;box-shadow:0 8rpx 0 #124a31}
 
 /* 2026-12-08 (user) Shopping: Buy for me (on) and Group buy (coming soon) */
 .sh-modes{margin:0 0 24rpx}

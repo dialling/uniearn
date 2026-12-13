@@ -126,11 +126,11 @@ page.trashPick({currentTarget:{dataset:{id:'r2'}}});assert.equal(page.data.trash
   }
 }
 
-// 2026-12-13 (user): Trash run uses one colour, blue; the other forms that share these parts keep theirs
+// 2026-12-13 (user): Trash run is all green, including the parts other forms show in blue
 {
  const fs=require('fs'),w=fs.readFileSync('pages/task-post/index.wxml','utf8'),c=fs.readFileSync('pages/task-post/index.wxss','utf8');
- assert.ok(w.includes("tp-page {{trash?'tr-blue':''}} {{darkClass}}"));
- const blue=c.split('\n').filter(l=>l.startsWith('.tr-blue')).join('');
- assert.ok(/\.tr-blue \.tr-change\{color:#1d3fae\}/.test(blue)&&!/1d6b47|9a5b00|9fd9b8/.test(blue),'no green or amber left');
+ assert.ok(w.includes("tp-page {{trash?'tr-green':''}} {{darkClass}}"));
+ for(const part of ['.tp-photo-add{','.tp-round{','.tp-bottom .btn.tp-go:not([disabled]){'])assert.ok(c.includes('.tr-green '+part),part);
+ assert.ok(!/1d4ed8|1d3fae/.test(c.split('\n').filter(l=>l.startsWith('.tr-green')).join(''))&&!c.includes('.tr-blue'),'no blue left');
  console.log('trash run colour ok');
 }
