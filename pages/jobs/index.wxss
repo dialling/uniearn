@@ -421,6 +421,12 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 /* 2026-12-07 (user, option A): Laundry card: what the runner keeps after paying the machines, under the total */
 .nj-keep{margin-top:6rpx;font-size:24rpx;font-weight:650;color:#0b7a55;white-space:nowrap}
 .page-dark .nj-keep{color:#76d7b3}
+.nj-keep.nj-keep-plain{color:#6b6860}
+.page-dark .nj-keep.nj-keep-plain{color:#a3a89f}
+.nj-buy-tag{align-self:flex-start;margin-top:4rpx;padding:3rpx 14rpx;border-radius:999rpx;background:#e4f3ea;color:#0b6b4a;font-size:21rpx;font-weight:700;line-height:1.5;white-space:nowrap}
+.nj-buy-tag.nj-buy-first{background:#fdeedd;color:#a34a08}
+.page-dark .nj-buy-tag{background:#24382d;color:#9fd9b8}
+.page-dark .nj-buy-tag.nj-buy-first{background:#3a2a1c;color:#f3a46d}
 
 /* 2026-12-07 (user): online tasks show the poster too; a small tag says it is online help */
 .job-poster-tag{flex:none;padding:4rpx 14rpx;border-radius:999rpx;background:#eaf0ff;color:#2747a8;font-size:20rpx;font-weight:650}
