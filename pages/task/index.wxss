@@ -470,3 +470,19 @@ button.tk-confirm::after{border:none}
 .task-page .sv-shot.has{height:420rpx;border-color:#1d3fae;background:#fff}
 .task-page .sv-shot .gq-add{color:#1d3fae}.task-page .sv-shot .gq-sub{color:#7d86a3}.task-page .sv-shot .gq-change{background:#1d3fae}
 .task-page .sv-plus{font-size:64rpx;font-weight:500;line-height:1;color:#1d3fae}
+
+/* 2026-12-14 (user) Survey for many people: progress and the list of answers */
+.task-page .sv-bar{height:16rpx;margin:8rpx 32rpx 28rpx;border-radius:99rpx;background:#e6e9f4;overflow:hidden}
+.task-page .sv-bar-on{height:100%;border-radius:99rpx;background:#1d3fae}
+.task-page .sv-people-head{display:flex;align-items:baseline;justify-content:space-between}
+.task-page .sv-people-title{font-size:32rpx;font-weight:800;color:#1f231e}
+.task-page .sv-people-share{font-size:26rpx;font-weight:750;color:#6f6c64}
+.task-page .sv-people-none{margin-top:14rpx;font-size:26rpx;line-height:1.5;color:#6f6c64}
+.task-page .sv-person{display:flex;align-items:center;gap:16rpx;min-height:96rpx;border-top:2rpx solid #efede7}
+.task-page .sv-people-head + .sv-person{margin-top:16rpx}
+.task-page .sv-person-name{flex:1;min-width:0;font-size:29rpx;font-weight:650;color:#1f231e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-page .sv-person-tag{flex:none;font-size:25rpx;font-weight:650;color:#6f6c64}
+.task-page .sv-person-tag.sv-check{padding:10rpx 22rpx;border-radius:99rpx;background:#1d3fae;color:#fff;font-weight:750}
+.task-page .sv-person-tag.sv-done{color:#1d6b47}.task-page .sv-person-tag.sv-issue{color:#b33838}
+.task-page .sv-person-go{flex:none;font-size:32rpx;color:#b7b3a8}
+.page-dark .sv-people-title,.page-dark .sv-person-name{color:#f0f2ee}

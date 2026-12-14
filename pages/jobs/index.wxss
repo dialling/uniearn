@@ -436,3 +436,4 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .page-dark .nj-buy-list{background:#30362f;color:#e3e6df}
 /* 2026-12-14 (user) Survey card */
 .jobs-page .nj-route.nj-task .nj-survey{margin-left:0}
+.jobs-page .nj-route.nj-task .nj-places{margin-top:12rpx;padding:0;background:none;font-weight:750;color:#1d3fae}

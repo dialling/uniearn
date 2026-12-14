@@ -19,11 +19,32 @@ The runner finishes with `photo` = the screenshot. The app does not let them fin
 Let runners from the other campus accept online tasks. This is the same request as for Gym coupon
 (`gym-coupon-expiry-server.md`): both campuses see a survey, but `CAMPUS_MISMATCH` stops the other one from taking it.
 
+## One post for many people (the app is ready, switched off)
+
+The student sets how many people they need and one budget. ¥10 for 10 people pays ¥1 to each one who finishes. The post stays open
+until all 10 have finished, and each runner can take it once. Turn on `surveyPool` in `utils/feature-flags.js` when the server does all
+of this. While it is off, the form has no "People needed" and a post is one answer for one runner, as before.
+
+**The idea:** the post is a parent order. Each runner who takes it gets an order of their own, worth one share. That order goes through
+the usual steps (accept, finish with a screenshot, confirm, auto-confirm, report, chat), so those routes need no change.
+
+1. **Create.** `POST /api/orders` adds `target_count` (2 to 200) and `share_cents`; `price_cents` is the whole budget and always equals
+   `target_count × share_cents`. Check this on the server. One payment covers the budget. A share can be less than the campus minimum:
+   please allow 50 fen or more.
+2. **Accept.** `POST /api/orders/:id/accept` on the parent creates the runner's order and returns **that** order, with
+   `parent_order_id` and `price_cents` = one share. It copies the title, description, images, campus and `task_mode`.
+   Do it in one transaction, so two runners cannot take the last place. Refuse with `ALREADY_JOINED` if this runner already has an
+   order from this post, also when it is finished, and with `ORDER_TAKEN` when no place is left.
+3. **Places.** A place is used by every order of the post that is not cancelled, returned or refunded. When a runner gives the job
+   back, or a report ends in a refund, the place opens again.
+4. **Finish.** When `target_count` of the runners' orders are confirmed, the parent becomes confirmed. The parent itself pays nobody.
+   Do not cancel the parent after 1 hour.
+5. **Cancel.** If the student cancels the parent, refund only the places nobody took. Runners who already took it carry on and are paid.
+6. **Return on the parent:** `target_count`, `share_cents`, `taken_count`, `done_count`, `joined_by_me` (for the signed-in runner) and
+   `refund_cents` after a cancellation. Its status stays `pending` until it is finished, also when every place is taken.
+7. **Lists.** `GET /api/orders/mine` returns the student the parent and all of its runners' orders, each with `parent_order_id`.
+   The public lists return the parent only, never another runner's order.
+
 ## Worth adding later
 
-1. **More than one answer per post.** An order has one runner, so a post gets one answer today, and the student posts and pays
-   again for each one. A survey usually needs 20 or more. The server would need a number of places on an order, one payment for all
-   of them, one proof and one confirmation per runner, and a refund for the places nobody takes.
-2. **One answer per runner.** Until then, the same runner can take two posts of the same survey. Please refuse a runner who has
-   already finished a survey with the same title from the same student.
-3. **Hide the link until a runner accepts.** The app does not show it in Jobs, but `description` is in the open orders list.
+**Hide the link until a runner accepts.** The app does not show it in Jobs, but `description` is in the open orders list.

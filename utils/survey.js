@@ -3,7 +3,42 @@
 // No new order fields: the topic, the time it takes and who can answer travel in the title, like the other services
 // ("Survey · Food on campus · 5 min · any student" / "填问卷 · 校园餐饮 · 约 5 分钟 · 所有同学"); the link is the first line
 // of the description and a QR code is the order's picture.
-// One post is one answer: an order has one runner (docs/survey-server.md asks the server for more than one).
+// 2026-12-14 (user): one post can ask for many people with one budget (feature-flags surveyPool, docs/survey-server.md): ¥10 for
+// 10 people pays ¥1 to each one who finishes, each student can take it once, and it stays open until all of them are done.
+// The post is the parent order; each runner who takes it gets an order of their own (parent_order_id), so the runner's page, the
+// screenshot, the chat, the confirmation and reports work like any other order.
+const poolOn = () => !!require('./feature-flags').surveyPool;
+const PEOPLE = [5, 10, 20, 50], PEOPLE_MAX = 200, MIN_EACH_CENTS = 50; // at least ¥0.50 for each person
+const people = n => Math.min(PEOPLE_MAX, Math.max(1, Math.floor(Number(n)) || 1));
+const minBudget = (n, campusMin) => Math.max(Number(campusMin) || 0, people(n) * MIN_EACH_CENTS / 100);
+// Everyone gets the same whole number of fen. What cannot be shared equally is not charged: ¥10 for 3 people is ¥3.33 each, ¥9.99.
+function split(budget, n) {
+  const count = people(n), cents = Math.max(0, Math.round((Number(budget) || 0) * 100)), each = Math.floor(cents / count);
+  return { people: count, eachCents: each, each: (each / 100).toFixed(2), total: each * count / 100, uneven: each * count !== cents };
+}
+// coins under the budget: one for each person, at most ten, then how many more
+const coins = n => { const c = people(n); return { list: Array.from({ length: c > 10 ? 9 : c }, (_, i) => i), more: c > 10 ? c - 9 : 0 }; };
+// the server's fields on the post (parent) order
+function poolOf(o) {
+  const target = Math.floor(Number(o && o.target_count) || 0);
+  if (target < 2) return null;
+  const n = k => Math.max(0, Math.floor(Number(o[k]) || 0)), taken = Math.min(target, n('taken_count')), done = Math.min(target, n('done_count'));
+  return { target, taken, done, left: target - taken, shareCents: n('share_cents'), share: (n('share_cents') / 100).toFixed(2), joined: !!o.joined_by_me, refundCents: n('refund_cents') };
+}
+// The post page of a survey for many people: progress and everyone who took it, the ones to check first.
+function poolView(r, rows, zh) {
+  const p = r && r.pool;
+  if (!p) return null;
+  const order = { delivered: 0, disputed: 1, taken: 2, collected: 2, confirmed: 3 };
+  const answers = (rows || []).filter(x => x.parentId === r.id && order[x.status] !== undefined)
+    .sort((a, b) => order[a.status] - order[b.status] || (b.deliveredAt || b.takenAt || 0) - (a.deliveredAt || a.takenAt || 0))
+    .map(x => ({ id: x.id, name: x.runnerName || (zh ? '跑手' : 'Runner'), tone: x.status === 'delivered' ? 'check' : x.status === 'confirmed' ? 'done' : x.status === 'disputed' ? 'issue' : 'on',
+      label: x.status === 'delivered' ? (zh ? '去查看' : 'Check') : x.status === 'confirmed' ? (zh ? '已付 ¥' : 'Paid ¥') + p.share : x.status === 'disputed' ? (zh ? '处理中' : 'In review') : (zh ? '正在填写' : 'Answering') }));
+  const toCheck = answers.filter(a => a.tone === 'check').length;
+  return { ...p, answers, toCheck, pct: Math.round(p.done / p.target * 100),
+    title: zh ? p.done + ' / ' + p.target + ' 人已完成' : p.done + ' of ' + p.target + ' people finished',
+    sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check.') : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.') : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.') : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
+}
 const enabled = serviceId => !!require('./feature-flags').tcSurveyForm && serviceId === 'survey';
 const TOPIC_MAX = 40, WHO_MAX = 30, DESC_MAX = 200; // the server keeps 200 characters of description
 const MINUTES = [2, 5, 10, 15, 20];
@@ -31,8 +66,8 @@ function title(o, zh) {
 function missing(o, zh) {
   if (clean(o.topic, TOPIC_MAX).length < 2) return zh ? '写下问卷主题' : 'Add what your survey is about';
   if (!linkOk(o.link) && !o.qr) {
-    if (link(o.link)) return zh ? '链接太长，请改用二维码' : 'That link is too long. Use a QR code';
-    return String(o.link || '').trim() ? (zh ? '请检查问卷链接' : 'Check your survey link') : (zh ? '添加问卷链接或二维码' : 'Add a link or a QR code');
+    if (link(o.link)) return zh ? '链接太长，请改用二维码图片' : 'That link is too long. Add its QR code';
+    return String(o.link || '').trim() ? (zh ? '请检查问卷链接' : 'Check your survey link') : (zh ? '添加问卷链接或图片' : 'Add a link or a picture');
   }
   if (!MINUTES.includes(Number(o.minutes))) return zh ? '选一下大概要多久' : 'Choose how long it takes';
   return zh ? '写下谁可以填' : 'Say who can answer';
@@ -48,4 +83,4 @@ function parse(t, zh, description) {
     link: l, note: (l ? lines.slice(1) : lines).join('\n').trim()
   };
 }
-module.exports = { enabled, isSurvey, TOPIC_MAX, WHO_MAX, MINUTES, minutes, link, linkOk, noteMax, describe, title, missing, parse };
+module.exports = { poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, WHO_MAX, MINUTES, minutes, link, linkOk, noteMax, describe, title, missing, parse };

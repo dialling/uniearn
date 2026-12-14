@@ -37,7 +37,7 @@ const TIPS = {
     { target: '.by-paid', pose: 'think', zh: ['已经下单了吗？', '跑手去买：写好清单和商品最多花多少。我已下单：你已在店里的 App 付过钱，填上取餐号，跑手只需帮你取。'], en: ['Already ordered or not?', 'Runner buys it: write your list and the most to spend on it. Already ordered: you paid in the shopʼs app, so add the pickup number and the runner just collects it.'] }
   ],
   survey: [
-    { target: '#tipSurvey', pose: 'think', zh: ['一单一份回答', '一位同学接单，帮你填一份，再发来截图。需要更多回答？再发一次就行，内容会自动填好。'], en: ['One post, one answer', 'One student takes your post, answers once and sends a screenshot. Need more answers? Post it again: your details are filled in for you.'] }
+    { target: '#tipSurvey', pose: 'think', get zh() { return require('./survey').poolOn() ? ['一次找多位同学', '填好人数和总预算，预算会平分。例如 ¥10 找 10 人，每人完成得 ¥1。每人只能填一次，人数满了才结束。'] : ['一单一份回答', '一位同学接单，帮你填一份，再发来截图。需要更多回答？再发一次就行，内容会自动填好。']; }, get en() { return require('./survey').poolOn() ? ['One post, many people', 'Set how many people you need and one budget to share. ¥10 for 10 people pays ¥1 to each one who finishes. Each student can answer once.'] : ['One post, one answer', 'One student takes your post, answers once and sends a screenshot. Need more answers? Post it again: your details are filled in for you.']; } }
   ],
   carpool: [
     { target: '.cp-groups', pose: 'go', zh: ['点一下就能选地点', '选宿舍、校内或校外，再点一个地点，它会填进空的格子。宿舍和校内要先选园区或太仓校区。'], en: ['Tap to choose your places', 'Pick Dorms, Campus or Off campus, then tap a place to fill the empty box. For dorms and campus, choose SIP or TC first.'] },

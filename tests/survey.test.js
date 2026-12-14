@@ -17,7 +17,7 @@ assert.equal(v.title(o, false), 'Survey · Food on campus · 5 min · any studen
 assert.equal(v.title({ ...o, topic: '校园餐饮', some: true, who: '大三商科' }, true), '填问卷 · 校园餐饮 · 约 5 分钟 · 大三商科');
 assert.equal(v.title({ ...o, link: '', qr: 'a.jpg' }, false).startsWith('Survey'), true, 'a QR code is enough');
 for (const bad of [{ topic: '' }, { link: '' }, { link: 'hello' }, { minutes: 0 }, { some: true, who: ' ' }]) assert.equal(v.title({ ...o, ...bad }, false), '', JSON.stringify(bad));
-assert.equal(v.missing({ ...o, link: '' }, false), 'Add a link or a QR code'); assert.equal(v.missing({ ...o, link: 'hello' }, false), 'Check your survey link');
+assert.equal(v.missing({ ...o, link: '' }, false), 'Add a link or a picture'); assert.equal(v.missing({ ...o, link: 'hello' }, false), 'Check your survey link');
 assert.equal(v.missing({ ...o, minutes: 0 }, false), 'Choose how long it takes'); assert.equal(v.missing({ ...o, some: true }, false), 'Say who can answer');
 const desc = v.describe(o.link, 'Please answer Q5 carefully'), p = v.parse(v.title(o, false), true, desc);
 assert.equal(desc, 'https://wjx.cn/vm/abc\nPlease answer Q5 carefully');
@@ -29,7 +29,7 @@ assert.equal(v.isSurvey('Help with my survey'), false); assert.equal(v.parse('Ot
 // it is an online task, so both campuses see it
 assert.equal(require('../utils/every-campus')({ category: 'task', taskMode: 'online', campusId: 'taicang', title: v.title(o, false) }), true);
 const form = read('pages/task-post/index.js'), w = read('pages/task-post/index.wxml'), t = read('pages/task/index.js'), tw = read('pages/task/index.wxml'), hall = read('pages/jobs/index.wxml');
-assert.ok(form.includes("this.setData({survey:true,taskMode:'online',"));
+assert.ok(form.includes("survey:true,taskMode:'online',"));
 for (const h of w.slice(w.indexOf('wx:elif="{{survey}}"'), w.indexOf('Car pool: the two stops')).match(/bind(?:tap|input|blur)="(\w+)"/g)) { const name = h.match(/"(\w+)"/)[1]; assert.ok(new RegExp('(^|[ ,{\\n])(async )?' + name + '\\(').test(form), name + ' exists'); }
 assert.ok(tw.includes('bindtap="copySurvey"') && t.includes('copySurvey(){'));
 assert.ok(t.includes("if(this.data.surveyInfo&&!photo)return ui.toast("), 'finished only with a screenshot');
@@ -50,4 +50,29 @@ inp('surveyTopic', 'Food on campus'); inp('surveyLink', 'Survey: https://wjx.cn/
 f.surveyTime({ currentTarget: { dataset: { value: 5 } } }); assert.equal(f.data.postLabel, 'Post survey · ¥2.00');
 store.update(s => { s.surveyLast = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', minutes: 5 }; });
 const again = open(); assert.equal(again.data.surveyAgain, true); assert.equal(again.data.validTitle, true); again.surveyClear(); assert.equal(again.data.validTitle, false);
+
+// 2026-12-14 (user): one post for many people, one budget shared equally, each student once (needs the server, so it is off until then)
+assert.equal(flags.surveyPool, false, 'one answer per post until the server has places');
+assert.equal(f.data.surveyPool, false); assert.ok(!('targetCount' in f.data));
+assert.deepEqual([v.split(10, 10).each, v.split(10, 10).total], ['1.00', 10], '¥10 for 10 people is ¥1 each');
+assert.deepEqual([v.split(10, 3).each, v.split(10, 3).total, v.split(10, 3).uneven], ['3.33', 9.99, true], 'nobody pays for what cannot be shared');
+assert.equal(v.minBudget(50, 2), 25); assert.equal(v.minBudget(2, 2), 2); assert.equal(v.people(999), 200); assert.equal(v.people(''), 1);
+flags.surveyPool = true;
+const g = open(); g.surveyClear(); const gi = (field, value) => g.surveyField({ currentTarget: { dataset: { field } }, detail: { value } });
+gi('surveyTopic', 'Food on campus'); gi('surveyLink', 'https://wjx.cn/vm/abc'); g.surveyTime({ currentTarget: { dataset: { value: 5 } } });
+assert.deepEqual([g.data.surveyPeople, g.data.surveyEach, g.data.postLabel], [10, '1.00', 'Post survey · ¥10.00']);
+g.surveyPeoplePick({ currentTarget: { dataset: { value: 50 } } }); assert.equal(g.data.validPrice, false); assert.equal(g.data.postLabel, 'Budget for 50 people: ¥25–500');
+g.surveyPeopleInput({ detail: { value: '' } }); assert.equal(g.data.surveyPeopleText, ''); g.surveyPeopleBlur(); assert.equal(g.data.surveyPeopleText, '1');
+g.surveyPeopleInput({ detail: { value: '3' } }); assert.equal(g.data.postLabel, 'Post survey · ¥9.99');
+// the server's post and answers, read back by the student and by a runner
+const x = require('../utils/xp-orders'), post = { id: 7, type: 'other', status: 'pending', title: v.title(o, false), task_mode: 'online', price_cents: 1000, target_count: 10, share_cents: 100, taken_count: 2, done_count: 1, publisher_id: 1 };
+const pool = v.poolOf(post); assert.deepEqual([pool.left, pool.share, pool.joined], [8, '1.00', false]); assert.equal(v.poolOf({ target_count: 1 }), null);
+if (x.toRequest) { assert.equal(x.toRequest({ ...post, is_mine: true }).reward, 10); assert.equal(x.toRequest({ ...post, is_mine: false }).reward, 1, 'a runner sees one share'); assert.equal(x.toRequest({ ...post, id: 8, parent_order_id: 7 }).parentId, 'xp-7'); }
+{ const b = x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 10, targetCount: 10, taskMode: 'online' }); assert.deepEqual([b.price_cents, b.target_count, b.share_cents], [1000, 10, 100]); assert.equal(x.bodyOf({ category: 'task', title: 'abcde', price: 5 }).target_count, undefined); }
+const pv = v.poolView({ id: 'xp-7', pool }, [{ id: 'a', parentId: 'xp-7', status: 'confirmed', runnerName: 'Leo' }, { id: 'b', parentId: 'xp-7', status: 'delivered', runnerName: 'Mei' }, { id: 'c', parentId: 'xp-9', status: 'delivered' }], false);
+assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10 people finished', '1 answer is waiting for you to check.', 'b,a']);
+const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 2, left: 8 } }, false).tip, 'Students who already took it still get paid. You get back the money for the 8 places left.'); assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 10, left: 0 } }, false).canCancel, false);
+for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
+assert.ok(hall.includes('{{item.surveyPlaces}}'));
+flags.surveyPool = false;
 console.log('Survey: form, link, titles, hall card and finish page');

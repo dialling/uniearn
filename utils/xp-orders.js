@@ -70,6 +70,7 @@ const ERROR_EN = {
   COUPON_NO_TIP: 'Coupons cannot be combined with an extra tip.',
   COUPON_NO_DISCOUNT: 'This coupon cannot be applied to the current amount.',
   COUPON_PAYMENT_REQUIRED: 'Coupons require online payment.',
+  ALREADY_JOINED: 'You already took this survey. Each student can answer once.',
   CAMPUS_MISMATCH: 'This order belongs to another campus and cannot be accepted here.',
   ORDER_TAKEN: 'Someone else just took this order.',
   ALREADY_TAKEN: 'Someone else just took this order.',
@@ -180,6 +181,9 @@ function bodyOf(data) {
     body.task_mode = data.taskMode === 'online' ? 'online' : 'offline';
     const due = Number(data.dueAt);
     if (Number.isSafeInteger(due) && due > 0) body.task_due_at = due;
+    // 2026-12-14 (user): a Survey for many people; price_cents is the whole budget (docs/survey-server.md)
+    const target = Math.floor(Number(data.targetCount) || 0);
+    if (target > 1 && require('./survey').poolOn()) { body.target_count = target; body.share_cents = Math.round(cents / target); }
   }
   return body;
 }
@@ -318,6 +322,8 @@ function toRequest(order, opts = {}) {
   const floor = Number(order.floor || order.delivery_floor) || where.floor || publicLocation.floor || 0;
   const publicRoom = publicLocation.room || '';
   const deliveryAddress = destinationType === 'place' ? (where.place ? where.address : String(order.delivery_location || '')) : String(order.delivery_location || '');
+  // 2026-12-14: a Survey for many people: runners see what one person gets, the student sees the whole budget
+  const pool = category === 'task' ? require('./survey').poolOf(order) : null;
   const placeName = destinationType === 'place' ? String(order.place_name || (deliveryAddress && !/^接单后可见$/.test(deliveryAddress) ? deliveryAddress : '') || '') : '';
   return {
     unread: Number((order && (order.unread_chat || order.unread)) || 0),
@@ -340,7 +346,9 @@ function toRequest(order, opts = {}) {
     area,
     floor,
     phone: order.recipient_phone || '',
-    reward: cent(
+    ...(pool ? { pool } : {}),
+    ...(order.parent_order_id ? { parentId: 'xp-' + order.parent_order_id } : {}),
+    reward: pool && !isMine ? pool.shareCents / 100 : cent(
       order.price && order.price.total_cents !== undefined ? order.price.total_cents
       : order.price_cents !== undefined ? order.price_cents
       : order.reward !== undefined ? order.reward
@@ -360,6 +368,7 @@ function toRequest(order, opts = {}) {
     ...((status === 'cancelled' || status === 'refunded') ? {
       refundAmount: (() => {
         if (order.payment_status === 'unpaid') return '0.00';
+        if (pool) return (pool.refundCents / 100).toFixed(2);   // only the places nobody took
         const baseCents = cent(
           order.price && order.price.total_cents !== undefined ? order.price.total_cents
           : order.price_cents !== undefined ? order.price_cents
@@ -933,8 +942,10 @@ async function runAct(action, payload = {}) {
     let raceErr = null;
     for (const one of reqIds) {
       try {
-        results.push(await api.post('/api/orders/' + numIdOf(one) + '/accept', { campus: tc.currentCampus() }));
-        acceptedIds.push(one);
+        const taken = await api.post('/api/orders/' + numIdOf(one) + '/accept', { campus: tc.currentCampus() });
+        results.push(taken);
+        // a Survey for many people answers with the runner's own order, not the post
+        acceptedIds.push(taken && taken.order && taken.order.parent_order_id ? 'xp-' + taken.order.id : one);
       } catch (e) {
         // 只有服务端明确确认「我自己已经接下了这单」才能当幂等成功；
         // 如果是被其他跑手抢走了（ORDER_TAKEN / NOT_PENDING / 409），绝不能调用 acceptLocally 造出 ¥0.00 空行程。
@@ -1014,7 +1025,7 @@ async function runAct(action, payload = {}) {
     const res = await api.post('/api/orders/' + id + '/cancel', { cancel_reason: payload.reason || payload.cancelReason || '' });
     const row = (store.get().requests || []).find(r => r.id === reqId);
     const refundAmount = row
-      ? (row.paymentStatus === 'unpaid' ? '0.00' : Math.max(0, Number(row.reward || 0) - Number(row.discount || 0)).toFixed(2))
+      ? (row.paymentStatus === 'unpaid' ? '0.00' : row.pool ? (row.pool.left * row.pool.shareCents / 100).toFixed(2) : Math.max(0, Number(row.reward || 0) - Number(row.discount || 0)).toFixed(2))
       : undefined;
     updateRequestLocally(reqId, { status: 'cancelled', cancelledAt: Date.now(), ...(refundAmount !== undefined ? { refundAmount } : {}) });
     return res;

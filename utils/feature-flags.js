@@ -12,4 +12,6 @@
 // 2026-12-13 (user): carpoolBothCampuses = rides between SIP and Taicang show in both campuses' Jobs. The server must let a runner from the other campus take them (docs/carpool-server.md); set false if it does not yet.
 // 2026-12-13: extraOffer = "Add to your offer" on a waiting order, "Need it faster?" on the parcel form and the runner tip on a task. The server has no endpoint for them yet (docs/parcel-server.md): the buttons ended in an error, and the parcel form showed a total that was never charged. Set true once it does.
 // 2026-12-14 (user): tcSurveyForm = Survey, a Taicang service: another student fills in your questionnaire (utils/survey.js). Set false for the plain task form.
-module.exports={tcSurveyForm:true,extraOffer:false,carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};
+// 2026-12-14 (user): surveyPool = one survey post for many people, with one budget split between them. Needs the server (docs/survey-server.md);
+// until then a survey post is one answer for one runner. The browser preview turns it on by itself.
+module.exports={tcSurveyForm:true,surveyPool:false,extraOffer:false,carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};

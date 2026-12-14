@@ -5,7 +5,7 @@
 <view class="flow-page task-post-page tp-page {{trash?'tr-green':''}} {{darkClass}}">
  <view class="tp-head">
   <view class="tp-title">{{car?(zh?'拼车':'Car pool'):buy?(zh?'购物':'Shopping'):trash?(zh?'扔垃圾':'Trash run'):laundry?(zh?'洗衣服':'Laundry'):gym?(zh?'健身券':'Gym coupon'):survey?(zh?'填问卷':'Survey'):ui.title}}</view>
-  <view class="tp-lead">{{car?(carMode==='together'?(zh?'找同路的同学，一起打车，车费平摊。':'Find students going the same way and share the taxi fare.'):(zh?'同学开汽车或电动车送你过去。':'A student takes you there by car or e-bike.')):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):survey?(zh?'找同学帮你填问卷，填完发来截图。':'Another student answers your survey and sends you a screenshot.'):ui.sub}}</view>
+  <view class="tp-lead">{{car?(carMode==='together'?(zh?'找同路的同学，一起打车，车费平摊。':'Find students going the same way and share the taxi fare.'):(zh?'同学开汽车或电动车送你过去。':'A student takes you there by car or e-bike.')):buy?(zh?'跑手去店里帮你买，送到你门口。':'A runner shops for you and brings it to your door.'):trash?(zh?'跑手到你门口取走垃圾，帮你扔掉。':'A runner takes your bags from your door to the bins.'):laundry?(zh?'跑手到你门口拿走洗衣篮，洗好后送回门口。':'A runner collects your laundry basket from your door and brings it back done.'):gym?(zh?'帮订场 · 券用完了？还有券的同学帮你在西浦 App 订场，再把预约二维码发给你。':'Help book · Out of coupons? A student who still has some books it in the XJTLU app and sends you the booking QR code.'):survey?(zh?'找同学帮你填问卷，填完发来截图。':(surveyPool?'Students answer your survey and send you a screenshot.':'Another student answers your survey and sends you a screenshot.')):ui.sub}}</view>
  </view>
 
  <view wx:if="{{tripId && trip}}" class="tp-trip">
@@ -190,30 +190,38 @@
    <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：靠窗的场地，2 个人':'e.g. a court by the window, 2 players'}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
- <!-- 2026-12-14 (user): Survey: the topic and how to open it, then how long it takes and who can answer -->
- <block wx:elif="{{survey}}">
-  <view id="tipSurvey" class="flow-card tp-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/survey.svg"/><text>{{zh?'你的问卷':'Your survey'}}</text><text wx:if="{{surveyAgain}}" class="tr-change" role="button" bindtap="surveyClear">{{zh?'清空':'Clear'}}</text></view>
-   <view wx:if="{{surveyAgain}}" class="sv-again">{{zh?'已填入你上次的问卷，可以直接再发一次。':'Filled in from your last survey. Post it again for one more answer.'}}</view>
-   <view class="by-name sv-first {{surveyTopic?'filled':''}}"><text class="by-name-label">{{zh?'主题':'About'}}</text><input always-embed class="by-name-input" value="{{surveyTopic}}" data-field="surveyTopic" bindinput="surveyField" maxlength="40" placeholder="{{zh?'例如：校园餐饮习惯':'e.g. eating on campus'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷主题':'What your survey is about'}}"/></view>
-   <view class="by-name {{surveyLinkOk?'filled':''}} {{surveyLinkBad?'sv-bad':''}}"><text class="by-name-label">{{zh?'链接':'Link'}}</text><input always-embed class="by-name-input" value="{{surveyLink}}" data-field="surveyLink" bindinput="surveyField" bindblur="surveyLinkBlur" maxlength="400" placeholder="{{zh?'粘贴问卷链接':'Paste your survey link'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷链接':'Survey link'}}"/></view>
-   <view class="sv-or"><text>{{zh?'或者':'or'}}</text></view>
-   <view wx:if="{{!photos.length}}" class="tp-photo-add sv-qr-add" hover-class="tp-press" role="button" bindtap="surveyQr"><view class="sv-qr-glyph"/><text>{{zh?'上传问卷二维码':'Add the survey QR code'}}</text></view>
-   <view wx:else class="sv-qr"><image class="sv-qr-img" src="{{photos[0]}}" mode="aspectFit" data-index="0" bindtap="previewPhoto"/><text class="tp-grow">{{zh?'已添加二维码':'QR code added'}}</text><text class="sv-qr-x" role="button" bindtap="surveyQrRemove">{{zh?'删除':'Remove'}}</text></view>
-  </view>
-  <view class="flow-card tp-card">
-   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/clock.svg"/><text>{{zh?'大概要多久？':'How long does it take?'}}</text></view>
-   <view class="sv-times" role="radiogroup" aria-label="{{zh?'填写时间':'Time to answer'}}"><view wx:for="{{surveyTimes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyTime">{{item.label}}</view></view>
-   <view class="cp-seats sv-who"><view class="cp-seats-text"><text class="cp-seats-name">{{zh?'谁可以填？':'Who can answer?'}}</text></view></view>
-   <view class="tp-modes by-kinds sv-kinds" role="radiogroup" aria-label="{{zh?'谁可以填':'Who can answer'}}">
-    <view class="tp-mode {{surveySome?'':'on'}}" role="radio" aria-checked="{{!surveySome}}" hover-class="gy-press" data-value="any" bindtap="surveyWhoPick"><text>{{zh?'所有同学':'Any student'}}</text></view>
-    <view class="tp-mode {{surveySome?'on':''}}" role="radio" aria-checked="{{surveySome}}" hover-class="gy-press" data-value="some" bindtap="surveyWhoPick"><text>{{zh?'有要求':'Only some'}}</text></view>
+   <!-- 2026-12-14 (user): Survey: 1 what it is about, 2 the link or a picture, 3 who, how many people and one budget shared between them -->
+  <block wx:elif="{{survey}}">
+   <view class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/survey.svg"/><text>{{zh?'介绍你的问卷':'About your survey'}}</text><text wx:if="{{surveyAgain}}" class="tr-change" role="button" bindtap="surveyClear">{{zh?'清空':'Clear'}}</text></view>
+    <view wx:if="{{surveyAgain}}" class="sv-again">{{zh?'已填入你上次的问卷，可以直接改。':'Filled in from your last survey. Change anything you need.'}}</view>
+    <view class="by-name sv-first {{surveyTopic?'filled':''}}"><text class="by-name-label">{{zh?'主题':'Topic'}}</text><input always-embed class="by-name-input" value="{{surveyTopic}}" data-field="surveyTopic" bindinput="surveyField" maxlength="40" placeholder="{{zh?'例如：校园餐饮习惯':'e.g. eating on campus'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷主题':'What your survey is about'}}"/></view>
+    <textarea class="tp-text tr-note sv-note" value="{{note}}" data-field="note" bindinput="text" maxlength="{{surveyNoteMax}}" auto-height placeholder="{{zh?'简单介绍一下（选填）：为什么做这份问卷，有什么要注意的':'Describe it (optional): what it is for and anything to watch out for'}}" placeholder-class="tp-placeholder" aria-label="{{zh?'问卷介绍':'Survey description'}}"/>
+    <view class="sv-label">{{zh?'填完大概要多久？':'How long does it take?'}}</view>
+    <view class="sv-times" role="radiogroup" aria-label="{{zh?'填写时间':'Time to answer'}}"><view wx:for="{{surveyTimes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyTime">{{item.label}}</view></view>
    </view>
-   <view wx:if="{{surveySome}}" class="by-name {{surveyWho?'filled':''}}"><text class="by-name-label">{{zh?'仅限':'Only'}}</text><input always-embed class="by-name-input" value="{{surveyWho}}" data-field="surveyWho" bindinput="surveyField" maxlength="30" placeholder="{{zh?'例如：大三商科同学':'e.g. year 3 business students'}}" placeholder-class="ue-ph" aria-label="{{zh?'谁可以填':'Who can answer'}}"/></view>
-   <textarea class="tp-text tr-note sv-note" value="{{note}}" data-field="note" bindinput="text" maxlength="{{surveyNoteMax}}" auto-height placeholder="{{zh?'备注（选填），例如：请认真填写最后一题':'Note (optional), e.g. please take your time on the last question'}}" placeholder-class="tp-placeholder"/>
-  </view>
- </block>
- <!-- 2026-12-09 (user): Car pool: the two stops on one line like the Jobs hall route (pick-up ring, destination dot), a swap
+   <view class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/online.svg"/><text>{{zh?'问卷链接或图片':'Link or picture'}}</text></view>
+    <view class="by-name sv-first {{surveyLinkOk?'filled':''}} {{surveyLinkBad?'sv-bad':''}}"><text class="by-name-label">{{zh?'链接':'Link'}}</text><input always-embed class="by-name-input" value="{{surveyLink}}" data-field="surveyLink" bindinput="surveyField" bindblur="surveyLinkBlur" maxlength="400" placeholder="{{zh?'粘贴问卷链接':'Paste your survey link'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷链接':'Survey link'}}"/></view>
+    <view class="sv-or"><text>{{zh?'或者':'or'}}</text></view>
+    <view wx:if="{{!photos.length}}" class="tp-photo-add sv-qr-add" hover-class="tp-press" role="button" bindtap="surveyQr"><view class="sv-qr-glyph"/><text>{{zh?'上传图片，例如二维码':'Add a picture, e.g. its QR code'}}</text></view>
+    <view wx:else class="sv-qr"><image class="sv-qr-img" src="{{photos[0]}}" mode="aspectFit" data-index="0" bindtap="previewPhoto"/><text class="tp-grow">{{zh?'已添加图片':'Picture added'}}</text><text class="sv-qr-x" role="button" bindtap="surveyQrRemove">{{zh?'删除':'Remove'}}</text></view>
+   </view>
+   <view id="tipSurvey" class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/friends.svg"/><text>{{surveyPool?(zh?'找谁填，找几个人？':'Who and how many?'):(zh?'谁可以填？':'Who can answer?')}}</text></view>
+    <view class="tp-modes by-kinds sv-kinds" role="radiogroup" aria-label="{{zh?'谁可以填':'Who can answer'}}">
+     <view class="tp-mode {{surveySome?'':'on'}}" role="radio" aria-checked="{{!surveySome}}" hover-class="gy-press" data-value="any" bindtap="surveyWhoPick"><text>{{zh?'所有同学':'Any student'}}</text></view>
+     <view class="tp-mode {{surveySome?'on':''}}" role="radio" aria-checked="{{surveySome}}" hover-class="gy-press" data-value="some" bindtap="surveyWhoPick"><text>{{zh?'有要求':'Only some'}}</text></view>
+    </view>
+    <view wx:if="{{surveySome}}" class="by-name {{surveyWho?'filled':''}}"><text class="by-name-label">{{zh?'仅限':'Only'}}</text><input always-embed class="by-name-input" value="{{surveyWho}}" data-field="surveyWho" bindinput="surveyField" maxlength="30" placeholder="{{zh?'例如：大三商科同学':'e.g. year 3 business students'}}" placeholder-class="ue-ph" aria-label="{{zh?'谁可以填':'Who can answer'}}"/></view>
+    <block wx:if="{{surveyPool}}">
+     <view class="cp-seats"><view class="cp-seats-text"><text class="cp-seats-name">{{zh?'目标人数':'People needed'}}</text><text class="cp-seats-sub">{{zh?'每位同学只能填一次':'Each student can answer once'}}</text></view>
+      <view class="cp-stepper"><view class="cp-step sv-step-btn {{surveyPeople<=1?'off':''}}" role="button" aria-label="{{zh?'减少人数':'Fewer people'}}" data-step="-1" bindtap="surveyPeopleStep">−</view><input always-embed class="sv-count" type="number" value="{{surveyPeopleText}}" maxlength="3" bindinput="surveyPeopleInput" bindblur="surveyPeopleBlur" aria-label="{{zh?'目标人数':'People needed'}}"/><view class="cp-step sv-step-btn {{surveyPeople>=200?'off':''}}" role="button" aria-label="{{zh?'增加人数':'More people'}}" data-step="1" bindtap="surveyPeopleStep">+</view></view></view>
+     <view class="sv-times sv-counts" role="radiogroup" aria-label="{{zh?'常用人数':'Common numbers'}}"><view wx:for="{{surveyCounts}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyPeoplePick">{{item.id}}</view></view>
+    </block>
+   </view>
+  </block>
+<!-- 2026-12-09 (user): Car pool: the two stops on one line like the Jobs hall route (pick-up ring, destination dot), a swap
       button, quick picks under them; then the day, the time and the seats -->
  <block wx:elif="{{car}}">
   <!-- 2026-12-09 (user): two ways to go: a ride from a student with a car, or friends going the same way -->
@@ -302,10 +310,10 @@
 
  <!-- 2026-11-26 phone: required like the parcel and takeaway forms -->
  <!-- 2026-12-07 (user): Laundry hides the phone (it is in the address info); it comes back only when no valid number is saved -->
-<view wx:if="{{!(laundry||buy) || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">
+<view wx:if="{{!(laundry||buy||survey) || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/phone.svg"/><text>{{zh?'联系电话':'Your phone'}}</text></view>
   <input always-embed class="tp-phone {{phoneError?'tp-phone-error':''}}" type="number" value="{{phone}}" data-field="phone" bindinput="text" maxlength="11" placeholder="{{zh?'11 位手机号':'11-digit phone number'}}" placeholder-class="ue-ph"/>
-  <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':'Filled from your profile. Only your runner sees it.')}}</view>
+  <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':surveyPool?'Only students who take your survey see it.':'Filled from your profile. Only your runner sees it.')}}</view>
  </view>
 
  <!-- 3 Offer -->
@@ -315,7 +323,7 @@
   <view class="tp-grow"><view class="cp-free-name">{{zh?'发布不收费':'Free to post'}}</view><view class="tp-note">{{zh?'Uniearn 不收钱。车费你们见面后自己平摊。':'Uniearn takes nothing. You split the taxi fare between you.'}}</view></view>
  </view>
  <view wx:else class="flow-card task-fee-card tp-card">
-  <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{buy?(zh?'付款':'Payment'):ui.price}}</text></view>
+  <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/coin.svg"/><text>{{buy?(zh?'付款':'Payment'):surveyPool?(zh?'总预算':'Total budget'):ui.price}}</text></view>
   <!-- 2026-12-08 (user, shorter form): Buy for me puts the spend limit and the runner fee in one card -->
   <view wx:if="{{buy && !buyPaid}}" class="by-pay {{buyLimitBad?'bad':''}}"><view class="tp-grow"><view class="by-pay-name">{{zh?'商品最多花':'Items, up to'}}</view><view class="by-pay-sub">{{zh?'没花完的退给你':'What isnʼt spent comes back'}}</view></view><view class="by-pay-box"><text class="by-pay-yuan">¥</text><input always-embed class="by-pay-input" type="digit" value="{{buyLimit}}" data-field="buyLimit" bindinput="buyField" maxlength="6" placeholder="0" placeholder-class="by-est-ph" aria-label="{{zh?'商品最多花多少钱':'Most to spend on the items'}}"/></view></view>
   <!-- 2026-12-07 Laundry: the machine fees as a receipt (the runner pays them), then what the student offers the runner -->
@@ -330,7 +338,13 @@
    <view class="tp-amount"><text class="tp-yuan">¥</text><input always-embed class="tp-price" type="digit" value="{{priceText}}" bindinput="priceInput" bindblur="priceBlur" maxlength="9"/></view>
    <view class="tp-round" role="button" aria-label="{{zh?'增加':'Raise'}}" data-delta="1" bindtap="changePrice">+</view>
   </view>
-  <view class="tp-note tp-center {{buy&&buyLimitBad?'lt-error':''}}">{{buy&&buyPaid?(zh?'商品你已经付过了，这里只付跑腿费。':'You already paid the shop. This is only the runner fee.'):buy?(buyLimitBad?(zh?'商品金额请写 ¥1–300。':'Items: enter ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 跑手要先垫不少钱，接单的人可能少一些。':'Over ¥100 is a lot to pay at the till, so fewer runners may take it.'):validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：商品最多 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'写下商品最多花多少。':'Set the most to spend on the items.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):car?(zh?'从 ¥'+carMin+' 起，路远可以多给一点。':'From ¥'+carMin+'. Offer more for a longer trip.'):survey?(zh?'一单一份回答。问卷长可以多给一点。':'This is for one answer. Offer more for a longer survey.'):ui.typeAny}}</view>
+  <!-- 2026-12-14 (user): the budget shared out: a coin for each person, then what each one gets -->
+  <view wx:if="{{survey && surveyPool}}" class="sv-split {{validPrice?'':'off'}}" aria-label="{{zh?'平分预算':'Budget shared equally'}}">
+   <view class="sv-coins" aria-hidden="true"><text wx:for="{{surveyCoins}}" wx:key="*this" class="sv-coin">¥</text><text wx:if="{{surveyMore}}" class="sv-coin sv-coin-more">+{{surveyMore}}</text></view>
+   <view class="sv-each">{{validPrice?(zh?'每人得 ¥'+surveyEach:'¥'+surveyEach+(surveyPeople===1?' for one person':' for each person')):(zh?surveyPeople+' 人至少需要 ¥'+minPrice:'At least ¥'+minPrice+' for '+surveyPeople+(surveyPeople===1?' person':' people'))}}</view>
+   <view class="sv-rule">{{surveyUneven?(zh?'分不尽的零头不收，你付 ¥'+total+'。':'What canʼt be split equally isnʼt charged: you pay ¥'+total+'. '):''}}{{zh?(surveyPeople===1?'这位同学完成后结束。':'满 '+surveyPeople+' 人完成后才结束。'):(surveyPeople===1?'Closes when that person finishes.':'Stays open until '+surveyPeople+' people finish.')}}</view>
+  </view>
+  <view wx:else class="tp-note tp-center {{buy&&buyLimitBad?'lt-error':''}}">{{buy&&buyPaid?(zh?'商品你已经付过了，这里只付跑腿费。':'You already paid the shop. This is only the runner fee.'):buy?(buyLimitBad?(zh?'商品金额请写 ¥1–300。':'Items: enter ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 跑手要先垫不少钱，接单的人可能少一些。':'Over ¥100 is a lot to pay at the till, so fewer runners may take it.'):validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：商品最多 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'写下商品最多花多少。':'Set the most to spend on the items.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):car?(zh?'从 ¥'+carMin+' 起，路远可以多给一点。':'From ¥'+carMin+'. Offer more for a longer trip.'):survey?(zh?'一单一份回答。问卷长可以多给一点。':'This is for one answer. Offer more for a longer survey.'):ui.typeAny}}</view>
  </view>
 
  <view class="flow-bottom task-bottom tp-bottom">

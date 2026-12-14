@@ -7,4 +7,4 @@ assert.doesNotMatch(xml, /deadline-card/, '2026-12-08 (user): Acceptance deadlin
 console.log('Post a task: icon headings');
 
 // 2026-12-08 (user): the price heading keeps the coin; Buy for me calls it Payment
-assert.ok(xml.includes(`src="/assets/icons3d/coin.svg"/><text>{{buy?(zh?'付款':'Payment'):ui.price}}</text>`), 'coin heading');
+assert.ok(xml.includes(`src="/assets/icons3d/coin.svg"/><text>{{buy?(zh?'付款':'Payment'):surveyPool?(zh?'总预算':'Total budget'):ui.price}}</text>`), 'coin heading');

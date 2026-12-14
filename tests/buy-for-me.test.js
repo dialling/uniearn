@@ -51,7 +51,7 @@ const banner = w.indexOf('class="tp-service">'), bannerEnd = w.indexOf('\n', ban
 assert.ok(w.indexOf('class="tp-modes sh-modes"') > bannerEnd, 'switch is its own row');
 // the door goes on the order like Laundry; the price is the runner fee only
 assert.ok(js.includes("dorm:a.trash||a.laundry||a.buy?a.trashDorm:''"));
-assert.ok(js.includes('a.buy?Math.round((a.price+(Number(a.buyLimitNum)||0))*100)/100:a.price'), 'Buy for me price = runner fee + spend limit (option C)');
+assert.ok(js.includes('a.buy?Math.round((a.price+(Number(a.buyLimitNum)||0))*100)/100:a.survey&&a.surveyPool?'), 'Buy for me price = runner fee + spend limit (option C)');
 console.log('buy-for-me ok');
 
 // 2026-12-08 (user): a product photo on each list row, up to 3 in all; the order's photos follow the list order

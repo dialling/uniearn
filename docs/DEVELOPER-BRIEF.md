@@ -48,7 +48,7 @@ These are hidden, or simply missing for the runner, until the server supports th
 | **Parcels:** save and return the needed-by time, fragile, and "ground-floor lobby is fine" | Students can choose them, but runners never see them. This also affects SIP and `main` | `parcel-server.md` |
 | **Extra offers:** raise an offer, add extra when posting a parcel, tip a runner | Hidden | `parcel-server.md` |
 | **Go together:** accept free ¥0 car pools with no payment | Shown as Coming soon | `carpool-server.md` |
-| **Survey:** more than one answer per post, and one answer per runner | One post gets one answer; the student posts again for more | `survey-server.md` |
+| **Survey for many people:** one budget split equally, each runner once, open until the target is reached | The people and budget part of the form is hidden; one post gets one answer | `survey-server.md` |
 | **Buy for me:** accept a second photo, of the bag at the door | Only the receipt photo is asked for | `buy-for-me-server.md` |
 
 ## 4. Switches
@@ -60,6 +60,7 @@ All are in `utils/feature-flags.js`.
 | `carpoolBothCampuses` | on | Turn **off** if item 6 is not ready at release |
 | `extraOffer` | off | Turn on when all three extra offers work |
 | `carpoolFree` | off | Turn on when free car pools work |
+| `surveyPool` | off | Turn on when surveys for many people work |
 | `buyDoorPhoto` | off | Turn on when the server keeps two photos |
 | `tcSurveyForm` | on | Turning it off gives Survey the plain task form |
 | `tcServiceGrid` | on | Turning it off brings back the old Taicang Jobs page, without the new services |
@@ -80,6 +81,7 @@ Two tests fail on this branch, and both also fail on `main`: `upload-package` (t
 Use the trial version on a real phone, with small real payments, on a student and a runner account.
 
 - [ ] Post, accept, finish and confirm each of the ten Taicang order types
+- [ ] Survey for many people (after `surveyPool` is on): two runners take it, neither can take it twice, each gets one share, and it closes at the target
 - [ ] Survey: the runner can copy the link and open the QR code on a real phone
 - [ ] Buy for me: spend less than the limit, then check the runner's pay and the student's refund
 - [ ] Pick up for me: the number is hidden before a runner accepts, and visible to them after
