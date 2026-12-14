@@ -20,6 +20,12 @@ The runner finishes with `photo` = the screenshot. The app does not let them fin
 Let runners from the other campus accept online tasks. This is the same request as for Gym coupon
 (`gym-coupon-expiry-server.md`): both campuses see a survey, but `CAMPUS_MISMATCH` stops the other one from taking it.
 
+**Auto-confirm after 24 hours, not 2.** When the runner sends the screenshot, the student has 24 hours (from `completed_at`) to confirm
+or report a problem; then the order confirms itself and pays the runner. Accept reports for the same 24 hours. An open report pauses it,
+as for every order. A survey is a `type: other` order whose title starts with `Survey ·` or `填问卷 ·`. The app already shows this time,
+so with the old 2 hours the runner would be paid earlier than the page says and the student could no longer report. For a survey for many
+people, each runner's order has its own 24 hours, and the post closes when the last one is confirmed.
+
 ## One post for many people (the app is ready, switched off)
 
 The student sets how many people they need and one budget. ¥10 for 10 people pays ¥1 to each one who finishes. The post stays open

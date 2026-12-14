@@ -39,6 +39,7 @@ The server code was not checked for this brief. If something below already works
 | 5 | **Gym coupon:** auto-confirm when the booked session ends, not 2 hours after the QR code is sent | The student can only check the booking when they arrive | `gym-coupon-expiry-server.md` |
 | 6 | **Both campuses:** let runners from the other campus accept online tasks and rides between SIP and Taicang, and return those orders in their lists | Both campuses see these jobs; a `CAMPUS_MISMATCH` error would stop them accepting | `carpool-server.md`, `gym-coupon-expiry-server.md`, `survey-server.md` |
 | 7 | **Survey:** accept an order with an empty `recipient_phone` | The survey page no longer asks for a phone number; if the server refuses it, nobody can post a survey | `survey-server.md` |
+| 8 | **Survey:** auto-confirm 24 hours after the screenshot is sent, not 2, and accept reports until then | The app shows 24 hours to both students | `survey-server.md` |
 
 ## 3. Server work that can come later
 

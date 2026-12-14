@@ -37,8 +37,14 @@ function poolView(r, rows, zh) {
   const toCheck = answers.filter(a => a.tone === 'check').length;
   return { ...p, answers, toCheck, pct: Math.round(p.done / p.target * 100),
     title: zh ? p.done + ' / ' + p.target + ' 人已完成' : p.done + ' of ' + p.target + ' people finished',
-    sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check.') : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.') : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.') : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
+    sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认，每份 24 小时后自动确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check. Each one confirms itself after 24 hours.') : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.') : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.') : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
 }
+// 2026-12-14 (user): a survey answer confirms itself 24 hours after the screenshot is sent, not 2, so the student has time to look
+// in their survey results. The server does the real confirming (docs/survey-server.md); the app shows the same time.
+const AUTO_HOURS = 24;
+const autoAt = r => (r && r.service === 'survey' && Number(r.deliveredAt) > 0 ? Number(r.deliveredAt) + AUTO_HOURS * 3600000 : 0);
+// "tomorrow at 21:10" / "明天 21:10", to read inside a sentence
+const autoText = (r, zh, now) => { const s = require('./laundry').when(autoAt(r), zh, now); return zh ? s : s.replace(/^(Today|Tomorrow)/, d => d.toLowerCase()).replace(/ (\d\d:\d\d)$/, ' at $1'); };
 const enabled = serviceId => !!require('./feature-flags').tcSurveyForm && serviceId === 'survey';
 const TOPIC_MAX = 40, DESC_MAX = 200; // the server keeps 200 characters of description
 const QUESTIONS = ['1–5', '6–10', '11–20', '21–30', '31+']; // 2026-12-14 (user): how many questions, in place of how many minutes
@@ -81,4 +87,4 @@ function parse(t, zh, description) {
     link: l, note: (l ? lines.slice(1) : lines).join('\n').trim()
   };
 }
-module.exports = { poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };
+module.exports = { AUTO_HOURS, autoAt, autoText, poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };

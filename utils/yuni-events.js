@@ -21,7 +21,7 @@ function settleOf(r){
 // 已播报「待确认」的跑手单：结算可能在状态不再变化时落地（后台同步、漏快照），
 // reconcile 对照最新快照补发「已结算」弹窗。
 const awaitingSettle={};
-const awaitingCopy=zh=>zh?'同学确认后即可入账；若 2 小时内未确认，将自动确认入账。':'The student can confirm to release your earnings, otherwise they arrive automatically after 2 hours.';
+const awaitingCopy=(zh,r)=>{const h=r&&r.service==='survey'?require('./survey').AUTO_HOURS:2;return zh?'同学确认后即可入账；若 '+h+' 小时内未确认，将自动确认入账。':'The student can confirm to release your earnings, otherwise they arrive automatically after '+h+' hours.';};
 // A queued status is valid only while the latest server snapshot still agrees.
 function reconcile(snapshot){
  if(!snapshot||!snapshot.accountId)return;
@@ -42,8 +42,8 @@ function status(r,revision,fromStatus){const zh=store.get().language!=='en',mine
 if(r.status==='waiting'){if(r.cancellation&&mine){title=zh?'订单仍在进行':'Order still active';text=zh?'订单已回到接单大厅，并未取消。可在我的订单中继续查看。':'It is back on the job board and was not cancelled. It stays in My orders.';pose='wave';emit({...orderMeta,key:'order:'+store.get().profile.accountId+':'+r.id+':returned:'+revision,title,text,pose});}return;}
 if(r.status==='taken'){title=mine?(zh?'有人接单了！':'A runner is on it!'):(zh?'出发吧！':'Letʼs go!');text=mine?(zh?'留意订单消息，保持联系。':'Keep an eye on order messages.'):(r.category==='task'?(zh?'查看任务详情，按时完成。':'Check the task details and get it done on time.'):(zh?'前往取件地点，核对订单信息。':'Head to '+(require('./route-label').pickup(r,'en')||r.station)+'. Check the order details before pickup.'));pose='go';}
 if(r.status==='collected'){title=mine?(zh?'在路上了！':'On the way!'):(zh?'已取到！':'Picked up!');text=mine?(zh?'跑手正在送来。':'Your runner is bringing it to you.'):(zh?'请送到约定地点。':'Deliver to the agreed spot.');pose='bag';}
-if(r.status==='delivered'){title=mine?(zh?'送到了！':'Itʼs here!'):(zh?'这单完成了！':'Nice run!');text=mine?(zh?'检查物品后，在订单里确认完成。':'Check it, then confirm completion on the order.'):awaitingCopy(zh);pose=mine?'happy':'deliver';}
-if(r.status==='confirmed'){const s=settleOf(r);if(s==='settled'){title=zh?'已确认完成！':'Confirmed!';text=zh?'订单已完成，测试账本已结算。':'The order is complete and the test ledger has settled.';pose='earn';}else if(s==='escrow'){title=zh?'这单完成了！':'Nice run!';text=awaitingCopy(zh);pose='deliver';}else{title=zh?'这单完成了！':'Nice run!';text=zh?'订单已完成。':'The order is complete.';pose='deliver';}}
+if(r.status==='delivered'){title=mine?(zh?'送到了！':'Itʼs here!'):(zh?'这单完成了！':'Nice run!');text=mine?(zh?'检查物品后，在订单里确认完成。':'Check it, then confirm completion on the order.'):awaitingCopy(zh,r);pose=mine?'happy':'deliver';}
+if(r.status==='confirmed'){const s=settleOf(r);if(s==='settled'){title=zh?'已确认完成！':'Confirmed!';text=zh?'订单已完成，测试账本已结算。':'The order is complete and the test ledger has settled.';pose='earn';}else if(s==='escrow'){title=zh?'这单完成了！':'Nice run!';text=awaitingCopy(zh,r);pose='deliver';}else{title=zh?'这单完成了！':'Nice run!';text=zh?'订单已完成。':'The order is complete.';pose='deliver';}}
 if(r.status==='cancelled'){title=zh?'订单已取消':'Order cancelled';text=zh?'查看订单了解详情和测试退款记录。':'Open the order for details and its test refund record.';pose='oops';}
 if(r.status==='refunded'){title=zh?'无人接单，已退款':'No runner · refunded';text=zh?'订单已关闭，退款已记录。':'The order closed and the refund is recorded.';pose='oops';}
 if(r.status==='disputed'){title=zh?'问题已提交':'Problem reported';text=zh?'赏金已冻结，我们将在 24 小时内审核处理。':'Payment is on hold. We will review the issue within 24 hours.';pose='think';}

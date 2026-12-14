@@ -37,7 +37,7 @@ assert.equal(hall.split("item.survey?'survey'").length - 1, 2, 'job cards and Do
 assert.ok(fs.existsSync(path.join(__dirname, '../assets/icons3d/survey.svg')));
 
 // the student can report a fake answer, like Gym coupon, Laundry and Shopping
-assert.ok(tw.includes('surveyInfo?surveyCanReport:') && t.includes("surveyCanReport:r.service==='survey'&&r.status==='delivered'"));
+assert.ok(tw.includes('surveyInfo?surveyCanReport:') && t.includes("surveyCanReport:r.service==='survey'&&r.status==='delivered'&&Date.now()<require('../../utils/survey').autoAt(r)"));
 assert.deepEqual(require('../utils/report-reasons').list({ service: 'survey', category: 'task', status: 'delivered' }, false, false).map(r => r.label).slice(0, 2), ['No answer received', 'Not a real answer']);
 
 // the whole form: fill it in, and the next post starts from this one
@@ -70,11 +70,14 @@ const pool = v.poolOf(post); assert.deepEqual([pool.left, pool.share, pool.joine
 if (x.toRequest) { assert.equal(x.toRequest({ ...post, is_mine: true }).reward, 10); assert.equal(x.toRequest({ ...post, is_mine: false }).reward, 1, 'a runner sees one share'); assert.equal(x.toRequest({ ...post, id: 8, parent_order_id: 7 }).parentId, 'xp-7'); }
 { const b = x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 10, targetCount: 10, taskMode: 'online' }); assert.deepEqual([b.price_cents, b.target_count, b.share_cents], [1000, 10, 100]); assert.equal(x.bodyOf({ category: 'task', title: 'abcde', price: 5 }).target_count, undefined); }
 const pv = v.poolView({ id: 'xp-7', pool }, [{ id: 'a', parentId: 'xp-7', status: 'confirmed', runnerName: 'Leo' }, { id: 'b', parentId: 'xp-7', status: 'delivered', runnerName: 'Mei' }, { id: 'c', parentId: 'xp-9', status: 'delivered' }], false);
-assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10 people finished', '1 answer is waiting for you to check.', 'b,a']);
+assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10 people finished', '1 answer is waiting for you to check. Each one confirms itself after 24 hours.', 'b,a']);
 const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 2, left: 8 } }, false).tip, 'Students who already took it still get paid. You get back the money for the 8 places left.'); assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 10, left: 0 } }, false).canCancel, false);
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
 // 2026-12-14 (user): no phone number for a survey: not asked, not sent, and no call button
 assert.ok(form.includes("const phone=a.survey?'':") && form.includes('if(!a.survey&&!/^1')); assert.equal((tw.match(/wx:if="\{\{!surveyInfo\}\}" class="task-icon" bindtap="phone"/g) || []).length, 2);
+// 2026-12-14 (user): an answer confirms itself 24 hours after the screenshot; other orders keep 2 hours
+{ const H = 3600000, sent = 1e12, w = require('../utils/workflow'); assert.equal(v.autoAt({ service: 'survey', deliveredAt: sent }), sent + 24 * H); assert.equal(v.autoAt({ service: 'survey' }), 0); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, false, sent), /^tomorrow at \d\d:\d\d$/); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, true, sent), /^明天 \d\d:\d\d$/); assert.equal(v.autoAt({ service: 'laundry', deliveredAt: sent }), 0);
+  assert.ok(read('utils/workflow.js').includes("r.service==='survey'?require('./survey').AUTO_HOURS:2")); assert.ok(tw.includes('surveyInfo && surveyAuto.clock') && tw.includes("'Paid within 24 hours'") && tw.includes('surveyInfo && surveyAutoText && !request.feedbackOpen')); }
 flags.surveyPool = false;
 console.log('Survey: form, link, titles, hall card and finish page');

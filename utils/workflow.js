@@ -4,7 +4,7 @@ function clock(ts){if(!ts)return '—';const t=new Date(ts+8*HOUR);return String
 function todayAt(value,now=Date.now()){const parts=String(value).split(':').map(Number);if(parts.length!==2||parts[0]<0||parts[0]>23||parts[1]<0||parts[1]>59||parts.some(x=>!Number.isInteger(x)))throw Error('Choose a valid time');const date=new Date(now+8*HOUR).toISOString().slice(0,10);return Date.parse(date+'T'+String(parts[0]).padStart(2,'0')+':'+String(parts[1]).padStart(2,'0')+':00+08:00');}
 function fee(r){return Number(r.serviceFee===undefined?d.serviceFee(d.boxes(r)):r.serviceFee);}
 function total(r){return Math.max(0,Math.round((r.reward+fee(r)-Number(r.discount||0))*100)/100);}
-function hours(){return 2;}
+function hours(r){return r&&r.service==='survey'?require('./survey').AUTO_HOURS:2;}
 function reviewHours(){return 24;}
 function event(r,label,at=Date.now()){(r.history||(r.history=[])).push({label,at});}
 function migrate(s){
@@ -64,7 +64,7 @@ function runnerCancel(s,id,reason,now=Date.now()){
 }
 function pickup(s,id){const r=s.requests.find(x=>x.id===id);if(!r||r.status!=='taken')throw Error('This order cannot be picked up');if(c.category(r)==='takeout')while(r.status==='taken')d.collect(s,id);else d.collect(s,id);if(r.status==='collected')event(r,'Picked up');const t=s.trips.find(x=>x.id===r.runnerId);if(t&&t.joinUntil>Date.now())t.phase='collect';}
 function deliver(s,id,photo,location){d.deliver(s,id,photo);const r=s.requests.find(x=>x.id===id);r.deliveryLocation=location||'';event(r,'Delivered · photo');}
-function report(s,id,reason,photo,note,now=Date.now()){const r=s.requests.find(x=>x.id===id);if(!r||r.status!=='delivered')throw Error('Only a delivered order can be reported');if(!r.deliveredAt||now>=r.deliveredAt+hours(r)*HOUR)throw Error('Report problems within 2 hours of delivery.');if(!['Not received','Wrong bag','Spilled or damaged','Something else'].includes(reason))throw Error('Choose a reason');if(reason==='Spilled or damaged'&&!photo)throw Error('Add a photo of the damage');if(reason==='Something else'&&!String(note||'').trim())throw Error('Describe the issue');r.status='disputed';r.settle_hold_until=Math.max((r.deliveredAt||now)+reviewHours()*HOUR,now+reviewHours()*HOUR);r.dispute={reason,photo:photo||'',note:note||'',at:now};event(r,'Issue reported · settlement paused',now);}
+function report(s,id,reason,photo,note,now=Date.now()){const r=s.requests.find(x=>x.id===id);if(!r||r.status!=='delivered')throw Error('Only a delivered order can be reported');if(!r.deliveredAt||now>=r.deliveredAt+hours(r)*HOUR)throw Error('Report problems within '+hours(r)+' hours of delivery.');if(!['Not received','Wrong bag','Spilled or damaged','Something else'].includes(reason))throw Error('Choose a reason');if(reason==='Spilled or damaged'&&!photo)throw Error('Add a photo of the damage');if(reason==='Something else'&&!String(note||'').trim())throw Error('Describe the issue');r.status='disputed';r.settle_hold_until=Math.max((r.deliveredAt||now)+reviewHours()*HOUR,now+reviewHours()*HOUR);r.dispute={reason,photo:photo||'',note:note||'',at:now};event(r,'Issue reported · settlement paused',now);}
 function candidates(s,t,now=Date.now()){
  return s.requests.filter(r=>{const pickup=c.category(r)==='takeout'?(r.pickupPoint||r.station):r.station;return r.status==='waiting'&&c.category(r)===t.category&&r.campusId===t.campusId&&pickup===t.station&&route.destinationMatches(r,t)&&route.categoryMatches(r,t)&&(!r.closesAt||r.closesAt>now)&&(!r.closesAt||r.closesAt>t.departAt)&&(!r.arrivalAt||r.arrivalAt<=t.departAt);});
 }
