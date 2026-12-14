@@ -36,6 +36,9 @@ const TIPS = {
   buy: [
     { target: '.by-paid', pose: 'think', zh: ['已经下单了吗？', '跑手去买：写好清单和商品最多花多少。我已下单：你已在店里的 App 付过钱，填上取餐号，跑手只需帮你取。'], en: ['Already ordered or not?', 'Runner buys it: write your list and the most to spend on it. Already ordered: you paid in the shopʼs app, so add the pickup number and the runner just collects it.'] }
   ],
+  survey: [
+    { target: '#tipSurvey', pose: 'think', zh: ['一单一份回答', '一位同学接单，帮你填一份，再发来截图。需要更多回答？再发一次就行，内容会自动填好。'], en: ['One post, one answer', 'One student takes your post, answers once and sends a screenshot. Need more answers? Post it again: your details are filled in for you.'] }
+  ],
   carpool: [
     { target: '.cp-groups', pose: 'go', zh: ['点一下就能选地点', '选宿舍、校内或校外，再点一个地点，它会填进空的格子。宿舍和校内要先选园区或太仓校区。'], en: ['Tap to choose your places', 'Pick Dorms, Campus or Off campus, then tap a place to fill the empty box. For dorms and campus, choose SIP or TC first.'] },
     { target: '.cp-when', pose: 'wave', zh: ['现在走，还是晚点走？', '「现在」大约 10 分钟后来接你。想晚点走，选日期再输入时间。'], en: ['Leaving now or later?', 'Now means a pickup in about 10 minutes. To leave later, pick a day and type the time.'] }

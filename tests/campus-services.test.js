@@ -6,10 +6,10 @@ const app=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));
 const pages=new Set(app.pages.concat(...(app.subpackages||[]).map(s=>s.pages.map(p=>s.root+'/'+p))));
 assert.equal(flags.tcServiceGrid,true);
 assert.equal(svc.enabled('taicang'),true);assert.equal(svc.enabled('sip'),false);
-for(const zh of [true,false]){const t=svc.tiles(zh);assert.equal(t.length,8);
+for(const zh of [true,false]){const t=svc.tiles(zh);assert.equal(t.length,9);
  for(const s of t){assert.ok(s.label,s.id);assert.ok(fs.existsSync(path.join(root,s.icon)),s.icon);assert.ok(pages.has(s.url.split('?')[0].slice(1)),s.url);}}
-assert.deepEqual(svc.tiles(false).map(s=>s.id),['takeout','parcel','trash','gym','laundry','market','carpool','task']);
-for(const id of ['trash','gym','laundry','market','carpool'])for(const zh of [true,false]){const s=svc.service(id,zh);assert.ok(s&&s.start&&s.hint&&s.label,id);}
+assert.deepEqual(svc.tiles(false).map(s=>s.id),['takeout','parcel','trash','gym','laundry','market','carpool','survey','task']);
+for(const id of ['trash','gym','laundry','market','carpool','survey'])for(const zh of [true,false]){const s=svc.service(id,zh);assert.ok(s&&s.start&&s.hint&&s.label,id);}
 assert.equal(svc.service('takeout',false),null);
 // Parcels opens the parcel post form straight away, not the "What do you want to do?" chooser (2026-12-06)
 assert.equal(svc.tiles(false).find(s=>s.id==='parcel').url,'/pages/create/index?mode=request&category=parcel');
@@ -52,4 +52,4 @@ assert.ok(wxml.includes(`id="type-chips" class="nj-rail"`)&&wxml.includes('bindt
  const t=svc.guideSteps(steps,true,false,true);assert.equal(t.length,5);assert.equal(t[1].target,'#svc-grid');assert.match(t[2].text,/start a trip/);assert.ok(require('fs').readFileSync(require('path').join(__dirname,'../pages/jobs/index.wxml'),'utf8').includes('id="svc-grid"'));
  // and it never mentions things the app no longer has
  const all=JSON.stringify(['en','zh'].flatMap(l=>[true,false].flatMap(e=>require('../utils/app-guide').steps(l,e))))+JSON.stringify(require('../utils/coach').steps('parcel','en'));assert.doesNotMatch(all,/near me|附近新任务|Nobody has posted|Yuni reads|dorm and room in Me/);}
-console.log('Taicang service grid: 8 tiles open real pages, Taicang only, service text still needs the student\'s words.');
+console.log('Taicang service grid: 9 tiles open real pages, Taicang only, service text still needs the student\'s words.');

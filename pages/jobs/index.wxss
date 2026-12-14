@@ -434,4 +434,8 @@ radial-gradient(80% 42% at 92% 74%,rgba(210,196,170,.20),transparent 55%),
 .nj-buy-list{margin:16rpx 0 0 -44rpx;padding:14rpx 18rpx;border-radius:20rpx;background:#f6f5f1;color:#4c5148;font-size:24rpx;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .page-dark .nj-buy-count{background:#26304a;color:#c9d4ff}
 .page-dark .nj-buy-list{background:#30362f;color:#e3e6df}
-
+/* 2026-12-14 (user): nine services, five in a row */
+.svc-grid{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:2rpx;padding-right:2rpx}
+.svc-icon{width:80rpx;height:80rpx}
+.svc-label{font-size:21rpx;letter-spacing:-.5rpx;overflow:visible;text-overflow:clip}
+.jobs-page .nj-route.nj-task .nj-survey{margin-left:0}

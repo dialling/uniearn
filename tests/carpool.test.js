@@ -32,7 +32,7 @@ const w = fs.readFileSync('pages/task-post/index.wxml', 'utf8'), j = fs.readFile
 assert.ok(w.includes('<block wx:elif="{{car}}">'));
 for (const bit of ['bindtap="carModePick"', 'class="cp-field cp-from', 'class="cp-field cp-to', 'bindtap="carSwap"', 'class="cp-places ', 'bindtap="carPick"', 'bindfocus="carFocus"', 'bindtap="carDayPick"', 'bindinput="inputCarTime"', 'data-step="-1" bindtap="carSeat"', 'data-step="1" bindtap="carSeat"', "carSeats>=carMax?'off':''", 'bindtap="carNoteAdd"'])
   assert.ok(w.includes(bit), bit);
-assert.ok(w.includes("!buy && !car}}\" class=\"tp-service\""), 'no service tile');
+assert.ok(w.includes("!buy && !car && !survey}}\" class=\"tp-service\""), 'no service tile');
 assert.ok(w.includes("src=\"/assets/icons3d/{{item.id==='together'?'friends':'carpool'}}.svg\"") && fs.existsSync('assets/icons3d/friends.svg'), 'mode tiles: the car and two people');
 assert.ok(w.indexOf('icons3d/carpool.svg') > w.indexOf('class="cp-rides"'), 'the car only in the Ride by tiles; the route card uses the map');
 assert.ok(j.includes("if(sv&&require('../../utils/carpool').enabled(sv.id))this.carInit();"));

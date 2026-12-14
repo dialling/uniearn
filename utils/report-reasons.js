@@ -50,7 +50,12 @@ const LAUNDRY = {
   'Task not completed': ['衣服没送回来', 'Laundry not back', '洗衣篮没有送回门口，或少了衣物', 'The basket isnʼt back at your door, or clothes are missing'],
   'Result differs': ['洗得不对', 'Not done right', '程序不对、没烘干，或衣物有损坏', 'Wrong programs, still wet, or clothes damaged']
 };
-const named = (order, id) => (order && order.service === 'gym' && GYM[id]) || (order && order.service === 'laundry' && LAUNDRY[id]) || null;
+// 2026-12-14 (user): Survey, with the same task ids
+const SURVEY = {
+  'Task not completed': ['没有收到回答', 'No answer received', '问卷后台里没有这份回答', 'The answer isnʼt in your survey results'],
+  'Result differs': ['乱填或不符合要求', 'Not a real answer', '明显随便填的，或填写的人不符合要求', 'Filled in at random, or by someone who shouldnʼt answer']
+};
+const named = (order, id) => (order && order.service === 'survey' && SURVEY[id]) || (order && order.service === 'gym' && GYM[id]) || (order && order.service === 'laundry' && LAUNDRY[id]) || null;
 
 function list(order, isRunner, zh) {
   return ids(order, isRunner).map(id => {

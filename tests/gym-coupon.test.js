@@ -52,9 +52,9 @@ assert.equal(xp.toRequest({id:22,type:'food',title:g.title(o,false),status:'pend
 assert.equal(xp.toRequest({id:23,type:'other',title:'Trash run · Building 3 · Room 512',status:'pending'}).service,'trash');
 // the Jobs hall card: coupon icon, "Gym coupon" type and a booking slip instead of the one long title line
 const hallWxml=fs.readFileSync(path.join(root,'pages/jobs/index.wxml'),'utf8'),hallJs=fs.readFileSync(path.join(root,'pages/jobs/index.js'),'utf8');
-assert.equal(hallWxml.split(`item.gym?'gym':item.category==='task'?'task'`).length-1,2,'job cards and Done rows use the coupon icon');
+assert.equal(hallWxml.split(`item.gym?'gym':item.survey?'survey':item.category==='task'?'task'`).length-1,2,'job cards and Done rows use the coupon icon');
 assert.ok(fs.existsSync(path.join(root,'assets/icons3d/gym.svg')));
-assert.ok(hallWxml.includes(`item.gym?(zh?'健身券':'Gym coupon'):item.type`));/* 2026-12-06: the job card keeps the short name; the status line says it is a booking to help with */assert.ok(hallWxml.includes(`<text class="nj-sub">{{item.gym?(zh?'帮订场 · ':'Help book · '):item.car?(zh?'拼车 · ':'Car pool · '):''}}{{tab==='done'?`));
+assert.ok(hallWxml.includes(`item.gym?(zh?'健身券':'Gym coupon'):item.survey?(zh?'填问卷':'Survey'):item.type`));/* 2026-12-06: the job card keeps the short name; the status line says it is a booking to help with */assert.ok(hallWxml.includes(`<text class="nj-sub">{{item.gym?(zh?'帮订场 · ':'Help book · '):item.car?(zh?'拼车 · ':'Car pool · '):''}}{{tab==='done'?`));
 assert.ok(hallWxml.includes('<block wx:if="{{item.gym}}"><template is="gym-slip" data="{{gym:item.gym}}"/></block>'),'job card shows the shared booking slip (utils/gym-slip.wxml)');
 assert.ok(hallWxml.indexOf('is="gym-slip"')<hallWxml.indexOf(`<block wx:elif="{{item.category==='task'}}"><view class="nj-task-line {{item.trash?'is-door':''}}"><text class="job-task-title">`),'other tasks keep the title line');
 assert.ok(hallJs.includes(`gym=task&&rs.length===1&&rs[0].service==='gym'?require('../../utils/gym-coupon').parse(rs[0].title,zh,rs[0].dueAt):null`)&&hallJs.includes('*/gym,laundry,'));

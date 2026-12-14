@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.wx={getStorageSync:()=>null,setStorageSync(){}};
 const read0=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');const store=require('../utils/store'),coach=require('../utils/coach');store.reset();store.update(s=>{s.profile={...s.profile,accountId:'a1',onboarded:true};});
-assert.deepEqual(coach.names.sort(),['buy','carpool','gym','laundry','night','post','takeaway','trash','trip']);
+assert.deepEqual(coach.names.sort(),['buy','carpool','gym','laundry','night','post','survey','takeaway','trash','trip']);
 for(const n of coach.names){const en=coach.steps(n,'en'),zh=coach.steps(n,'zh');assert.ok(en.length>=1&&en.length<=3,n+' stays short');assert.ok(zh.every(s=>s.title&&s.text),n+' has Chinese');}
 // 2026-11-21: Post sheet tip titles are the cards' own names
 assert.deepEqual(coach.steps('post','en').map(s=>s.title),['Post a pick-up','Post any task','Start a trip!']);
@@ -28,5 +28,5 @@ assert.match(read('app.json'),/"coach-tip": "\/components\/coach\/index"/);
 assert.match(read('utils/app-guide.js'),/Start a trip and earn on the way/,'the job hall guide mentions trips');
 assert.match(read('pages/yuni/index.js'),/require\('\.\.\/\.\.\/utils\/coach'\)\.reset\(\)/,'Replay the app guide brings the tips back');
 // 2026-12-13 (user): one short tip on each Taicang service page, pointing at something that is on the page
-{const tw=read('pages/task-post/index.wxml');for(const n of ['trash','laundry','gym','buy','carpool']){assert.ok(tw.includes('name="'+n+'" when="{{true}}"'),n+' tip is on the page');for(const s of coach.steps(n,'en')){assert.ok(s.target[0]==='#'?tw.includes('id="'+s.target.slice(1)+'"'):new RegExp('class="[^"]*'+s.target.slice(1)+'[ "]').test(tw),n+' points at '+s.target);assert.doesNotMatch(s.target,/tp-go|tp-bottom/);}}}
-console.log('Coach tips: 10 short first-time tips, once per account, replayable');
+{const tw=read('pages/task-post/index.wxml');for(const n of ['trash','laundry','gym','buy','carpool','survey']){assert.ok(tw.includes('name="'+n+'" when="{{true}}"'),n+' tip is on the page');for(const s of coach.steps(n,'en')){assert.ok(s.target[0]==='#'?tw.includes('id="'+s.target.slice(1)+'"'):new RegExp('class="[^"]*'+s.target.slice(1)+'[ "]').test(tw),n+' points at '+s.target);assert.doesNotMatch(s.target,/tp-go|tp-bottom/);}}}
+console.log('Coach tips: 11 short first-time tips, once per account, replayable');

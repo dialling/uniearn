@@ -24,13 +24,13 @@ assert.equal(runnerCard.service,'gym');assert.equal(runnerCard.type,'Gym coupon'
 assert.deepEqual(runnerCard.items[0].gym,{sport:'Badminton',icon:'/assets/sports/badminton.svg',centre:'Taicang Sports Centre',code:'TC',day:'Mon 7 Dec',time:'18:00–20:00',hours:2});
 assert.equal(card({id:'t',category:'task',phase:'collect'},[{id:'x',category:'task',status:'taken',title:'Bring a drink please',reward:3}],'en',Date.now()).items[0].gym,null,'other tasks keep their title');
 const runnerWxml=read('pages/requests/runner-card.wxml');
-assert.ok(runnerWxml.includes(`item.service==='gym'?'gym':item.category==='task'?'task'`));
+assert.ok(runnerWxml.includes(`item.service==='gym'?'gym':item.service==='survey'?'survey':item.category==='task'?'task'`));
 assert.ok(runnerWxml.includes('<view wx:if="{{order.gym}}" class="nr-gym"><template is="gym-slip" data="{{gym:order.gym}}"/></view>'));
 assert.ok(runnerWxml.includes('<text wx:if="{{!order.gym}}" class="runner-destination nr-dest">'));
 
 // My orders, poster card
 const reqJs=read('pages/requests/index.js'),reqWxml=read('pages/requests/index.wxml');
-assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.service==='laundry'?'laundry':v.gym?'gym':'task')`));
+assert.ok(reqJs.includes(`v.gym=v.category==='task'&&v.service==='gym'?require('../../utils/gym-coupon').parse(v.title,zh,v.dueAt):null;v.icon=v.category==='task'?(v.service==='trash'?'trash':v.service==='laundry'?'laundry':v.gym?'gym':v.service==='survey'?'survey':'task')`));
 assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon'):item.category==='task'?item.title:item.pickupLabel}}`));
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
 // 2026-12-07: the Completed card uses the short title too, with Help book on its sub line
@@ -45,25 +45,25 @@ assert.ok(runnerWxml.includes(`<text>{{order.gym?(zh?'帮订场 · ':'Help book 
 const taskX=read('pages/task/index.wxml'),postX=read('pages/task-post/index.wxml');
 assert.ok(taskX.includes(`gymSlip?(zh?'健身券 · 帮订场':'Gym coupon · Help book')`),'task page head, like "Task · Offline help"');
 assert.ok(taskX.includes(`<view class="task-ticket-type"><image class="task-ticket-type-icon" mode="aspectFit" src="/assets/icons3d/{{serviceIcon}}.svg"/>{{buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):trashPlate?(zh?'扔垃圾':'Trash run'):gymSlip?(zh?'帮订场':'Help book')`));
-assert.ok(taskX.includes(`gymSlip?(zh?'健身券':'Gym coupon'):ui.badge`));
-assert.ok(postX.includes(`gym?(zh?'健身券':'Gym coupon'):ui.title`)&&postX.includes(`'Help book · Out of coupons?`),'post form: short title, Help book in the line under it');
+assert.ok(taskX.includes(`gymSlip?(zh?'健身券':'Gym coupon'):surveyInfo?(zh?'填问卷':'Survey'):ui.badge`));
+assert.ok(postX.includes(`gym?(zh?'健身券':'Gym coupon'):survey?(zh?'填问卷':'Survey'):ui.title`)&&postX.includes(`'Help book · Out of coupons?`),'post form: short title, Help book in the line under it');
 // task page: slip instead of the title, no free-text edit (it would break the booking), and the QR code finish
 const taskWxml=read('pages/task/index.wxml');
 assert.equal(taskWxml.split('<template is="gym-slip" data="{{gym:gymSlip}}"/>').length-1,2,'waiting ticket and task details');
-assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waiting' && !gymSlip && !laundryInfo && !buyInfo}}" class="tk-brief-edit"`));
+assert.ok(taskWxml.includes(`wx:if="{{request.isMine && request.status==='waiting' && !gymSlip && !laundryInfo && !buyInfo && !surveyInfo}}" class="tk-brief-edit"`));
 assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && gymSlip}}" class="task-completion gq">`));
-assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip}}" class="task-completion">`),'the plain finish step is not shown for a booking');
+assert.ok(taskWxml.includes(`<view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip && !surveyInfo}}" class="task-completion">`),'the plain finish step is not shown for a booking');
 const qr=taskWxml.slice(taskWxml.indexOf('class="task-completion gq"'),taskWxml.indexOf('class="task-completion">'));
 for(const bit of ['bindtap="handleQr"','disabled="{{sending || !photo}}" bindtap="done"','data-field="note" bindinput="field"','class="tt-cancel" hover-class="tt-cancel-press" bindtap="openCancelJob"'])assert.ok(qr.includes(bit),'QR finish has '+bit);
 assert.ok(!qr.includes('giveBack'),'one Cancel job button, like Trash run and takeaway');
 // the cancel sheet (shared with Trash run) adds "Not enough coupons" for a booking
-assert.ok(taskWxml.includes(`<block wx:if="{{cancelJobOpen && (trashPlate || gymSlip) && request.isRunner && request.status==='taken'}}">`));
+assert.ok(taskWxml.includes(`<block wx:if="{{cancelJobOpen && (trashPlate || gymSlip || surveyInfo) && request.isRunner && request.status==='taken'}}">`));
 assert.ok(taskWxml.includes(`<view wx:if="{{gymSlip}}" class="soft" data-value="coupon" bindtap="pickCancelJob">`));
 // the order engine takes the new reason, with no mark on the runner's record
 const wf=require('../utils/workflow');
 assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'coupon'),false,'no mark for not enough coupons');
 assert.equal(wf.cancelReason({status:'taken',collected:[],category:'task'},'personal'),true);
-assert.ok(taskWxml.includes(`mode="{{gymSlip?'aspectFit':'aspectFill'}}"`),'the poster sees the whole QR code, not a crop');
+assert.ok(taskWxml.includes(`mode="{{gymSlip||surveyInfo?'aspectFit':'aspectFill'}}"`),'the poster sees the whole QR code, not a crop');
 
 // 2026-12-07: no 1-hour timer for a booking; it stays up until the booking time, then leaves the Jobs hall
 assert.equal(g.past({service:'gym',dueAt:Date.now()+60000}),false);assert.equal(g.past({service:'gym',dueAt:Date.now()-1}),true,'booking time gone');
@@ -101,9 +101,9 @@ assert.ok(read('pages/task-post/index.js').includes(`gymInit(){/* 2026-12-07 (us
  assert.deepEqual(rr.list({category:'task',service:'gym',status:'taken'},true,false).map(x=>x.label),['Student not responding','Something else'],'the runner keeps runner reasons');}
 // 2026-12-07 (user request): the student's finished step is takeaway's (pages/request): total line, green confirm, "Something's wrong", each with an info button
 {const done=taskWxml.slice(taskWxml.indexOf('class="flow-card gq-done"'),taskWxml.indexOf('class="gr-card'));
- assert.ok(taskWxml.includes(`<view wx:if="{{(gymSlip || laundryInfo || buyInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');
- assert.ok(taskWxml.includes(`request.status==='delivered' && !gymSlip && !laundryInfo && !buyInfo}}" class="tk-confirm-wrap"`),'no second blue confirm for a booking');
- for(const bit of ["'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'",'class="btn confirm-main" bindtap="confirm"','bindtap="gymConfirmInfo"','class="btn outline report-btn" disabled="{{!(buyInfo?buyCanReport:laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}" bindtap="openReport"',"'Somethingʼs wrong'",'bindtap="gymReportInfo"','/assets/icons/info-muted.svg'])assert.ok(done.includes(bit),'finished card has '+bit);
+ assert.ok(taskWxml.includes(`<view wx:if="{{(gymSlip || laundryInfo || buyInfo || surveyInfo) && request.isMine && (request.status==='delivered'||request.status==='disputed')}}" class="flow-card gq-done">`),'student finished card');
+ assert.ok(taskWxml.includes(`request.status==='delivered' && !gymSlip && !laundryInfo && !buyInfo && !surveyInfo}}" class="tk-confirm-wrap"`),'no second blue confirm for a booking');
+ for(const bit of ["'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'",'class="btn confirm-main" bindtap="confirm"','bindtap="gymConfirmInfo"','class="btn outline report-btn" disabled="{{!(surveyInfo?surveyCanReport:buyInfo?buyCanReport:laundryInfo?laundryCanReport:gymCanReport) || request.feedbackOpen}}" bindtap="openReport"',"'Somethingʼs wrong'",'bindtap="gymReportInfo"','/assets/icons/info-muted.svg'])assert.ok(done.includes(bit),'finished card has '+bit);
  const css=read('pages/task/index.wxss'),ref=read('pages/request/index.wxss');
  for(const c of ['background:#0b7a55','color:#c2410c;border:2rpx solid #f2c4a8','width:64rpx;height:64rpx;border-radius:50%;background:#f0efea'])assert.ok(css.includes(c)&&ref.includes(c),'same look as takeaway: '+c);
  const card=taskWxml.slice(taskWxml.indexOf('class="gr-card'),taskWxml.indexOf('<view class="flow-card tk-details">'));
@@ -149,5 +149,5 @@ const page={...def,id:'g1',data:structuredClone(def.data),setData(v){Object.assi
  assert.ok(note.indexOf("request.service==='gym'")<note.indexOf("request.status==='taken' && request.category==='task'"),'the booking note comes before the general task note');
  assert.ok(read('pages/jobs/index.js').includes("'You earn ¥'+pay+'. Book it in the XJTLU app with your coupon before '+gymBy+', then send the booking QR code.'"),'take dialog says what to book and by when');
  assert.ok(read('pages/requests/index.js').includes("v.status==='delivered'&&v.gym?"),'My orders hint for a sent QR code');
- assert.ok(read('pages/task/index.wxml').includes(`<view class="yuni-route">{{gymSlip?(zh?'健身券':'Gym coupon')+' · '+gymSlip.sport+' · '+gymSlip.day:buyInfo?buyInfo.shop+' · '+(zh?buyInfo.items.length+' 样':buyInfo.items.length+(buyInfo.items.length===1?' item':' items')):laundryInfo?laundryInfo.kind+(laundryWhen?' · '+laundryWhen:''):trashPlate&&trashPlate.place?trashPlate.place:request.title}}</view>`),'posted pop-up uses the short title');
+ assert.ok(read('pages/task/index.wxml').includes(`<view class="yuni-route">{{surveyInfo?surveyInfo.topic:gymSlip?(zh?'健身券':'Gym coupon')+' · '+gymSlip.sport+' · '+gymSlip.day:buyInfo?buyInfo.shop+' · '+(zh?buyInfo.items.length+' 样':buyInfo.items.length+(buyInfo.items.length===1?' item':' items')):laundryInfo?laundryInfo.kind+(laundryWhen?' · '+laundryWhen:''):trashPlate&&trashPlate.place?trashPlate.place:request.title}}</view>`),'posted pop-up uses the short title');
  assert.ok(read('pages/order-feedback/index.js').includes("&&!!ticket&&ticket.status!=='closed'"),'a closed report is not waiting for the team');}

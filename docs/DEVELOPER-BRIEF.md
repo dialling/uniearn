@@ -6,9 +6,9 @@ The new Taicang pages are finished on the app side. Before they can go live, som
 `main`, add the missing server support, and test with real payments. Please do not release the branch as it is.
 
 **What is new:** the service grid on Jobs, and the post pages for Trash run, Laundry, Gym coupon, Shopping (Buy for me and
-Pick up for me) and Car pool, plus Yuni's first-time tips for them.
+Pick up for me), Car pool and Survey, plus Yuni's first-time tips for them.
 
-**What was tested:** all nine Taicang order types went from post to confirmed in the browser preview, which uses a
+**What was tested:** all ten Taicang order types went from post to confirmed in the browser preview, which uses a
 simulated server. Real payment, refunds and accepting on pararouter.cn were not tested.
 
 ## 1. Merge with `main`
@@ -37,7 +37,7 @@ The server code was not checked for this brief. If something below already works
 | 3 | **Gym coupon and Laundry:** do not cancel after 1 hour. If nobody accepts by `task_due_at`, cancel and refund in full | Students book for later days | `gym-coupon-expiry-server.md`, `laundry-server.md` |
 | 4 | **Car pool:** use the same rule as 3 | A ride can be posted up to 6 days ahead | New request, not in the other files |
 | 5 | **Gym coupon:** auto-confirm when the booked session ends, not 2 hours after the QR code is sent | The student can only check the booking when they arrive | `gym-coupon-expiry-server.md` |
-| 6 | **Both campuses:** let runners from the other campus accept online tasks and rides between SIP and Taicang, and return those orders in their lists | Both campuses see these jobs; a `CAMPUS_MISMATCH` error would stop them accepting | `carpool-server.md`, `gym-coupon-expiry-server.md` |
+| 6 | **Both campuses:** let runners from the other campus accept online tasks and rides between SIP and Taicang, and return those orders in their lists | Both campuses see these jobs; a `CAMPUS_MISMATCH` error would stop them accepting | `carpool-server.md`, `gym-coupon-expiry-server.md`, `survey-server.md` |
 
 ## 3. Server work that can come later
 
@@ -48,6 +48,7 @@ These are hidden, or simply missing for the runner, until the server supports th
 | **Parcels:** save and return the needed-by time, fragile, and "ground-floor lobby is fine" | Students can choose them, but runners never see them. This also affects SIP and `main` | `parcel-server.md` |
 | **Extra offers:** raise an offer, add extra when posting a parcel, tip a runner | Hidden | `parcel-server.md` |
 | **Go together:** accept free ¥0 car pools with no payment | Shown as Coming soon | `carpool-server.md` |
+| **Survey:** more than one answer per post, and one answer per runner | One post gets one answer; the student posts again for more | `survey-server.md` |
 | **Buy for me:** accept a second photo, of the bag at the door | Only the receipt photo is asked for | `buy-for-me-server.md` |
 
 ## 4. Switches
@@ -60,6 +61,7 @@ All are in `utils/feature-flags.js`.
 | `extraOffer` | off | Turn on when all three extra offers work |
 | `carpoolFree` | off | Turn on when free car pools work |
 | `buyDoorPhoto` | off | Turn on when the server keeps two photos |
+| `tcSurveyForm` | on | Turning it off gives Survey the plain task form |
 | `tcServiceGrid` | on | Turning it off brings back the old Taicang Jobs page, without the new services |
 
 There is no separate switch for Shopping. If items 1 and 2 are not ready, hide the Shopping tile or wait to release.
@@ -77,7 +79,8 @@ Two tests fail on this branch, and both also fail on `main`: `upload-package` (t
 
 Use the trial version on a real phone, with small real payments, on a student and a runner account.
 
-- [ ] Post, accept, finish and confirm each of the nine Taicang order types
+- [ ] Post, accept, finish and confirm each of the ten Taicang order types
+- [ ] Survey: the runner can copy the link and open the QR code on a real phone
 - [ ] Buy for me: spend less than the limit, then check the runner's pay and the student's refund
 - [ ] Pick up for me: the number is hidden before a runner accepts, and visible to them after
 - [ ] Gym coupon, Laundry and Car pool for tomorrow: still open after 1 hour

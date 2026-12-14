@@ -326,7 +326,7 @@ function toRequest(order, opts = {}) {
     night: order.type === 'night',
     title: order.title || '',
     // 2026-12-06: kind of task for its icon; guessed from the title until the server stores it (utils/trash-run.js)
-    service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : category === 'task' && require('./gym-coupon').isGym(order.title) ? 'gym' : category === 'task' && require('./laundry').isLaundry(order.title) ? 'laundry' : category === 'task' && require('./buy-for-me').isBuy(order.title) ? 'buy' : ''),
+    service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : category === 'task' && require('./gym-coupon').isGym(order.title) ? 'gym' : category === 'task' && require('./laundry').isLaundry(order.title) ? 'laundry' : category === 'task' && require('./buy-for-me').isBuy(order.title) ? 'buy' : category === 'task' && require('./feature-flags').tcSurveyForm && require('./survey').isSurvey(order.title) ? 'survey' : ''),
     note: order.description || order.note || '',
     shop: order.shop || '',
     station,
