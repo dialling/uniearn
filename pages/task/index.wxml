@@ -39,7 +39,7 @@
  <view class="tt-person tt-person-top"><view class="task-avatar tt-avatar" aria-hidden="true"><image wx:if="{{request.contactAvatar}}" class="task-avatar-img" src="{{request.contactAvatar}}" mode="aspectFill"/><text wx:else>{{request.contactInitial}}</text></view><view class="tt-who"><view class="tt-name">{{request.contactName}}</view><view class="tt-role">{{request.isMine?(zh?'跑手':'Runner'):(zh?'发布人':'Posted this')}}</view></view>
   <view wx:if="{{request.runnerId}}" class="task-contact-actions">
    <view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view>
-   <button wx:if="{{!surveyInfo}}" class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
+   <button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
   </view>
  </view>
  <view class="tt-top"><image class="tt-icon" mode="aspectFit" src="/assets/icons3d/{{buyInfo?'market':laundryInfo?'laundry':'trash'}}.svg"/><text class="tt-kind">{{buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):(zh?'扔垃圾':'Trash run')}}</text><view wx:if="{{!request.isMine}}" class="tt-pay"><text class="tt-pay-label">{{buyInfo?(zh?'跑腿费':'Your fee'):ui.youGet}}</text><text class="tt-pay-num">¥{{buyInfo?buyInfo.feeText:request.rewardText}}</text></view></view>
@@ -69,7 +69,7 @@
   <view class="task-contact-area"><text class="task-type">{{gymSlip?(zh?'健身券':'Gym coupon'):surveyInfo?(zh?'填问卷':'Survey'):ui.badge}}</text>
     <view wx:if="{{request.runnerId}}" class="task-contact-actions">
       <view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view>
-      <button wx:if="{{!surveyInfo}}" class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
+      <button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
     </view>
   </view>
 </view>
@@ -207,8 +207,8 @@
 <!-- 2026-12-14 (user): the runner of a survey sees the same card: paid within 24 hours of sending the screenshot, or on hold -->
 <view wx:if="{{surveyInfo && surveyAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">
 <view class="gr-top"><view class="gr-time"><text class="gr-clock">{{request.feedbackOpen?(zh?'暂停':'Paused'):surveyAuto.clock}}</text><text class="gr-day">{{request.feedbackOpen?(zh?'处理中':'On hold'):surveyAuto.day}}</text></view>
-<view class="gr-copy"><text class="gr-title">{{request.feedbackOpen?(zh?'赏金暂时冻结':'Your pay is on hold'):(zh?'最迟 24 小时后到账':'Paid within 24 hours')}}</text>
-<text class="gr-sub">{{request.feedbackOpen?(zh?'同学反馈了问题，团队一般 24 小时内回复。':'The student reported a problem. The team usually replies within 24 hours.'):(zh?'同学先确认会更早到账；同学反馈问题时会暂停。':'Sooner if the student confirms first. It pauses if the student reports a problem.')}}</text></view></view>
+<view class="gr-copy"><text class="gr-title">{{request.feedbackOpen?(zh?'赏金暂时冻结':'Your pay is on hold'):(zh?'同学确认后到账，最迟 24 小时':'Paid when the student confirms, or after 24 hours')}}</text>
+<text class="gr-sub">{{request.feedbackOpen?(zh?'同学反馈了问题，团队一般 24 小时内回复。':'The student reported a problem. The team usually replies within 24 hours.'):(zh?'不确认也会在这个时间自动到账；同学反馈问题时会暂停。':'No need to wait for them: it pays out at this time anyway. A reported problem pauses it.')}}</text></view></view>
 <view wx:if="{{request.feedbackOpen && !request.canResolveFeedback}}" class="gr-row" hover-class="gr-row-press" role="button" bindtap="openFeedback"><image class="gr-flag" src="/assets/icons/flag-orange.svg" mode="aspectFit"/><text class="gr-row-text">{{request.supportUnread>0?(zh?'Uniearn 已回复，查看':'Uniearn replied · View'):(zh?'联系 Uniearn 团队':'Contact the Uniearn team')}}</text><view class="gr-chev"/></view>
 </view>
 <view wx:if="{{gymSlip && gymAuto.clock && request.status==='delivered' && request.isRunner}}" class="gr-card {{request.feedbackOpen?'gr-paused':''}}">
