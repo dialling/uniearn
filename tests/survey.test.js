@@ -74,5 +74,7 @@ assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10
 const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 2, left: 8 } }, false).tip, 'Students who already took it still get paid. You get back the money for the 8 places left.'); assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 10, left: 0 } }, false).canCancel, false);
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
+// 2026-12-14 (user): no phone number for a survey: not asked, not sent, and no call button
+assert.ok(form.includes("const phone=a.survey?'':") && form.includes('if(!a.survey&&!/^1')); assert.equal((tw.match(/wx:if="\{\{!surveyInfo\}\}" class="task-icon" bindtap="phone"/g) || []).length, 2);
 flags.surveyPool = false;
 console.log('Survey: form, link, titles, hall card and finish page');

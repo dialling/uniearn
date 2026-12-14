@@ -39,7 +39,7 @@
  <view class="tt-person tt-person-top"><view class="task-avatar tt-avatar" aria-hidden="true"><image wx:if="{{request.contactAvatar}}" class="task-avatar-img" src="{{request.contactAvatar}}" mode="aspectFill"/><text wx:else>{{request.contactInitial}}</text></view><view class="tt-who"><view class="tt-name">{{request.contactName}}</view><view class="tt-role">{{request.isMine?(zh?'跑手':'Runner'):(zh?'发布人':'Posted this')}}</view></view>
   <view wx:if="{{request.runnerId}}" class="task-contact-actions">
    <view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view>
-   <button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
+   <button wx:if="{{!surveyInfo}}" class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
   </view>
  </view>
  <view class="tt-top"><image class="tt-icon" mode="aspectFit" src="/assets/icons3d/{{buyInfo?'market':laundryInfo?'laundry':'trash'}}.svg"/><text class="tt-kind">{{buyInfo?buyInfo.name:laundryInfo?(zh?'洗衣服':'Laundry'):(zh?'扔垃圾':'Trash run')}}</text><view wx:if="{{!request.isMine}}" class="tt-pay"><text class="tt-pay-label">{{buyInfo?(zh?'跑腿费':'Your fee'):ui.youGet}}</text><text class="tt-pay-num">¥{{buyInfo?buyInfo.feeText:request.rewardText}}</text></view></view>
@@ -69,7 +69,7 @@
   <view class="task-contact-area"><text class="task-type">{{gymSlip?(zh?'健身券':'Gym coupon'):surveyInfo?(zh?'填问卷':'Survey'):ui.badge}}</text>
     <view wx:if="{{request.runnerId}}" class="task-contact-actions">
       <view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view>
-      <button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
+      <button wx:if="{{!surveyInfo}}" class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button>
     </view>
   </view>
 </view>
