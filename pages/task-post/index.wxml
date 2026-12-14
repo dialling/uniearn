@@ -304,10 +304,10 @@
 
  <!-- 2026-11-26 phone: required like the parcel and takeaway forms -->
  <!-- 2026-12-07 (user): Laundry hides the phone (it is in the address info); it comes back only when no valid number is saved -->
-<view wx:if="{{!survey && (!(laundry||buy) || phoneError || phone.length!==11)}}" class="flow-card tp-card tp-phone-card">
+<view wx:if="{{survey ? phoneAsk||phoneError : !(laundry||buy) || phoneError || phone.length!==11}}" class="flow-card tp-card tp-phone-card">
   <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/phone.svg"/><text>{{zh?'联系电话':'Your phone'}}</text></view>
   <input always-embed class="tp-phone {{phoneError?'tp-phone-error':''}}" type="number" value="{{phone}}" data-field="phone" bindinput="text" maxlength="11" placeholder="{{zh?'11 位手机号':'11-digit phone number'}}" placeholder-class="ue-ph"/>
-  <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':'Filled from your profile. Only your runner sees it.')}}</view>
+  <view class="tp-note">{{phoneError?(zh?'请填写 11 位手机号。':'Enter an 11-digit phone number.'):survey?(zh?'只需填一次，接单的同学可以打给你。':'We only ask once. Students who take your survey can call you.'):(zh?'已从你的资料带入。只有接单的跑手能看到。':'Filled from your profile. Only your runner sees it.')}}</view>
  </view>
 
  <!-- 3 Offer -->
@@ -342,8 +342,8 @@
   <view wx:else class="tp-note tp-center {{buy&&buyLimitBad?'lt-error':''}}">{{buy&&buyPaid?(zh?'商品你已经付过了，这里只付跑腿费。':'You already paid the shop. This is only the runner fee.'):buy?(buyLimitBad?(zh?'商品金额请写 ¥1–300。':'Items: enter ¥1 to ¥300.'):buyBig?(zh?'超过 ¥100 跑手要先垫不少钱，接单的人可能少一些。':'Over ¥100 is a lot to pay at the till, so fewer runners may take it.'):validPrice&&buyLimitOk?(zh?'共 ¥'+total+'：商品最多 ¥'+buyLimitText+'，跑腿费 ¥'+priceLabel+'。':'¥'+total+' in total: up to ¥'+buyLimitText+' for the items, ¥'+priceLabel+' for your runner.'):(zh?'写下商品最多花多少。':'Set the most to spend on the items.')):laundry?(validPrice?(zh?'共 ¥'+total+'：'+(laundrySel.soap&&laundrySel.wash?'机器和洗衣液':'机器')+' ¥'+laundryFee+'，跑手得 ¥'+priceLabel+'。':'¥'+total+' in total: ¥'+laundryFee+(laundrySel.soap&&laundrySel.wash?' for the machines and detergent, ¥':' for the machines, ¥')+priceLabel+' for your runner.'):ui.typeAny):car?(zh?'从 ¥'+carMin+' 起，路远可以多给一点。':'From ¥'+carMin+'. Offer more for a longer trip.'):survey?(zh?'一单一份回答。问卷长可以多给一点。':'This is for one answer. Offer more for a longer survey.'):ui.typeAny}}</view>
  </view>
 
- <!-- 2026-12-14: the saved number goes along without being asked for, so the page says who can call it -->
- <view wx:if="{{survey && phone.length===11}}" class="tp-note tp-center">{{zh?'接单的同学可以打你的电话 '+phone+'。':'Students who take your survey can call you on '+phone+'.'}}</view>
+ <!-- 2026-12-14: a saved number is not asked for again, so the page says who can call it -->
+ <view wx:if="{{survey && !phoneAsk && !phoneError && phone.length===11}}" class="tp-note tp-center">{{zh?'接单的同学可以打你的电话 '+phone+'。':'Students who take your survey can call you on '+phone+'.'}}</view>
  <view class="flow-bottom task-bottom tp-bottom">
   <view class="tp-sum"><text>{{ui.total}}</text><text class="tp-sum-money">¥{{total}}</text></view>
   <button class="btn tp-go" disabled="{{!agreed||busy||!validTitle||!validPrice||!deadlineReady||(trash&&!photos.length&&!note)}}" loading="{{busy}}" bindtap="post">{{postLabel}}</button>

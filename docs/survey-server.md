@@ -9,8 +9,7 @@ The app side is done (`utils/survey.js`, switch `tcSurveyForm` in `utils/feature
 
 - `type: other`, `task_mode: online`
 - `title`: `Survey · Food on campus · 6–10 questions` / `填问卷 · 校园餐饮 · 6–10 道题`
-- `recipient_phone`: the student's saved number, so the runner can call; empty when they have none. The form does not ask for it, so
-  please accept a survey without one. Show it only to the student and to runners who took the survey
+- `recipient_phone`: the student's number, so the runner can call. The form asks for it only when none is saved. Show it only to the student and to runners who took the survey
 - `description`: the survey link on the first line, then the student's note (200 characters in all)
 - `images`: the survey's QR code, if the student added one
 
