@@ -472,6 +472,8 @@ button.tk-confirm::after{border:none}
 .task-page .sv-bar-on{height:100%;border-radius:99rpx;background:#f5b921}
 .task-page .sv-people-none{margin-top:18rpx;font-size:26rpx;line-height:1.5;color:#6f6c64}
 .task-page .sv-group{margin-top:20rpx}
+.task-page button.sv-all{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:88rpx;margin:22rpx 0 0;padding:0 24rpx;border-radius:24rpx;background:#e3f2ea;color:#0a6446;font-size:29rpx;line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums}
+.task-page button.sv-all::after{border:0}.page-dark.task-page button.sv-all{background:#21382e;color:#8fdcb9}
 .task-page .sv-group-name{padding:20rpx 0 4rpx;border-top:2rpx solid #efede7;font-size:26rpx;font-weight:700;color:#6f6c64}
 .task-page .sv-item{border-top:2rpx solid #efede7}
 .task-page .sv-person{display:flex;align-items:center;gap:20rpx;min-height:112rpx}

@@ -79,6 +79,12 @@ const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: '
   const rq = read('pages/requests/index.wxml'), rj = read('pages/requests/index.js'); assert.ok(rq.includes('data-id="{{item.id}}" catchtap="finishSurvey"') && rj.includes('async finishSurvey(e)') && rj.includes('.finish(e.currentTarget.dataset.id,zh)'));
   assert.ok(tw.includes('bindtap="finishSurvey"') && t.includes('async finishSurvey()')); assert.ok(read('utils/xp-orders.js').includes("'/finish'")); }
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
+// 2026-12-14 (user): Confirm all pays every waiting answer, never a reported one, and one failure does not stop the rest
+assert.ok(tw.includes('bindtap="confirmAllAnswers"')); assert.equal(pv.checkMoney, '1.00');
+{ const fn = t.match(/async confirmAllAnswers\(\)\{[\s\S]*?\n(?=reportAnswer)/)[0].trim().replace(/,$/, ''), called = [], said = [];
+  const page = new Function('orders', 'ui', 'wx', 'return {' + fn + '}')({ act: async (a, o) => { called.push(a + o.id); if (o.id === 'b') throw Error('x'); }, sync: async () => {} }, { toast() {} }, { showToast: o => said.push(o.title) });
+  Object.assign(page, { refresh() {}, setData(d) { Object.assign(this.data, d); }, data: { zh: false, answerBusy: '', surveyPool: { shareCents: 100, sent: [{ id: 'a', tone: 'check' }, { id: 'b', tone: 'check' }, { id: 'c', tone: 'check' }, { id: 'd', tone: 'issue' }, { id: 'e', tone: 'done' }] } } });
+  Promise.all([page.confirmAllAnswers(), page.confirmAllAnswers()]).then(() => { assert.deepEqual(called, ['confirma', 'confirmb', 'confirmc']); assert.deepEqual(said, ['2 confirmed, 1 failed. Try again']); assert.equal(page.data.answerBusy, ''); }).catch(e => { console.error(e); process.exit(1); }); }
 // 2026-12-14 (user): the runner's page is one short card with the two steps side by side
 { const i = tw.indexOf('class="flow-card sr"'), c = tw.slice(i, tw.indexOf('\n</view>\n', i)); assert.ok(i > 0); for (const h of ['preview', 'copySurvey', 'handleQr', 'done', 'openCancelJob', 'chat', 'phone']) assert.ok(c.includes('bindtap="' + h + '"'), 'runner card has ' + h); assert.ok(c.includes('disabled="{{sending || !photo}}"')); }
 // 2026-12-14 (user): people who finished come first on the poster's page; tapping a name opens that person's screenshot, with confirm and report
