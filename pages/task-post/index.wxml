@@ -190,22 +190,19 @@
    <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：靠窗的场地，2 个人':'e.g. a court by the window, 2 players'}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
-   <!-- 2026-12-14 (user): Survey: 1 what it is about, 2 the link or a picture, 3 who, how many people and one budget shared between them -->
+   <!-- 2026-12-14 (user): Survey: 1 what it is about with its link or picture (one card), 2 who, how many people and one budget shared between them -->
   <block wx:elif="{{survey}}">
    <view class="flow-card tp-card">
-    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/survey.svg"/><text>{{zh?'介绍你的问卷':'About your survey'}}</text><text wx:if="{{surveyAgain}}" class="tr-change" role="button" bindtap="surveyClear">{{zh?'清空':'Clear'}}</text></view>
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/survey.svg"/><text>{{zh?'你的问卷':'Your survey'}}</text><text wx:if="{{surveyAgain}}" class="tr-change" role="button" bindtap="surveyClear">{{zh?'清空':'Clear'}}</text></view>
     <view wx:if="{{surveyAgain}}" class="sv-again">{{zh?'已填入你上次的问卷，可以直接改。':'Filled in from your last survey. Change anything you need.'}}</view>
     <view class="by-name sv-first {{surveyTopic?'filled':''}}"><text class="by-name-label">{{zh?'主题':'Topic'}}</text><input always-embed class="by-name-input" value="{{surveyTopic}}" data-field="surveyTopic" bindinput="surveyField" maxlength="40" placeholder="{{zh?'例如：校园餐饮习惯':'e.g. eating on campus'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷主题':'What your survey is about'}}"/></view>
     <textarea class="tp-text tr-note sv-note" value="{{note}}" data-field="note" bindinput="text" maxlength="{{surveyNoteMax}}" auto-height placeholder="{{zh?'简单介绍一下（选填）：为什么做这份问卷，有什么要注意的':'Describe it (optional): what it is for and anything to watch out for'}}" placeholder-class="tp-placeholder" aria-label="{{zh?'问卷介绍':'Survey description'}}"/>
-    <view class="sv-label">{{zh?'填完大概要多久？':'How long does it take?'}}</view>
-    <view class="sv-times" role="radiogroup" aria-label="{{zh?'填写时间':'Time to answer'}}"><view wx:for="{{surveyTimes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyTime">{{item.label}}</view></view>
-   </view>
-   <view class="flow-card tp-card">
-    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/online.svg"/><text>{{zh?'问卷链接或图片':'Link or picture'}}</text></view>
-    <view class="by-name sv-first {{surveyLinkOk?'filled':''}} {{surveyLinkBad?'sv-bad':''}}"><text class="by-name-label">{{zh?'链接':'Link'}}</text><input always-embed class="by-name-input" value="{{surveyLink}}" data-field="surveyLink" bindinput="surveyField" bindblur="surveyLinkBlur" maxlength="400" placeholder="{{zh?'粘贴问卷链接':'Paste your survey link'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷链接':'Survey link'}}"/></view>
+    <view class="by-name {{surveyLinkOk?'filled':''}} {{surveyLinkBad?'sv-bad':''}}"><text class="by-name-label">{{zh?'链接':'Link'}}</text><input always-embed class="by-name-input" value="{{surveyLink}}" data-field="surveyLink" bindinput="surveyField" bindblur="surveyLinkBlur" maxlength="400" placeholder="{{zh?'粘贴问卷链接':'Paste your survey link'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷链接':'Survey link'}}"/></view>
     <view class="sv-or"><text>{{zh?'或者':'or'}}</text></view>
     <view wx:if="{{!photos.length}}" class="tp-photo-add sv-qr-add" hover-class="tp-press" role="button" bindtap="surveyQr"><view class="sv-qr-glyph"/><text>{{zh?'上传图片，例如二维码':'Add a picture, e.g. its QR code'}}</text></view>
     <view wx:else class="sv-qr"><image class="sv-qr-img" src="{{photos[0]}}" mode="aspectFit" data-index="0" bindtap="previewPhoto"/><text class="tp-grow">{{zh?'已添加图片':'Picture added'}}</text><text class="sv-qr-x" role="button" bindtap="surveyQrRemove">{{zh?'删除':'Remove'}}</text></view>
+    <view class="sv-label">{{zh?'填完大概要多久？':'How long does it take?'}}</view>
+    <view class="sv-times" role="radiogroup" aria-label="{{zh?'填写时间':'Time to answer'}}"><view wx:for="{{surveyTimes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyTime">{{item.label}}</view></view>
    </view>
    <view id="tipSurvey" class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/friends.svg"/><text>{{surveyPool?(zh?'找谁填，找几个人？':'Who and how many?'):(zh?'谁可以填？':'Who can answer?')}}</text></view>
