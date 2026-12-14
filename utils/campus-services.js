@@ -9,8 +9,7 @@ const SERVICES = [
   { id: 'laundry', icon: 'laundry', zh: '洗衣服', en: 'Laundry', startZh: '洗衣服：', startEn: 'Laundry: ', hintZh: '写清衣服在哪、洗完送回哪里', hintEn: 'Say where the clothes are and where to bring them back' },
   { id: 'market', icon: 'market', zh: '购物', en: 'Shopping', startZh: '帮我买：', startEn: 'Buy for me: ', hintZh: '写清要买什么、去哪家店', hintEn: 'List what to buy and which shop' }, // 2026-12-08 (user): was Supermarket; inside are Group buy and Buy for me
   { id: 'carpool', icon: 'carpool', zh: '拼车', en: 'Car pool', startZh: '拼车：', startEn: 'Car pool: ', hintZh: '写清出发地、目的地、时间和人数', hintEn: 'Say from where, to where, when, and how many seats' },
-  { id: 'survey', icon: 'survey', zh: '填问卷', en: 'Survey', startZh: '填问卷：', startEn: 'Survey: ', hintZh: '写清问卷主题、链接和大概要多久', hintEn: 'Say what it is about, the link, and how long it takes' }, // 2026-12-14 (user)
-  { id: 'task', icon: 'task', url: '/pages/task-post/index', zh: '其他任务', en: 'Other task' }
+  { id: 'survey', icon: 'survey', zh: '填问卷', en: 'Survey', startZh: '填问卷：', startEn: 'Survey: ', hintZh: '写清问卷主题、链接和大概要多久', hintEn: 'Say what it is about, the link, and how long it takes' } // 2026-12-14 (user); it took the place of Other task, which stays under the + button (Post any task)
 ];
 const url = s => s.url || '/pages/task-post/index?service=' + s.id;
 const enabled = campusId => !!require('./feature-flags').tcServiceGrid && campusId === 'taicang';
