@@ -471,18 +471,50 @@ button.tk-confirm::after{border:none}
 .task-page .sv-shot .gq-add{color:#1d3fae}.task-page .sv-shot .gq-sub{color:#7d86a3}.task-page .sv-shot .gq-change{background:#1d3fae}
 .task-page .sv-plus{font-size:64rpx;font-weight:500;line-height:1;color:#1d3fae}
 
-/* 2026-12-14 (user) Survey for many people: progress and the list of answers */
-.task-page .sv-bar{height:16rpx;margin:8rpx 32rpx 28rpx;border-radius:99rpx;background:#e6e9f4;overflow:hidden}
-.task-page .sv-bar-on{height:100%;border-radius:99rpx;background:#1d3fae}
-.task-page .sv-people-head{display:flex;align-items:baseline;justify-content:space-between}
-.task-page .sv-people-title{font-size:32rpx;font-weight:800;color:#1f231e}
-.task-page .sv-people-share{font-size:26rpx;font-weight:750;color:#6f6c64}
-.task-page .sv-people-none{margin-top:14rpx;font-size:26rpx;line-height:1.5;color:#6f6c64}
-.task-page .sv-person{display:flex;align-items:center;gap:16rpx;min-height:96rpx;border-top:2rpx solid #efede7}
-.task-page .sv-people-head + .sv-person{margin-top:16rpx}
-.task-page .sv-person-name{flex:1;min-width:0;font-size:29rpx;font-weight:650;color:#1f231e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.task-page .sv-person-tag{flex:none;font-size:25rpx;font-weight:650;color:#6f6c64}
-.task-page .sv-person-tag.sv-check{padding:10rpx 22rpx;border-radius:99rpx;background:#1d3fae;color:#fff;font-weight:750}
+/* 2026-12-14 (user) Survey for many people: who finished comes first, the screenshot opens under the name */
+.task-page .sv-people-head{display:flex;align-items:baseline;justify-content:space-between;gap:16rpx}
+.task-page .sv-people-title{font-size:38rpx;line-height:1.25;font-weight:800;color:#1f231e;font-variant-numeric:tabular-nums}
+.task-page .sv-people-share{flex:none;font-size:26rpx;font-weight:700;color:#6f6c64}
+.task-page .sv-bar{height:20rpx;margin-top:22rpx;border-radius:99rpx;background:#e9e7e0;overflow:hidden}
+.task-page .sv-bar-on{height:100%;border-radius:99rpx;background:#f5b921}
+.task-page .sv-people-none{margin-top:18rpx;font-size:26rpx;line-height:1.5;color:#6f6c64}
+.task-page .sv-group{margin-top:20rpx}
+.task-page .sv-group-name{padding:20rpx 0 4rpx;border-top:2rpx solid #efede7;font-size:26rpx;font-weight:700;color:#6f6c64}
+.task-page .sv-item{border-top:2rpx solid #efede7}
+.task-page .sv-person{display:flex;align-items:center;gap:20rpx;min-height:112rpx}
+.task-page .sv-person.sv-quiet{min-height:92rpx}
+.task-page .sv-face{flex:none;width:68rpx;height:68rpx;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fdf0cb;color:#6b4e00;font-size:28rpx;font-weight:750}
+.task-page .sv-face-img{width:100%;height:100%}
+.task-page .sv-quiet .sv-face{width:56rpx;height:56rpx;margin-left:6rpx;font-size:24rpx;background:#efede7;color:#6f6c64}
+.task-page .sv-person-name{flex:1;min-width:0;font-size:30rpx;font-weight:700;color:#1f231e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-page .sv-quiet .sv-person-name{font-size:28rpx;font-weight:600;color:#55524a}
+.task-page .sv-person-tag{flex:none;font-size:26rpx;font-weight:700;color:#6f6c64}
+.task-page .sv-person-tag.sv-check{padding:10rpx 24rpx;border-radius:99rpx;background:#0b7a55;color:#fff}
 .task-page .sv-person-tag.sv-done{color:#1d6b47}.task-page .sv-person-tag.sv-issue{color:#b33838}
-.task-page .sv-person-go{flex:none;font-size:32rpx;color:#b7b3a8}
-.page-dark .sv-people-title,.page-dark .sv-person-name{color:#f0f2ee}
+.task-page .sv-person-go{flex:none;font-size:32rpx;color:#8f8b80}
+.task-page .sv-chev{flex:none;box-sizing:border-box;width:16rpx;height:16rpx;margin:0 8rpx 8rpx 4rpx;border-right:4rpx solid #8f8b80;border-bottom:4rpx solid #8f8b80;transform:rotate(45deg)}
+.task-page .sv-chev.open{margin:8rpx 8rpx 0 4rpx;transform:rotate(225deg)}
+.task-page .sv-open{padding:4rpx 0 28rpx}
+.task-page .sv-open-img{display:block;width:100%;height:620rpx;border-radius:24rpx;background:#f3f1eb}
+.task-page .sv-open-none{padding:48rpx 24rpx;border-radius:24rpx;background:#f3f1eb;text-align:center;font-size:26rpx;color:#6f6c64}
+.task-page .sv-open-row{display:flex;align-items:center;gap:20rpx;margin-top:20rpx}
+.task-page .sv-open-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4rpx}
+.task-page .sv-open-note{font-size:28rpx;line-height:1.5;color:#1f231e;word-break:break-word}
+.task-page .sv-open-time{font-size:24rpx;color:#6f6c64}
+.task-page .sv-open-acts{display:flex;gap:16rpx;margin-top:20rpx}
+.task-page .sv-open-acts button{box-sizing:border-box;width:auto;min-width:0;min-height:92rpx;margin:0;padding:0 12rpx;display:flex;align-items:center;justify-content:center;border-radius:24rpx;font-size:28rpx;line-height:1.3;font-weight:750}
+.task-page .sv-open-acts button::after{border:0}
+.task-page .sv-open-acts .sv-bad{flex:4;border:2rpx solid #f2c4a8;background:#fff;color:#b23c0b}
+.task-page .sv-open-acts .sv-ok{flex:5;background:#0b7a55;color:#fff}
+.task-page .sv-open-auto{margin-top:18rpx;font-size:24rpx;line-height:1.5;color:#6f6c64}
+.task-page .sv-about{display:flex;align-items:flex-start;gap:24rpx}
+.task-page .sv-about-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.task-page .sv-about-label{font-size:25rpx;color:#6f6c64}
+.task-page .sv-about-topic{margin:6rpx 0 8rpx;font-size:32rpx;line-height:1.35;font-weight:750;color:#1f231e;word-break:break-word}
+.task-page .sv-about-meta{font-size:25rpx;line-height:1.55;color:#6f6c64}
+.task-page .sv-about-link{margin-top:10rpx;font-size:25rpx;line-height:1.5;color:#1f231e;word-break:break-all}
+.task-page .sv-about-code{flex:none;width:148rpx;height:148rpx;border-radius:20rpx;border:2rpx solid #e8e5dc;box-sizing:border-box}
+.page-dark .sv-people-title,.page-dark .sv-person-name,.page-dark .sv-open-note,.page-dark .sv-about-topic,.page-dark .sv-about-link{color:#f0f2ee}
+.page-dark.task-page .sv-people-share,.page-dark.task-page .sv-people-none,.page-dark.task-page .sv-group-name,.page-dark.task-page .sv-open-time,.page-dark.task-page .sv-open-auto,.page-dark.task-page .sv-about-label,.page-dark.task-page .sv-about-meta,.page-dark.task-page .sv-quiet .sv-person-name{color:#a9a69c}
+.page-dark.task-page .sv-item,.page-dark.task-page .sv-group-name{border-color:#3a3b37}.page-dark.task-page .sv-bar,.page-dark.task-page .sv-open-img,.page-dark.task-page .sv-open-none{background:#3a3b37}
+.page-dark.task-page .sv-person-tag.sv-done{color:#7fc9a3}.page-dark.task-page .sv-open-acts .sv-bad{background:#242522;color:#f4a06e;border-color:#5a3a26}

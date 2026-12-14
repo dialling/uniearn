@@ -27,19 +27,22 @@ function poolOf(o) {
   const ended = !!o.ended_early_at;
   return { target, taken, done, ended, left: ended ? 0 : target - taken, shareCents: n('share_cents'), share: (n('share_cents') / 100).toFixed(2), joined: !!o.joined_by_me, refundCents: n('refund_cents') };
 }
-// The post page of a survey for many people: progress and everyone who took it, the ones to check first.
+// The post page of a survey for many people: everyone who sent a screenshot comes first (the ones to check on top), then who is still
+// answering. Tapping a name opens that person's screenshot in place.
 function poolView(r, rows, zh) {
   const p = r && r.pool;
   if (!p) return null;
   const order = { delivered: 0, disputed: 1, taken: 2, collected: 2, confirmed: 3 };
   const answers = (rows || []).filter(x => x.parentId === r.id && order[x.status] !== undefined)
     .sort((a, b) => order[a.status] - order[b.status] || (b.deliveredAt || b.takenAt || 0) - (a.deliveredAt || a.takenAt || 0))
-    .map(x => ({ id: x.id, name: x.runnerName || (zh ? '跑手' : 'Runner'), tone: x.status === 'delivered' ? 'check' : x.status === 'confirmed' ? 'done' : x.status === 'disputed' ? 'issue' : 'on',
-      label: x.status === 'delivered' ? (zh ? '去查看' : 'Check') : x.status === 'confirmed' ? (zh ? '已付 ¥' : 'Paid ¥') + p.share : x.status === 'disputed' ? (zh ? '处理中' : 'In review') : (zh ? '正在填写' : 'Answering') }));
-  const toCheck = answers.filter(a => a.tone === 'check').length;
+    .map(x => ({ id: x.id, name: x.runnerName || (zh ? '跑手' : 'Runner'), tone: x.feedbackOpen ? 'issue' : x.status === 'delivered' ? 'check' : x.status === 'confirmed' ? 'done' : x.status === 'disputed' ? 'issue' : 'on',
+      initial: (Array.from(String(x.runnerName || '').trim())[0] || (zh ? '跑' : 'R')).toUpperCase(), avatar: x.runnerAvatar || '', photo: x.photo || (x.deliveryPhotos || [])[0] || '', note: x.completionNote || '',
+      sent: !['taken', 'collected'].includes(x.status), sentText: Number(x.deliveredAt) > 0 ? require('./china-time').dateTime(x.deliveredAt) : '', auto: x.status === 'delivered' && !x.feedbackOpen ? autoText(x, zh) : '',
+      label: x.feedbackOpen ? (zh ? '处理中' : 'In review') : x.status === 'delivered' ? (zh ? '去查看' : 'Check') : x.status === 'confirmed' ? (zh ? '已付 ¥' : 'Paid ¥') + p.share : x.status === 'disputed' ? (zh ? '处理中' : 'In review') : (zh ? '正在填写' : 'Answering') }));
+  const toCheck = answers.filter(a => a.tone === 'check').length, sent = answers.filter(a => a.sent), writing = answers.filter(a => !a.sent), got = Math.min(p.target, p.done + sent.filter(a => a.tone !== 'done').length);
   const yuan = n => (n * p.shareCents / 100).toFixed(2), busy = Math.max(0, p.taken - p.done - toCheck), closed = r.status === 'confirmed', refund = (p.refundCents / 100).toFixed(2);
   const back = p.ended && p.refundCents ? (zh ? '¥' + refund + ' 已退回给你。' : '¥' + refund + ' came back to you.') : '';
-  return { ...p, answers, toCheck, busy, untaken: p.ended ? Math.round(p.refundCents / (p.shareCents || 1)) : p.left, closed, refund: p.ended ? refund : '', paid: yuan(p.done), leftMoney: yuan(p.left), canFinish: r.status === 'waiting' && p.left > 0,
+  return { ...p, answers, sent, writing, got, gotPct: Math.round(got / p.target * 100), gotTitle: zh ? '已收到 ' + got + ' / ' + p.target + ' 份回答' : got + ' of ' + p.target + ' answers in', toCheck, busy, untaken: p.ended ? Math.round(p.refundCents / (p.shareCents || 1)) : p.left, closed, refund: p.ended ? refund : '', paid: yuan(p.done), leftMoney: yuan(p.left), canFinish: r.status === 'waiting' && p.left > 0,
     pct: Math.round(p.done / p.target * 100), busyPct: Math.round((p.taken - p.done) / p.target * 100),
     title: zh ? p.done + ' / ' + p.target + ' 人已完成' : p.done + ' of ' + p.target + ' people finished',
     sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认，每份 24 小时后自动确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check. Each one confirms itself after 24 hours.')

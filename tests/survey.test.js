@@ -79,6 +79,11 @@ const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: '
   const rq = read('pages/requests/index.wxml'), rj = read('pages/requests/index.js'); assert.ok(rq.includes('data-id="{{item.id}}" catchtap="finishSurvey"') && rj.includes('async finishSurvey(e)') && rj.includes('.finish(e.currentTarget.dataset.id,zh)'));
   assert.ok(tw.includes('bindtap="finishSurvey"') && t.includes('async finishSurvey()')); assert.ok(read('utils/xp-orders.js').includes("'/finish'")); }
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
+// 2026-12-14 (user): people who finished come first on the poster's page; tapping a name opens that person's screenshot, with confirm and report
+assert.deepEqual([pv.gotTitle, pv.sent.map(a => a.id).join(), pv.writing.length], ['2 of 10 answers in', 'b,a', 0]);
+{ const q = v.poolView({ id: 'xp-7', pool }, [{ id: 't', parentId: 'xp-7', status: 'taken' }, { id: 'd', parentId: 'xp-7', status: 'delivered', photo: '/p.jpg', runnerName: 'mei' }], [], false); assert.deepEqual([q.sent[0].id, q.sent[0].photo, q.sent[0].initial, q.writing[0].id], ['d', '/p.jpg', 'M', 't']);
+  for (const h of ['toggleAnswer', 'confirmAnswer', 'reportAnswer', 'chatAnswer']) assert.ok(new RegExp('data-id="\\{\\{item\\.id\\}\\}" bindtap="' + h + '"').test(tw) && t.includes(h + '(e){'), h + ' is wired with the answer id');
+  assert.ok(tw.indexOf('class="flow-card sv-people"') < tw.indexOf('class="flow-card sv-about"') && tw.includes('src="{{item.photo}}"')); }
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
 // 2026-12-14 (user): the survey form asks for a phone number only when none is saved, and the task page has the call button
 assert.ok(form.includes('this.setData({phoneAsk:true})') && form.includes("if(!/^1\\d{10}$/.test(phone)){this.setData({phoneError:true})")); assert.equal((tw.match(/<button class="task-icon" bindtap="phone"/g) || []).length, 2);
