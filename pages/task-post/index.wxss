@@ -463,8 +463,16 @@
 .page-dark .cp-ride-pic::before{background:#30362f}
 .page-dark .cp-ride-name{color:#eef0ea}
 /* 2026-12-14 (user) Survey form */
-.sv-first{margin-top:0}
-.by-name.sv-bad{border-color:#c2410c;background:#fff}
+.sv-sheet{border-radius:26rpx;background:#f6f5f1;border:3rpx solid transparent}
+.sv-sheet.filled,.sv-link.filled{background:#fff;border-color:#e8e5dc}
+.sv-topic{box-sizing:border-box;width:100%;height:100rpx;padding:0 26rpx;font-size:32rpx;font-weight:750;color:#1f231e}
+.sv-about{box-sizing:border-box;width:calc(100% - 52rpx);min-height:120rpx;margin:0 26rpx;padding:20rpx 0 22rpx;border-top:2rpx solid #e6e3da;background:transparent;font-size:27rpx;line-height:1.5;color:#1f231e}
+.sv-ph{font-weight:400;color:#8f8c82}
+.sv-ph-topic{font-weight:650}
+.sv-link{display:flex;align-items:center;gap:20rpx;padding:0 26rpx 0 22rpx;min-height:96rpx;border-radius:26rpx;background:#f6f5f1;border:3rpx solid transparent}
+.sv-link.sv-bad{background:#fff;border-color:#c2410c}
+.sv-link-glyph{flex:none;width:60rpx;height:60rpx;border-radius:16rpx;background:#dfe6fa url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgb(29,63,174)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1'/></svg>") center/36rpx no-repeat}
+.sv-link-input{flex:1;min-width:0;height:92rpx;font-size:28rpx;font-weight:500;color:#1f231e}
 .sv-again{margin-bottom:18rpx;padding:16rpx 22rpx;border-radius:20rpx;background:#f1f4fc;font-size:24rpx;line-height:1.45;color:#1d3fae}
 .sv-or{display:flex;align-items:center;gap:20rpx;margin:18rpx 8rpx;font-size:23rpx;color:#8a877e}
 .sv-or::before,.sv-or::after{content:'';flex:1;height:2rpx;background:#eceae2}
@@ -477,7 +485,6 @@
 .sv-time{display:flex;align-items:center;justify-content:center;min-height:80rpx;border-radius:20rpx;border:2rpx solid transparent;box-sizing:border-box;background:#f6f5f1;font-size:24rpx;font-weight:650;color:#4c5148;white-space:nowrap}
 .sv-time.on{border-color:#1d3fae;background:#eef2ff;color:#1d3fae}
 .sv-seats{margin-top:0;padding-top:0;border-top:0}
-.sv-note{margin-top:18rpx;min-height:110rpx}
 
 /* 2026-12-14 (user) Survey for many people: people needed and one budget, shared out in coins */
 .sv-label{margin:24rpx 0 14rpx;font-size:26rpx;font-weight:750;color:#1f231e}
@@ -493,4 +500,4 @@
 .sv-rule{margin-top:6rpx;font-size:24rpx;line-height:1.5;color:#5c6480}
 .sv-split.off .sv-coin{background:#e4e6ee;box-shadow:none;color:#9aa0b4}
 .sv-split.off .sv-each{font-size:28rpx;color:#b3400f}
-.page-dark .sv-split{background:#2a3040}.page-dark .sv-each,.page-dark .sv-label,.page-dark .sv-count{color:#f0f2ee}.page-dark .sv-rule{color:#b9c0d4}
+.page-dark .sv-sheet,.page-dark .sv-link{background:#30362f}.page-dark .sv-sheet.filled,.page-dark .sv-link.filled{background:#252a28;border-color:#454c44}.page-dark .sv-link.sv-bad{border-color:#e0683c}.page-dark .sv-about{border-top-color:#454c44}.page-dark .sv-topic,.page-dark .sv-about,.page-dark .sv-link-input{color:#f0f2ee}.page-dark .sv-split{background:#2a3040}.page-dark .sv-each,.page-dark .sv-label,.page-dark .sv-count{color:#f0f2ee}.page-dark .sv-rule{color:#b9c0d4}
