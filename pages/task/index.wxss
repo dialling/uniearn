@@ -502,15 +502,8 @@ button.tk-confirm::after{border:none}
 .task-page .sv-open-acts .sv-bad{flex:4;border:2rpx solid #f2c4a8;background:#fff;color:#b23c0b}
 .task-page .sv-open-acts .sv-ok{flex:5;background:#0b7a55;color:#fff}
 .task-page .sv-open-auto{margin-top:18rpx;font-size:24rpx;line-height:1.5;color:#6f6c64}
-.task-page .sv-about{display:flex;align-items:flex-start;gap:24rpx}
-.task-page .sv-about-copy{flex:1;min-width:0;display:flex;flex-direction:column}
-.task-page .sv-about-label{font-size:25rpx;color:#6f6c64}
-.task-page .sv-about-topic{margin:6rpx 0 8rpx;font-size:32rpx;line-height:1.35;font-weight:750;color:#1f231e;word-break:break-word}
-.task-page .sv-about-meta{font-size:25rpx;line-height:1.55;color:#6f6c64}
-.task-page .sv-about-link{margin-top:10rpx;font-size:25rpx;line-height:1.5;color:#1f231e;word-break:break-all}
-.task-page .sv-about-code{flex:none;width:148rpx;height:148rpx;border-radius:20rpx;border:2rpx solid #e8e5dc;box-sizing:border-box}
-.page-dark .sv-people-title,.page-dark .sv-person-name,.page-dark .sv-open-note,.page-dark .sv-about-topic,.page-dark .sv-about-link{color:#f0f2ee}
-.page-dark.task-page .sv-people-share,.page-dark.task-page .sv-people-none,.page-dark.task-page .sv-group-name,.page-dark.task-page .sv-open-time,.page-dark.task-page .sv-open-auto,.page-dark.task-page .sv-about-label,.page-dark.task-page .sv-about-meta,.page-dark.task-page .sv-quiet .sv-person-name{color:#a9a69c}
+.page-dark .sv-people-title,.page-dark .sv-person-name,.page-dark .sv-open-note{color:#f0f2ee}
+.page-dark.task-page .sv-people-share,.page-dark.task-page .sv-people-none,.page-dark.task-page .sv-group-name,.page-dark.task-page .sv-open-time,.page-dark.task-page .sv-open-auto,.page-dark.task-page .sv-quiet .sv-person-name{color:#a9a69c}
 .page-dark.task-page .sv-item,.page-dark.task-page .sv-group-name{border-color:#3a3b37}.page-dark.task-page .sv-bar,.page-dark.task-page .sv-open-img,.page-dark.task-page .sv-open-none{background:#3a3b37}
 .page-dark.task-page .sv-person-tag.sv-done{color:#7fc9a3}.page-dark.task-page .sv-open-acts .sv-bad{background:#242522;color:#f4a06e;border-color:#5a3a26}
 /* 2026-12-14 (user) the runner's survey page: one card, the two steps side by side */
