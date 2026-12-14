@@ -41,3 +41,5 @@
 .page-dark.student-check-page .auth-steps view{border-color:#6fd0a8;color:#6fd0a8}
 .page-dark.student-check-page .auth-steps view+view{border-color:#3a3b37;color:#a9a69c}
 .page-dark.student-check-page .auth-steps .active{border-color:#6fd0a8;color:#6fd0a8}
+/* 2026-12-14 (user): back to where you came from, and Start a trip, side by side */
+.success-actions{display:flex;gap:16rpx}.success-actions .btn{flex:1;min-width:0;width:auto;margin:0;padding-left:12rpx;padding-right:12rpx;font-size:28rpx}.success-actions .btn.primary-action{flex:1.4}

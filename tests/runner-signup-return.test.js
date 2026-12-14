@@ -1,0 +1,22 @@
+// 2026-12-14 (user): signing up as a runner from the job hall ended on Start a trip. It must go back to the page the user came from.
+const assert = require('node:assert/strict'), fs = require('node:fs');
+let nav = [], stack = [];
+global.wx = { getStorageSync: () => null, setStorageSync() {}, getSystemInfoSync: () => ({}), navigateBack: o => nav.push('back'), reLaunch: o => nav.push(o.url), redirectTo: o => nav.push(o.url) };
+global.getCurrentPages = () => stack;
+const timers = new Map(); let n = 0; const realSet = global.setTimeout, realClear = global.clearTimeout;
+global.setTimeout = fn => (timers.set(++n, fn), n); global.clearTimeout = id => timers.delete(id);
+const run = () => { const t = [...timers.values()]; timers.clear(); t.forEach(f => f()); };
+let def; global.Page = x => (def = x);
+const store = require('../utils/store'); store.reset(); store.update(s => { s.language = 'en'; s.authNext = '/pages/trip-start/index?category=parcel'; });
+require('../pages/student-check/index');
+const open = (from, o = {}) => { nav = []; timers.clear(); stack = [from && { route: from }, { route: 'pages/student-check/index' }].filter(Boolean); const p = { ...def, data: structuredClone(def.data), setData(v) { Object.assign(this.data, v); } }; p.onLoad(o); return p; };
+const acc = status => ({ id: 'x', profile: { name: 'T' }, runnerRulesAccepted: true, verification: { status } });
+let p = open('pages/jobs/index'); assert.equal(p.data.backLabel, 'Back to the job hall');
+p.apply(acc('pending')); p.apply(acc('verified')); p.apply(acc('verified')); run(); assert.deepEqual(nav, ['back'], 'job hall: goes back once, even with an old Start a trip link saved');
+p = open('pages/job/index'); assert.equal(p.data.backLabel, 'Back to the job'); p.apply(acc('unverified')); p.apply(acc('verified')); p.onUnload(); run(); assert.deepEqual(nav, [], 'leaving by hand cancels the automatic return');
+p = open('pages/profile/index'); p.apply(acc('verified')); run(); assert.deepEqual(nav, [], 'an approved runner can still read the page'); p.goBack(); assert.deepEqual(nav, ['back']);
+p = open('pages/jobs/index', { next: encodeURIComponent('/pages/trip-start/index?category=parcel') }); p.apply(acc('verified')); run(); assert.deepEqual(nav, ['/pages/trip-start/index?category=parcel'], 'sent by Start a trip: back to Start a trip');
+p = open(''); p.apply(acc('verified')); p.goBack(); assert.deepEqual(nav, ['/pages/jobs/index'], 'opened directly: the job hall');
+assert.ok(fs.readFileSync('pages/student-check/index.wxml', 'utf8').includes('bindtap="goBack">{{backLabel}}'));
+global.setTimeout = realSet; global.clearTimeout = realClear;
+console.log('Runner sign-up returns to the page the user came from.');
