@@ -13,16 +13,16 @@ assert.equal(v.link('my survey'), ''); assert.equal(v.linkOk('https://x.cn/' + '
 
 // titles and reading them back
 const o = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', questions: '6–10' };
-assert.equal(v.title(o, false), 'Survey · Food on campus · 6–10 questions · any student');
-assert.equal(v.title({ ...o, topic: '校园餐饮', some: true, who: '大三商科' }, true), '填问卷 · 校园餐饮 · 6–10 道题 · 大三商科');
+assert.equal(v.title(o, false), 'Survey · Food on campus · 6–10 questions');
+assert.equal(v.title({ ...o, topic: '校园餐饮' }, true), '填问卷 · 校园餐饮 · 6–10 道题');
 assert.equal(v.title({ ...o, link: '', qr: 'a.jpg' }, false).startsWith('Survey'), true, 'a QR code is enough');
-for (const bad of [{ topic: '' }, { link: '' }, { link: 'hello' }, { questions: '' }, { some: true, who: ' ' }]) assert.equal(v.title({ ...o, ...bad }, false), '', JSON.stringify(bad));
+for (const bad of [{ topic: '' }, { link: '' }, { link: 'hello' }, { questions: '' }]) assert.equal(v.title({ ...o, ...bad }, false), '', JSON.stringify(bad));
 assert.equal(v.missing({ ...o, link: '' }, false), 'Add a link or a picture'); assert.equal(v.missing({ ...o, link: 'hello' }, false), 'Check your survey link');
-assert.equal(v.missing({ ...o, questions: '' }, false), 'Choose how many questions'); assert.equal(v.missing({ ...o, some: true }, false), 'Say who can answer');
+assert.equal(v.missing({ ...o, questions: '' }, false), 'Choose how many questions');
 const desc = v.describe(o.link, 'Please answer Q5 carefully'), p = v.parse(v.title(o, false), true, desc);
 assert.equal(desc, 'https://wjx.cn/vm/abc\nPlease answer Q5 carefully');
-assert.deepEqual([p.topic, p.size, p.who, p.link, p.note], ['Food on campus', '6–10 道题', '所有同学都可以填', 'https://wjx.cn/vm/abc', 'Please answer Q5 carefully']);
-assert.equal(v.parse('Survey · A · 31+ questions · year 3', false, 'Just a note').note, 'Just a note', 'no link: the whole description is the note');
+assert.deepEqual([p.topic, p.size, p.link, p.note], ['Food on campus', '6–10 道题', 'https://wjx.cn/vm/abc', 'Please answer Q5 carefully']);
+assert.equal(v.parse('Survey · A · 31+ questions', false, 'Just a note').note, 'Just a note', 'no link: the whole description is the note');
 assert.ok(v.describe('https://x.cn/' + 'a'.repeat(150), 'n'.repeat(200)).length <= 200, 'never longer than the server keeps');
 assert.equal(v.isSurvey('Help with my survey'), false); assert.equal(v.parse('Other task', false), null);
 

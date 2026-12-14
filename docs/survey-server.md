@@ -8,7 +8,7 @@ The app side is done (`utils/survey.js`, switch `tcSurveyForm` in `utils/feature
 `POST /api/orders` with no new fields:
 
 - `type: other`, `task_mode: online`
-- `title`: `Survey · Food on campus · 6–10 questions · any student` / `填问卷 · 校园餐饮 · 6–10 道题 · 所有同学`
+- `title`: `Survey · Food on campus · 6–10 questions` / `填问卷 · 校园餐饮 · 6–10 道题`
 - `recipient_phone`: always empty. The app does not ask for a phone number, so please accept a survey without one
 - `description`: the survey link on the first line, then the student's note (200 characters in all)
 - `images`: the survey's QR code, if the student added one

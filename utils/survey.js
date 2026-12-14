@@ -1,7 +1,7 @@
 // 2026-12-14 (user): Survey, a Taicang service: a student posts a questionnaire, another student fills it in and sends a
 // screenshot of the finish page. Switch: feature-flags tcSurveyForm. It is an online task, so both campuses' Jobs show it.
-// No new order fields: the topic, how many questions and who can answer travel in the title, like the other services
-// ("Survey · Food on campus · 6–10 questions · any student" / "填问卷 · 校园餐饮 · 6–10 道题 · 所有同学"); the link is the first line
+// No new order fields: the topic and how many questions travel in the title, like the other services
+// ("Survey · Food on campus · 6–10 questions" / "填问卷 · 校园餐饮 · 6–10 道题"); the link is the first line
 // of the description and a QR code is the order's picture.
 // 2026-12-14 (user): one post can ask for many people with one budget (feature-flags surveyPool, docs/survey-server.md): ¥10 for
 // 10 people pays ¥1 to each one who finishes, each student can take it once, and it stays open until all of them are done.
@@ -40,14 +40,13 @@ function poolView(r, rows, zh) {
     sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check.') : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.') : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.') : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
 }
 const enabled = serviceId => !!require('./feature-flags').tcSurveyForm && serviceId === 'survey';
-const TOPIC_MAX = 40, WHO_MAX = 30, DESC_MAX = 200; // the server keeps 200 characters of description
+const TOPIC_MAX = 40, DESC_MAX = 200; // the server keeps 200 characters of description
 const QUESTIONS = ['1–5', '6–10', '11–20', '21–30', '31+']; // 2026-12-14 (user): how many questions, in place of how many minutes
 const HEAD = /^\s*(Survey|填问卷)\s*·\s*/;
 const isSurvey = t => HEAD.test(String(t || ''));
 const clean = (s, max) => String(s || '').replace(/[·\n\r]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const questions = sel => QUESTIONS.map(n => ({ id: n, label: n, on: sel === n }));
 const sizeText = (n, zh) => n + (zh ? ' 道题' : ' questions');
-const whoText = (who, zh) => clean(who, WHO_MAX) || (zh ? '所有同学' : 'any student');
 // The link inside whatever was pasted (survey apps add text around it); "wjx.cn/vm/abc" gets its https://
 function link(text) {
   const s = String(text || ''), m = s.match(/https?:\/\/[^\s，。；、"'<>）)】]+/i);
@@ -61,8 +60,8 @@ const linkOk = text => { const l = link(text); return !!l && l.length <= DESC_MA
 const describe = (text, note) => { const l = linkOk(text) ? link(text) : '', n = String(note || '').trim().slice(0, noteMax(l)); return [l, n].filter(Boolean).join('\n'); };
 function title(o, zh) {
   const topic = clean(o.topic, TOPIC_MAX), m = o.questions;
-  if (topic.length < 2 || !QUESTIONS.includes(m) || !(linkOk(o.link) || o.qr) || (o.some && !clean(o.who, WHO_MAX))) return '';
-  return (zh ? ['填问卷', topic, sizeText(m, zh), whoText(o.some ? o.who : '', zh)] : ['Survey', topic, sizeText(m, zh), whoText(o.some ? o.who : '', zh)]).join(' · ');
+  if (topic.length < 2 || !QUESTIONS.includes(m) || !(linkOk(o.link) || o.qr)) return '';
+  return (zh ? ['填问卷', topic, sizeText(m, zh)] : ['Survey', topic, sizeText(m, zh)]).join(' · ');
 }
 function missing(o, zh) {
   if (clean(o.topic, TOPIC_MAX).length < 2) return zh ? '写下问卷主题' : 'Add what your survey is about';
@@ -70,18 +69,16 @@ function missing(o, zh) {
     if (link(o.link)) return zh ? '链接太长，请改用二维码图片' : 'That link is too long. Add its QR code';
     return String(o.link || '').trim() ? (zh ? '请检查问卷链接' : 'Check your survey link') : (zh ? '添加问卷链接或图片' : 'Add a link or a picture');
   }
-  if (!QUESTIONS.includes(o.questions)) return zh ? '选一下有多少道题' : 'Choose how many questions';
-  return zh ? '写下谁可以填' : 'Say who can answer';
+  return zh ? '选一下有多少道题' : 'Choose how many questions';
 }
-// for cards and pages, in the reader's language (the topic and a typed "who" stay as written)
+// for cards and pages, in the reader's language (the topic stays as written)
 function parse(t, zh, description) {
   if (!isSurvey(t)) return null;
-  const p = String(t).replace(HEAD, '').split(' · '), n = (String(p[1] || '').match(/^\s*(\d+(?:–\d+|\+)?)\s*(?:questions|道题)/) || [])[1] || '', any = !p[2] || /^(any student|所有同学)$/.test(p[2].trim());
+  const p = String(t).replace(HEAD, '').split(' · '), n = (String(p[1] || '').match(/^\s*(\d+(?:–\d+|\+)?)\s*(?:questions|道题)/) || [])[1] || '';
   const lines = String(description || '').split('\n'), l = link(lines[0]);
   return {
-    topic: (p[0] || '').trim(), questions: n, size: n ? sizeText(n, zh) : '', any,
-    who: any ? (zh ? '所有同学都可以填' : 'Any student can answer') : (zh ? '仅限：' : 'Only: ') + p[2].trim(),
+    topic: (p[0] || '').trim(), questions: n, size: n ? sizeText(n, zh) : '',
     link: l, note: (l ? lines.slice(1) : lines).join('\n').trim()
   };
 }
-module.exports = { poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, WHO_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };
+module.exports = { poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };

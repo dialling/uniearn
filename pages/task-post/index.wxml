@@ -190,9 +190,9 @@
    <textarea class="tp-text tr-note" value="{{note}}" data-field="note" bindinput="text" maxlength="200" auto-height placeholder="{{zh?'例如：靠窗的场地，2 个人':'e.g. a court by the window, 2 players'}}" placeholder-class="tp-placeholder"/>
   </view>
  </block>
-   <!-- 2026-12-14 (user): Survey: 1 what it is about with its link or picture (one card), 2 who, how many people and one budget shared between them -->
+   <!-- 2026-12-14 (user): Survey: 1 what it is about with its link or picture (one card), 2 how many people and one budget shared between them -->
   <block wx:elif="{{survey}}">
-   <view class="flow-card tp-card">
+   <view id="{{surveyPool?'':'tipSurvey'}}" class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/survey.svg"/><text>{{zh?'你的问卷':'Your survey'}}</text><text wx:if="{{surveyAgain}}" class="tr-change" role="button" bindtap="surveyClear">{{zh?'清空':'Clear'}}</text></view>
     <view wx:if="{{surveyAgain}}" class="sv-again">{{zh?'已填入你上次的问卷，可以直接改。':'Filled in from your last survey. Change anything you need.'}}</view>
     <view class="by-name sv-first {{surveyTopic?'filled':''}}"><text class="by-name-label">{{zh?'主题':'Topic'}}</text><input always-embed class="by-name-input" value="{{surveyTopic}}" data-field="surveyTopic" bindinput="surveyField" maxlength="40" placeholder="{{zh?'例如：校园餐饮习惯':'e.g. eating on campus'}}" placeholder-class="ue-ph" aria-label="{{zh?'问卷主题':'What your survey is about'}}"/></view>
@@ -204,18 +204,11 @@
     <view class="sv-label">{{zh?'有多少道题？':'How many questions?'}}</view>
     <view class="sv-times" role="radiogroup" aria-label="{{zh?'题目数量':'Number of questions'}}"><view wx:for="{{surveySizes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveySize">{{item.label}}</view></view>
    </view>
-   <view id="tipSurvey" class="flow-card tp-card">
-    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/friends.svg"/><text>{{surveyPool?(zh?'找谁填，找几个人？':'Who and how many?'):(zh?'谁可以填？':'Who can answer?')}}</text></view>
-    <view class="tp-modes by-kinds sv-kinds" role="radiogroup" aria-label="{{zh?'谁可以填':'Who can answer'}}">
-     <view class="tp-mode {{surveySome?'':'on'}}" role="radio" aria-checked="{{!surveySome}}" hover-class="gy-press" data-value="any" bindtap="surveyWhoPick"><text>{{zh?'所有同学':'Any student'}}</text></view>
-     <view class="tp-mode {{surveySome?'on':''}}" role="radio" aria-checked="{{surveySome}}" hover-class="gy-press" data-value="some" bindtap="surveyWhoPick"><text>{{zh?'有要求':'Only some'}}</text></view>
-    </view>
-    <view wx:if="{{surveySome}}" class="by-name {{surveyWho?'filled':''}}"><text class="by-name-label">{{zh?'仅限':'Only'}}</text><input always-embed class="by-name-input" value="{{surveyWho}}" data-field="surveyWho" bindinput="surveyField" maxlength="30" placeholder="{{zh?'例如：大三商科同学':'e.g. year 3 business students'}}" placeholder-class="ue-ph" aria-label="{{zh?'谁可以填':'Who can answer'}}"/></view>
-    <block wx:if="{{surveyPool}}">
-     <view class="cp-seats"><view class="cp-seats-text"><text class="cp-seats-name">{{zh?'目标人数':'People needed'}}</text><text class="cp-seats-sub">{{zh?'每位同学只能填一次':'Each student can answer once'}}</text></view>
-      <view class="cp-stepper"><view class="cp-step sv-step-btn {{surveyPeople<=1?'off':''}}" role="button" aria-label="{{zh?'减少人数':'Fewer people'}}" data-step="-1" bindtap="surveyPeopleStep">−</view><input always-embed class="sv-count" type="number" value="{{surveyPeopleText}}" maxlength="3" bindinput="surveyPeopleInput" bindblur="surveyPeopleBlur" aria-label="{{zh?'目标人数':'People needed'}}"/><view class="cp-step sv-step-btn {{surveyPeople>=200?'off':''}}" role="button" aria-label="{{zh?'增加人数':'More people'}}" data-step="1" bindtap="surveyPeopleStep">+</view></view></view>
-     <view class="sv-times sv-counts" role="radiogroup" aria-label="{{zh?'常用人数':'Common numbers'}}"><view wx:for="{{surveyCounts}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyPeoplePick">{{item.id}}</view></view>
-    </block>
+   <view wx:if="{{surveyPool}}" id="tipSurvey" class="flow-card tp-card">
+    <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/friends.svg"/><text>{{zh?'需要几个人填？':'How many people?'}}</text></view>
+    <view class="cp-seats sv-seats"><view class="cp-seats-text"><text class="cp-seats-sub">{{zh?'每位同学只能填一次':'Each student can answer once'}}</text></view>
+     <view class="cp-stepper"><view class="cp-step sv-step-btn {{surveyPeople<=1?'off':''}}" role="button" aria-label="{{zh?'减少人数':'Fewer people'}}" data-step="-1" bindtap="surveyPeopleStep">−</view><input always-embed class="sv-count" type="number" value="{{surveyPeopleText}}" maxlength="3" bindinput="surveyPeopleInput" bindblur="surveyPeopleBlur" aria-label="{{zh?'目标人数':'People needed'}}"/><view class="cp-step sv-step-btn {{surveyPeople>=200?'off':''}}" role="button" aria-label="{{zh?'增加人数':'More people'}}" data-step="1" bindtap="surveyPeopleStep">+</view></view></view>
+    <view class="sv-times sv-counts" role="radiogroup" aria-label="{{zh?'常用人数':'Common numbers'}}"><view wx:for="{{surveyCounts}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyPeoplePick">{{item.id}}</view></view>
    </view>
   </block>
 <!-- 2026-12-09 (user): Car pool: the two stops on one line like the Jobs hall route (pick-up ring, destination dot), a swap
