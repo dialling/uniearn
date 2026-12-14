@@ -47,7 +47,7 @@ const open = () => { const f = { ...def, data: structuredClone(def.data), setDat
 const f = open(), inp = (field, value) => f.surveyField({ currentTarget: { dataset: { field } }, detail: { value } });
 assert.equal(f.data.survey, true); assert.equal(f.data.taskMode, 'online'); assert.equal(f.data.validTitle, false); assert.equal(f.data.postLabel, 'Add what your survey is about');
 inp('surveyTopic', 'Food on campus'); inp('surveyLink', 'Survey: https://wjx.cn/vm/abc thanks'); f.surveyLinkBlur(); assert.equal(f.data.surveyLink, 'https://wjx.cn/vm/abc');
-f.surveyTime({ currentTarget: { dataset: { value: 5 } } }); assert.equal(f.data.postLabel, 'Post survey · ¥2.00');
+f.surveyTime({ currentTarget: { dataset: { value: 5 } } }); assert.equal(f.data.postLabel, 'Post survey · ¥3.00');
 store.update(s => { s.surveyLast = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', minutes: 5 }; });
 const again = open(); assert.equal(again.data.surveyAgain, true); assert.equal(again.data.validTitle, true); again.surveyClear(); assert.equal(again.data.validTitle, false);
 
@@ -56,19 +56,19 @@ assert.equal(flags.surveyPool, false, 'one answer per post until the server has 
 assert.equal(f.data.surveyPool, false); assert.ok(!('targetCount' in f.data));
 assert.deepEqual([v.split(10, 10).each, v.split(10, 10).total], ['1.00', 10], '¥10 for 10 people is ¥1 each');
 assert.deepEqual([v.split(10, 3).each, v.split(10, 3).total, v.split(10, 3).uneven], ['3.33', 9.99, true], 'nobody pays for what cannot be shared');
-assert.equal(v.minBudget(50, 2), 5, 'at least ¥0.10 for each person'); assert.equal(v.minBudget(1, 2), 2, 'one person is an ordinary order'); assert.equal(v.people(999), 200); assert.equal(v.people(''), 1);
+assert.equal(v.minBudget(50, 2), 10, 'at least ¥0.20 for each person'); assert.equal(v.minBudget(15, 2), 3); assert.equal(v.minBudget(1, 2), 3, 'at least ¥3 in all'); assert.equal(v.people(999), 200); assert.equal(v.people(''), 1);
 flags.surveyPool = true;
 const g = open(); g.surveyClear(); const gi = (field, value) => g.surveyField({ currentTarget: { dataset: { field } }, detail: { value } });
 gi('surveyTopic', 'Food on campus'); gi('surveyLink', 'https://wjx.cn/vm/abc'); g.surveyTime({ currentTarget: { dataset: { value: 5 } } });
 assert.deepEqual([g.data.surveyPeople, g.data.surveyEach, g.data.postLabel], [10, '1.00', 'Post survey · ¥10.00']);
-g.surveyPeoplePick({ currentTarget: { dataset: { value: 50 } } }); assert.deepEqual([g.data.surveyEach, g.data.postLabel], ['0.20', 'Post survey · ¥10.00']); g.priceInput({ detail: { value: '4' } }); assert.equal(g.data.postLabel, 'Budget for 50 people: ¥5–500'); g.priceInput({ detail: { value: '10' } });
+g.surveyPeoplePick({ currentTarget: { dataset: { value: 50 } } }); assert.deepEqual([g.data.surveyEach, g.data.postLabel], ['0.20', 'Post survey · ¥10.00']); g.priceInput({ detail: { value: '9' } }); assert.equal(g.data.postLabel, 'Budget for 50 people: ¥10–500'); g.priceInput({ detail: { value: '10' } });
 g.surveyPeopleInput({ detail: { value: '' } }); assert.equal(g.data.surveyPeopleText, ''); g.surveyPeopleBlur(); assert.equal(g.data.surveyPeopleText, '1');
 g.surveyPeopleInput({ detail: { value: '3' } }); assert.equal(g.data.postLabel, 'Post survey · ¥9.99');
 // the server's post and answers, read back by the student and by a runner
 const x = require('../utils/xp-orders'), post = { id: 7, type: 'other', status: 'pending', title: v.title(o, false), task_mode: 'online', price_cents: 1000, target_count: 10, share_cents: 100, taken_count: 2, done_count: 1, publisher_id: 1 };
 const pool = v.poolOf(post); assert.deepEqual([pool.left, pool.share, pool.joined], [8, '1.00', false]); assert.equal(v.poolOf({ target_count: 1 }), null);
 if (x.toRequest) { assert.equal(x.toRequest({ ...post, is_mine: true }).reward, 10); assert.equal(x.toRequest({ ...post, is_mine: false }).reward, 1, 'a runner sees one share'); assert.equal(x.toRequest({ ...post, id: 8, parent_order_id: 7 }).parentId, 'xp-7'); }
-{ const b = x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 10, targetCount: 10, taskMode: 'online' }); assert.deepEqual([b.price_cents, b.target_count, b.share_cents], [1000, 10, 100]); assert.equal(x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 1, targetCount: 10 }).price_cents, 100, 'below the campus minimum'); assert.equal(x.bodyOf({ category: 'task', title: 'abcde', price: 5 }).target_count, undefined); }
+{ const b = x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 10, targetCount: 10, taskMode: 'online' }); assert.deepEqual([b.price_cents, b.target_count, b.share_cents], [1000, 10, 100]); assert.equal(x.bodyOf({ category: 'task', title: 'abcde', price: 5 }).target_count, undefined); }
 const pv = v.poolView({ id: 'xp-7', pool }, [{ id: 'a', parentId: 'xp-7', status: 'confirmed', runnerName: 'Leo' }, { id: 'b', parentId: 'xp-7', status: 'delivered', runnerName: 'Mei' }, { id: 'c', parentId: 'xp-9', status: 'delivered' }], false);
 assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10 people finished', '1 answer is waiting for you to check.', 'b,a']);
 const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 2, left: 8 } }, false).tip, 'Students who already took it still get paid. You get back the money for the 8 places left.'); assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 10, left: 0 } }, false).canCancel, false);

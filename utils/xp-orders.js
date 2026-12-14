@@ -172,7 +172,7 @@ function bodyOf(data) {
   if (data.category === 'task') {
     const cents = Math.round(Number(data.price) * 100);
     const target = require('./survey').poolOn() ? Math.floor(Number(data.targetCount) || 0) : 0;
-    if (Number.isSafeInteger(cents) && cents >= (target > 1 ? target * require('./survey').MIN_EACH_CENTS : tc.minPriceCents(orderCampus))) {
+    if (Number.isSafeInteger(cents) && cents >= tc.minPriceCents(orderCampus)) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
