@@ -71,7 +71,13 @@ if (x.toRequest) { assert.equal(x.toRequest({ ...post, is_mine: true }).reward, 
 { const b = x.bodyOf({ category: 'task', campusId: 'taicang', title: v.title(o, false), price: 10, targetCount: 10, taskMode: 'online' }); assert.deepEqual([b.price_cents, b.target_count, b.share_cents], [1000, 10, 100]); assert.equal(x.bodyOf({ category: 'task', title: 'abcde', price: 5 }).target_count, undefined); }
 const pv = v.poolView({ id: 'xp-7', pool }, [{ id: 'a', parentId: 'xp-7', status: 'confirmed', runnerName: 'Leo' }, { id: 'b', parentId: 'xp-7', status: 'delivered', runnerName: 'Mei' }, { id: 'c', parentId: 'xp-9', status: 'delivered' }], false);
 assert.deepEqual([pv.title, pv.sub, pv.answers.map(a => a.id).join()], ['1 of 10 people finished', '1 answer is waiting for you to check. Each one confirms itself after 24 hours.', 'b,a']);
-const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 2, left: 8 } }, false).tip, 'Students who already took it still get paid. You get back the money for the 8 places left.'); assert.equal(cv({ status: 'waiting', isMine: true, pool: { taken: 10, left: 0 } }, false).canCancel, false);
+const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: 'waiting', isMine: true, pool }, false).canCancel, false, 'a survey for many people is finished, not cancelled');
+// 2026-12-14 (user): it ends when the target is reached or when the poster finishes it; the places nobody took are refunded
+{ const ends = v.poolOf({ ...post, taken_count: 3, done_count: 1, ended_early_at: '2026-12-14T10:00:00Z', refund_cents: 700 }); assert.deepEqual([ends.ended, ends.left], [true, 0], 'nobody new can take it');
+  const open = v.poolView({ id: 'xp-7', status: 'waiting', pool }, [], false), shut = v.poolView({ id: 'xp-7', status: 'waiting', pool: ends }, [], false), done = v.poolView({ id: 'xp-7', status: 'confirmed', pool: { ...ends, taken: 1 } }, [], false);
+  assert.deepEqual([open.canFinish, open.leftMoney, open.paid], [true, '8.00', '1.00']); assert.deepEqual([shut.canFinish, shut.refund, shut.untaken], [false, '7.00', 7]); assert.equal(done.sub, 'You finished it early. ¥7.00 came back to you.');
+  const rq = read('pages/requests/index.wxml'), rj = read('pages/requests/index.js'); assert.ok(rq.includes('data-id="{{item.id}}" catchtap="finishSurvey"') && rj.includes('async finishSurvey(e)') && rj.includes('.finish(e.currentTarget.dataset.id,zh)'));
+  assert.ok(tw.includes('bindtap="finishSurvey"') && t.includes('async finishSurvey()')); assert.ok(read('utils/xp-orders.js').includes("'/finish'")); }
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
 // 2026-12-14 (user): the survey form asks for a phone number only when none is saved, and the task page has the call button

@@ -47,11 +47,15 @@ the usual steps (accept, finish with a screenshot, confirm, auto-confirm, report
    back, or a report ends in a refund, the place opens again.
 4. **Finish.** When `target_count` of the runners' orders are confirmed, the parent becomes confirmed. The parent itself pays nobody.
    Do not cancel the parent after 1 hour.
-5. **Cancel.** If the student cancels the parent, refund only the places nobody took. Runners who already took it carry on and are paid.
-6. **Return on the parent:** `target_count`, `share_cents`, `taken_count`, `done_count`, `joined_by_me` (for the signed-in runner) and
-   `refund_cents` after a cancellation. Its status stays `pending` until it is finished, also when every place is taken.
+5. **Finish early.** `POST /api/orders/:id/finish` on the parent, from the student who posted it, while it is `pending`. Set
+   `ended_early_at`, refund the places nobody took right away and refuse new runners with `ORDER_TAKEN`. Runners who already took it
+   carry on and are paid as usual. The parent becomes confirmed when the last of them is confirmed, or at once if there is nobody to
+   wait for, also when nobody took it. If a runner gives the job back after this, do not open the place again: refund it too.
+   Do it in one transaction with accept. The app has no cancel button for these posts, only Finish.
+6. **Return on the parent:** `target_count`, `share_cents`, `taken_count`, `done_count`, `joined_by_me` (for the signed-in runner),
+   `ended_early_at` and `refund_cents`. Its status stays `pending` until it is finished, also when every place is taken.
 7. **Lists.** `GET /api/orders/mine` returns the student the parent and all of its runners' orders, each with `parent_order_id`.
-   The public lists return the parent only, never another runner's order.
+   The public lists return the parent only, never another runner's order, and leave out a parent that was finished early.
 
 ## Worth adding later
 

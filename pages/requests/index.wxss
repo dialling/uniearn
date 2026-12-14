@@ -218,3 +218,18 @@
 /* 2026-12-06 Gym coupon booking slip on My orders cards */
 .requests-page .no-gym{margin:18rpx 0 6rpx}
 .requests-page .nr-gym{margin:2rpx 0 12rpx}
+/* 2026-12-14 (user): a survey for many people: the budget as one bar (paid, in progress, left) and Finish survey */
+.sp{margin-top:30rpx}
+.sp-bar{display:flex;height:20rpx;border-radius:99rpx;background:#e9e7e0;overflow:hidden}
+.sp-paid{background:#f5b921}.sp-busy{background:#fbe3a0}
+.sp-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16rpx;margin-top:22rpx}
+.sp-key{display:flex;flex-direction:column}
+.sp-num{display:flex;align-items:center;gap:12rpx;font-size:34rpx;line-height:1.2;font-weight:750;color:#1f231e;font-variant-numeric:tabular-nums}
+.sp-dot{flex:none;width:16rpx;height:16rpx;border-radius:50%;background:#d2cfc5}.sp-dot.paid{background:#f5b921}.sp-dot.busy{background:#fbe3a0;box-shadow:inset 0 0 0 2rpx #e8c45c}
+.sp-name{margin-top:6rpx;font-size:24rpx;color:#44423c}
+.sp-money{min-height:34rpx;font-size:23rpx;line-height:34rpx;color:#77736a}
+.sp-acts{display:flex;gap:16rpx;margin-top:26rpx}
+.sp-acts .sp-check,.sp-finish{flex:1;margin:0;box-sizing:border-box;min-height:88rpx;padding:20rpx 12rpx;display:flex;align-items:center;justify-content:center;border-radius:24rpx;font-size:28rpx;font-weight:700;line-height:1.5}
+.sp-finish{border:3rpx solid #d9d6cc;background:#fff;color:#1f231e}
+.sp-back{display:block;margin-top:4rpx;font-size:23rpx;color:#1d6b47}
+.page-dark .sp-bar{background:#3a3b37}.page-dark .sp-num{color:#f0f2ee}.page-dark .sp-name{color:#cfccc2}.page-dark .sp-money{color:#a9a69c}.page-dark .sp-finish{background:#2f312c;border-color:#4a4b45;color:#f0f2ee}.page-dark .sp-back{color:#7fc9a3}

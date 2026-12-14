@@ -18,12 +18,8 @@ function view(order, zh, now = Date.now()) {
   const button = zh ? '取消订单' : 'Cancel order';
   const hidden = {phase: 'hidden', canCancel: false, button: '', tip: '', clock: '', remainingMs: 0};
   if (!order || order.isMine === false) return hidden;
-  // 2026-12-14: a Survey for many people stays open while some already took it; cancelling only closes the places left
-  if (order.status === 'waiting' && order.pool && order.pool.taken) {
-    if (!order.pool.left) return hidden;
-    return { phase: 'open', canCancel: true, button, clock: '', remainingMs: 0,
-      tip: zh ? '已接单的同学填完后仍会得到赏金，剩余 ' + order.pool.left + ' 个名额的钱退给你。' : 'Students who already took it still get paid. You get back the money for the ' + order.pool.left + (order.pool.left === 1 ? ' place left.' : ' places left.') };
-  }
+  // 2026-12-14 (user): a Survey for many people is finished, not cancelled (utils/survey.js finish)
+  if (order.pool) return hidden;
   if (order.status === 'waiting') {
     return {
       phase: 'open', canCancel: true, button, clock: '', remainingMs: 0,

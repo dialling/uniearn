@@ -29,7 +29,8 @@
 <!-- 2026-12-14 (user): a Survey for many people: everyone who took it; tap one to check the screenshot and confirm -->
 <view wx:if="{{surveyPool}}" class="flow-card sv-people">
  <view class="sv-people-head"><text class="sv-people-title">{{zh?'回答':'Answers'}}</text><text class="sv-people-share">{{zh?'每人 ¥'+surveyPool.share:'¥'+surveyPool.share+' each'}}</text></view>
- <view wx:if="{{!surveyPool.answers.length}}" class="sv-people-none">{{zh?'还没有同学接单。有人接单后会显示在这里。':'Nobody has taken it yet. People show up here as soon as they do.'}}</view>
+ <view wx:if="{{surveyPool.closed && surveyPool.ended}}" class="sv-people-none">{{surveyPool.sub}}</view>
+ <view wx:if="{{!surveyPool.answers.length}}" class="sv-people-none">{{surveyPool.ended?(zh?'没有同学接单。':'Nobody took it.'):(zh?'还没有同学接单。有人接单后会显示在这里。':'Nobody has taken it yet. People show up here as soon as they do.')}}</view>
  <view wx:for="{{surveyPool.answers}}" wx:key="id" class="sv-person" role="button" hover-class="gq-press" data-id="{{item.id}}" bindtap="openAnswer"><text class="sv-person-name">{{item.name}}</text><text class="sv-person-tag sv-{{item.tone}}">{{item.label}}</text><text class="sv-person-go">›</text></view>
 </view>
 <view wx:if="{{!request.contactWaiting || (request.pictures.length && !laundryPhotoEdit)}}" class="flow-card task-detail-card">
@@ -174,10 +175,10 @@
 <view class="offer-footer-copy">
 
 <text class="hint" wx:if="{{gymUntil}}">{{zh?'保留到订场时间 '+gymUntil+(request.closesAt?'，到时无人接单将全额退款。':'。'):'On the job board until the booking time, '+gymUntil+(request.closesAt?'. Full refund if nobody takes it by then.':'.')}}</text><text class="hint" wx:elif="{{request.closesAt}}">{{zh?'若 '+request.closeTime+' 前无人接单，将全额退款。':'Full refund if nobody takes it by '+request.closeTime+'.'}}</text>
-<text class="hint" wx:else>{{surveyPool&&surveyPool.taken?(zh?'已接单的同学填完后仍会得到赏金，剩余名额的钱退给你。':'Students who already took it still get paid. You get back the money for the places left.'):zh?'无人接单时可免费取消。':'Cancel free before a runner accepts.'}}</text>
+<text class="hint" wx:else>{{surveyPool?(surveyPool.canFinish?(zh?'可以随时结束，剩余名额的 ¥'+surveyPool.leftMoney+' 会退给你。':'Finish any time. ¥'+surveyPool.leftMoney+' for the places left comes back to you.'):surveyPool.ended?(zh?'你已提前结束，¥'+surveyPool.refund+' 已退回。':'You finished it early. ¥'+surveyPool.refund+' came back to you.'):(zh?'名额已接满，没有剩余的钱可退。':'Every place is taken, so no money is left to give back.')):zh?'无人接单时可免费取消。':'Cancel free before a runner accepts.'}}</text>
 <view wx:if="{{request.status!=='waiting' && cancelWindow.phase!=='hidden'}}" class="cancel-tip {{cancelWindow.phase==='grace'?'cancel-tip-live':''}}">{{cancelWindow.tip}}</view>
 </view>
-<button wx:if="{{cancelWindow.canCancel}}" class="offer-cancel" hover-class="offer-cancel-press" bindtap="cancel">{{cancelWindow.button}}</button>
+<button wx:if="{{surveyPool&&surveyPool.canFinish}}" class="offer-cancel sv-finish" hover-class="offer-cancel-press" bindtap="finishSurvey">{{zh?'结束问卷':'Finish survey'}}</button><button wx:if="{{cancelWindow.canCancel}}" class="offer-cancel" hover-class="offer-cancel-press" bindtap="cancel">{{cancelWindow.button}}</button>
 </view>
 </view>
 <!-- 2026-12-06: the student's confirm is one full-width button, not a half-width button in an empty card -->

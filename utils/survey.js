@@ -23,7 +23,9 @@ function poolOf(o) {
   const target = Math.floor(Number(o && o.target_count) || 0);
   if (target < 2) return null;
   const n = k => Math.max(0, Math.floor(Number(o[k]) || 0)), taken = Math.min(target, n('taken_count')), done = Math.min(target, n('done_count'));
-  return { target, taken, done, left: target - taken, shareCents: n('share_cents'), share: (n('share_cents') / 100).toFixed(2), joined: !!o.joined_by_me, refundCents: n('refund_cents') };
+  // 2026-12-14 (user): the poster can finish early: nobody new can take it and the places left are refunded
+  const ended = !!o.ended_early_at;
+  return { target, taken, done, ended, left: ended ? 0 : target - taken, shareCents: n('share_cents'), share: (n('share_cents') / 100).toFixed(2), joined: !!o.joined_by_me, refundCents: n('refund_cents') };
 }
 // The post page of a survey for many people: progress and everyone who took it, the ones to check first.
 function poolView(r, rows, zh) {
@@ -35,9 +37,28 @@ function poolView(r, rows, zh) {
     .map(x => ({ id: x.id, name: x.runnerName || (zh ? '跑手' : 'Runner'), tone: x.status === 'delivered' ? 'check' : x.status === 'confirmed' ? 'done' : x.status === 'disputed' ? 'issue' : 'on',
       label: x.status === 'delivered' ? (zh ? '去查看' : 'Check') : x.status === 'confirmed' ? (zh ? '已付 ¥' : 'Paid ¥') + p.share : x.status === 'disputed' ? (zh ? '处理中' : 'In review') : (zh ? '正在填写' : 'Answering') }));
   const toCheck = answers.filter(a => a.tone === 'check').length;
-  return { ...p, answers, toCheck, pct: Math.round(p.done / p.target * 100),
+  const yuan = n => (n * p.shareCents / 100).toFixed(2), busy = Math.max(0, p.taken - p.done - toCheck), closed = r.status === 'confirmed', refund = (p.refundCents / 100).toFixed(2);
+  const back = p.ended && p.refundCents ? (zh ? '¥' + refund + ' 已退回给你。' : '¥' + refund + ' came back to you.') : '';
+  return { ...p, answers, toCheck, busy, untaken: p.ended ? Math.round(p.refundCents / (p.shareCents || 1)) : p.left, closed, refund: p.ended ? refund : '', paid: yuan(p.done), leftMoney: yuan(p.left), canFinish: r.status === 'waiting' && p.left > 0,
+    pct: Math.round(p.done / p.target * 100), busyPct: Math.round((p.taken - p.done) / p.target * 100),
     title: zh ? p.done + ' / ' + p.target + ' 人已完成' : p.done + ' of ' + p.target + ' people finished',
-    sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认，每份 24 小时后自动确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check. Each one confirms itself after 24 hours.') : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.') : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.') : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
+    sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认，每份 24 小时后自动确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check. Each one confirms itself after 24 hours.')
+      : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.')
+      : p.ended ? (closed ? (zh ? '你提前结束了问卷。' : 'You finished it early. ') : (zh ? '不再接受新的回答，等 ' + busy + ' 位同学填完。' : 'Closed to new answers. Waiting for ' + busy + (busy === 1 ? ' student' : ' students') + ' to finish. ')) + back
+      : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.')
+      : (zh ? '名额已接满，等他们填完。' : 'Every place is taken. Waiting for them to finish.') };
+}
+// 2026-12-14 (user): a survey ends in two ways: the target is reached, or the poster finishes it. Finishing refunds the places nobody
+// took; students who already took it keep their place and are paid as usual. Used by My orders and the task page.
+async function finish(id, zh) {
+  const s = require('./store').get(), ui = require('./ui'), r = (s.requests || []).find(x => x.id === id), p = poolView(r, s.requests, zh);
+  if (!p || !p.canFinish) return false;
+  const open = p.taken - p.done;
+  const text = zh ? '剩余 ' + p.left + ' 个名额的 ¥' + p.leftMoney + ' 会退给你。' + (open ? '已接单的 ' + open + ' 位同学填完后仍会得到赏金。' : '之后不能再接单。')
+    : '¥' + p.leftMoney + ' for the ' + p.left + (p.left === 1 ? ' place' : ' places') + ' left comes back to you. ' + (open ? open + (open === 1 ? ' student who' : ' students who') + ' already took it still get' + (open === 1 ? 's' : '') + ' paid.' : 'Nobody else can take it after that.');
+  if (!await ui.confirm(zh ? '结束这份问卷？' : 'Finish this survey?', text, { confirmText: zh ? '结束' : 'Finish', cancelText: zh ? '先不' : 'Back' })) return false;
+  await require('./orders').act('finishSurvey', { id });
+  return p.leftMoney;
 }
 // 2026-12-14 (user): a survey answer confirms itself 24 hours after the screenshot is sent, not 2, so the student has time to look
 // in their survey results. The server does the real confirming (docs/survey-server.md); the app shows the same time.
@@ -87,4 +108,4 @@ function parse(t, zh, description) {
     link: l, note: (l ? lines.slice(1) : lines).join('\n').trim()
   };
 }
-module.exports = { AUTO_HOURS, autoAt, autoText, poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };
+module.exports = { finish, AUTO_HOURS, autoAt, autoText, poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, QUESTIONS, questions, link, linkOk, noteMax, describe, title, missing, parse };

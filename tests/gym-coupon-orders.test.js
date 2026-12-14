@@ -35,7 +35,7 @@ assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon'):item.catego
 assert.ok(reqWxml.includes('<view wx:if="{{item.gym}}" class="no-gym"><template is="gym-slip" data="{{gym:item.gym}}"/></view>'));
 // 2026-12-07: the Completed card uses the short title too, with Help book on its sub line
 assert.ok(reqWxml.includes(`{{item.gym?(zh?'健身券':'Gym coupon')+' · '+item.gym.sport+' · '+item.gym.day:item.category==='task'?item.title:`));
-assert.ok(reqWxml.includes(`<view class="hint">{{item.gym?(zh?'帮订场 · ':'Help book · '):''}}{{item.boxes}}`));
+assert.ok(reqWxml.includes(`<view wx:else class="hint">{{item.gym?(zh?'帮订场 · ':'Help book · '):''}}{{item.boxes}}`));
 
 // 2026-12-06 (user request, like the Jobs hall): short title "Gym coupon", and "Help book" on the status or sub line,
 // so nobody reads it as coupons for sale

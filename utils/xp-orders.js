@@ -1030,6 +1030,13 @@ async function runAct(action, payload = {}) {
     updateRequestLocally(reqId, { status: 'cancelled', cancelledAt: Date.now(), ...(refundAmount !== undefined ? { refundAmount } : {}) });
     return res;
   }
+  // 2026-12-14 (user): finish a survey early (docs/survey-server.md)
+  if (action === 'finishSurvey') {
+    const res = await api.post('/api/orders/' + id + '/finish', {});
+    const row = (store.get().requests || []).find(r => r.id === reqId), p = row && row.pool;
+    if (p) updateRequestLocally(reqId, { pool: { ...p, ended: true, refundCents: p.left * p.shareCents, left: 0 }, ...(p.taken === p.done ? { status: 'confirmed', confirmedAt: Date.now() } : {}) });
+    return res;
+  }
   if (action === 'editTask') {
     const title = String(payload.title || '').trim();
     const res = await api.post('/api/orders/' + id + '/task-title', { title });
