@@ -171,7 +171,8 @@ function bodyOf(data) {
   }
   if (data.category === 'task') {
     const cents = Math.round(Number(data.price) * 100);
-    if (Number.isSafeInteger(cents) && cents >= tc.minPriceCents(orderCampus)) {
+    const target = require('./survey').poolOn() ? Math.floor(Number(data.targetCount) || 0) : 0;
+    if (Number.isSafeInteger(cents) && cents >= (target > 1 ? target * require('./survey').MIN_EACH_CENTS : tc.minPriceCents(orderCampus))) {
       body.unit_reward_cents = cents;
       body.price_cents = cents;
     }
@@ -182,8 +183,7 @@ function bodyOf(data) {
     const due = Number(data.dueAt);
     if (Number.isSafeInteger(due) && due > 0) body.task_due_at = due;
     // 2026-12-14 (user): a Survey for many people; price_cents is the whole budget (docs/survey-server.md)
-    const target = Math.floor(Number(data.targetCount) || 0);
-    if (target > 1 && require('./survey').poolOn()) { body.target_count = target; body.share_cents = Math.round(cents / target); }
+    if (target > 1) { body.target_count = target; body.share_cents = Math.round(cents / target); }
   }
   return body;
 }

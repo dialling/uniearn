@@ -29,8 +29,8 @@ of this. While it is off, the form has no "People needed" and a post is one answ
 the usual steps (accept, finish with a screenshot, confirm, auto-confirm, report, chat), so those routes need no change.
 
 1. **Create.** `POST /api/orders` adds `target_count` (2 to 200) and `share_cents`; `price_cents` is the whole budget and always equals
-   `target_count × share_cents`. Check this on the server. One payment covers the budget. A share can be less than the campus minimum:
-   please allow 50 fen or more.
+   `target_count × share_cents`. Check this on the server. One payment covers the budget. The smallest share is
+   10 fen (¥0.10). The campus minimum does not apply, to the share or to the whole budget: ¥1 for 10 people is fine.
 2. **Accept.** `POST /api/orders/:id/accept` on the parent creates the runner's order and returns **that** order, with
    `parent_order_id` and `price_cents` = one share. It copies the title, description, images, campus and `task_mode`.
    Do it in one transaction, so two runners cannot take the last place. Refuse with `ALREADY_JOINED` if this runner already has an

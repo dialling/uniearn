@@ -8,9 +8,10 @@
 // The post is the parent order; each runner who takes it gets an order of their own (parent_order_id), so the runner's page, the
 // screenshot, the chat, the confirmation and reports work like any other order.
 const poolOn = () => !!require('./feature-flags').surveyPool;
-const PEOPLE = [5, 10, 20, 50], PEOPLE_MAX = 200, MIN_EACH_CENTS = 50; // at least ¥0.50 for each person
+const PEOPLE = [5, 10, 20, 50], PEOPLE_MAX = 200, MIN_EACH_CENTS = 10; // 2026-12-14 (user): at least ¥0.10 for each person
 const people = n => Math.min(PEOPLE_MAX, Math.max(1, Math.floor(Number(n)) || 1));
-const minBudget = (n, campusMin) => Math.max(Number(campusMin) || 0, people(n) * MIN_EACH_CENTS / 100);
+// For one person it is an ordinary order, so the campus minimum applies.
+const minBudget = (n, campusMin) => people(n) === 1 ? Number(campusMin) || 0 : people(n) * MIN_EACH_CENTS / 100;
 // Everyone gets the same whole number of fen. What cannot be shared equally is not charged: ¥10 for 3 people is ¥3.33 each, ¥9.99.
 function split(budget, n) {
   const count = people(n), cents = Math.max(0, Math.round((Number(budget) || 0) * 100)), each = Math.floor(cents / count);
@@ -83,4 +84,4 @@ function parse(t, zh, description) {
     link: l, note: (l ? lines.slice(1) : lines).join('\n').trim()
   };
 }
-module.exports = { poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, WHO_MAX, MINUTES, minutes, link, linkOk, noteMax, describe, title, missing, parse };
+module.exports = { MIN_EACH_CENTS, poolOn, PEOPLE, PEOPLE_MAX, people, minBudget, split, coins, poolOf, poolView, enabled, isSurvey, TOPIC_MAX, WHO_MAX, MINUTES, minutes, link, linkOk, noteMax, describe, title, missing, parse };
