@@ -201,8 +201,8 @@
     <view class="sv-or"><text>{{zh?'或者':'or'}}</text></view>
     <view wx:if="{{!photos.length}}" class="tp-photo-add sv-qr-add" hover-class="tp-press" role="button" bindtap="surveyQr"><view class="sv-qr-glyph"/><text>{{zh?'上传图片，例如二维码':'Add a picture, e.g. its QR code'}}</text></view>
     <view wx:else class="sv-qr"><image class="sv-qr-img" src="{{photos[0]}}" mode="aspectFit" data-index="0" bindtap="previewPhoto"/><text class="tp-grow">{{zh?'已添加图片':'Picture added'}}</text><text class="sv-qr-x" role="button" bindtap="surveyQrRemove">{{zh?'删除':'Remove'}}</text></view>
-    <view class="sv-label">{{zh?'填完大概要多久？':'How long does it take?'}}</view>
-    <view class="sv-times" role="radiogroup" aria-label="{{zh?'填写时间':'Time to answer'}}"><view wx:for="{{surveyTimes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveyTime">{{item.label}}</view></view>
+    <view class="sv-label">{{zh?'有多少道题？':'How many questions?'}}</view>
+    <view class="sv-times" role="radiogroup" aria-label="{{zh?'题目数量':'Number of questions'}}"><view wx:for="{{surveySizes}}" wx:key="id" class="sv-time {{item.on?'on':''}}" role="radio" aria-checked="{{item.on}}" hover-class="gy-press" data-value="{{item.id}}" bindtap="surveySize">{{item.label}}</view></view>
    </view>
    <view id="tipSurvey" class="flow-card tp-card">
     <view class="flow-head tp-step-head"><image class="tp-head-icon" mode="aspectFit" src="/assets/icons3d/friends.svg"/><text>{{surveyPool?(zh?'找谁填，找几个人？':'Who and how many?'):(zh?'谁可以填？':'Who can answer?')}}</text></view>

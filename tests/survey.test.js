@@ -12,17 +12,17 @@ assert.equal(v.link('wjx.cn/vm/abc'), 'https://wjx.cn/vm/abc');
 assert.equal(v.link('my survey'), ''); assert.equal(v.linkOk('https://x.cn/' + 'a'.repeat(200)), false, 'the server keeps 200 characters');
 
 // titles and reading them back
-const o = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', minutes: 5 };
-assert.equal(v.title(o, false), 'Survey · Food on campus · 5 min · any student');
-assert.equal(v.title({ ...o, topic: '校园餐饮', some: true, who: '大三商科' }, true), '填问卷 · 校园餐饮 · 约 5 分钟 · 大三商科');
+const o = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', questions: '6–10' };
+assert.equal(v.title(o, false), 'Survey · Food on campus · 6–10 questions · any student');
+assert.equal(v.title({ ...o, topic: '校园餐饮', some: true, who: '大三商科' }, true), '填问卷 · 校园餐饮 · 6–10 道题 · 大三商科');
 assert.equal(v.title({ ...o, link: '', qr: 'a.jpg' }, false).startsWith('Survey'), true, 'a QR code is enough');
-for (const bad of [{ topic: '' }, { link: '' }, { link: 'hello' }, { minutes: 0 }, { some: true, who: ' ' }]) assert.equal(v.title({ ...o, ...bad }, false), '', JSON.stringify(bad));
+for (const bad of [{ topic: '' }, { link: '' }, { link: 'hello' }, { questions: '' }, { some: true, who: ' ' }]) assert.equal(v.title({ ...o, ...bad }, false), '', JSON.stringify(bad));
 assert.equal(v.missing({ ...o, link: '' }, false), 'Add a link or a picture'); assert.equal(v.missing({ ...o, link: 'hello' }, false), 'Check your survey link');
-assert.equal(v.missing({ ...o, minutes: 0 }, false), 'Choose how long it takes'); assert.equal(v.missing({ ...o, some: true }, false), 'Say who can answer');
+assert.equal(v.missing({ ...o, questions: '' }, false), 'Choose how many questions'); assert.equal(v.missing({ ...o, some: true }, false), 'Say who can answer');
 const desc = v.describe(o.link, 'Please answer Q5 carefully'), p = v.parse(v.title(o, false), true, desc);
 assert.equal(desc, 'https://wjx.cn/vm/abc\nPlease answer Q5 carefully');
-assert.deepEqual([p.topic, p.time, p.who, p.link, p.note], ['Food on campus', '约 5 分钟', '所有同学都可以填', 'https://wjx.cn/vm/abc', 'Please answer Q5 carefully']);
-assert.equal(v.parse('Survey · A · 5 min · year 3', false, 'Just a note').note, 'Just a note', 'no link: the whole description is the note');
+assert.deepEqual([p.topic, p.size, p.who, p.link, p.note], ['Food on campus', '6–10 道题', '所有同学都可以填', 'https://wjx.cn/vm/abc', 'Please answer Q5 carefully']);
+assert.equal(v.parse('Survey · A · 31+ questions · year 3', false, 'Just a note').note, 'Just a note', 'no link: the whole description is the note');
 assert.ok(v.describe('https://x.cn/' + 'a'.repeat(150), 'n'.repeat(200)).length <= 200, 'never longer than the server keeps');
 assert.equal(v.isSurvey('Help with my survey'), false); assert.equal(v.parse('Other task', false), null);
 
@@ -47,8 +47,8 @@ const open = () => { const f = { ...def, data: structuredClone(def.data), setDat
 const f = open(), inp = (field, value) => f.surveyField({ currentTarget: { dataset: { field } }, detail: { value } });
 assert.equal(f.data.survey, true); assert.equal(f.data.taskMode, 'online'); assert.equal(f.data.validTitle, false); assert.equal(f.data.postLabel, 'Add what your survey is about');
 inp('surveyTopic', 'Food on campus'); inp('surveyLink', 'Survey: https://wjx.cn/vm/abc thanks'); f.surveyLinkBlur(); assert.equal(f.data.surveyLink, 'https://wjx.cn/vm/abc');
-f.surveyTime({ currentTarget: { dataset: { value: 5 } } }); assert.equal(f.data.postLabel, 'Post survey · ¥3.00');
-store.update(s => { s.surveyLast = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', minutes: 5 }; });
+f.surveySize({ currentTarget: { dataset: { value: '6–10' } } }); assert.equal(f.data.postLabel, 'Post survey · ¥3.00');
+store.update(s => { s.surveyLast = { topic: 'Food on campus', link: 'https://wjx.cn/vm/abc', questions: '6–10' }; });
 const again = open(); assert.equal(again.data.surveyAgain, true); assert.equal(again.data.validTitle, true); again.surveyClear(); assert.equal(again.data.validTitle, false);
 
 // 2026-12-14 (user): one post for many people, one budget shared equally, each student once (needs the server, so it is off until then)
@@ -59,7 +59,7 @@ assert.deepEqual([v.split(10, 3).each, v.split(10, 3).total, v.split(10, 3).unev
 assert.equal(v.minBudget(50, 2), 10, 'at least ¥0.20 for each person'); assert.equal(v.minBudget(15, 2), 3); assert.equal(v.minBudget(1, 2), 3, 'at least ¥3 in all'); assert.equal(v.people(999), 200); assert.equal(v.people(''), 1);
 flags.surveyPool = true;
 const g = open(); g.surveyClear(); const gi = (field, value) => g.surveyField({ currentTarget: { dataset: { field } }, detail: { value } });
-gi('surveyTopic', 'Food on campus'); gi('surveyLink', 'https://wjx.cn/vm/abc'); g.surveyTime({ currentTarget: { dataset: { value: 5 } } });
+gi('surveyTopic', 'Food on campus'); gi('surveyLink', 'https://wjx.cn/vm/abc'); g.surveySize({ currentTarget: { dataset: { value: '6–10' } } });
 assert.deepEqual([g.data.surveyPeople, g.data.surveyEach, g.data.postLabel], [10, '1.00', 'Post survey · ¥10.00']);
 g.surveyPeoplePick({ currentTarget: { dataset: { value: 50 } } }); assert.deepEqual([g.data.surveyEach, g.data.postLabel], ['0.20', 'Post survey · ¥10.00']); g.priceInput({ detail: { value: '9' } }); assert.equal(g.data.postLabel, 'Budget for 50 people: ¥10–500'); g.priceInput({ detail: { value: '10' } });
 g.surveyPeopleInput({ detail: { value: '' } }); assert.equal(g.data.surveyPeopleText, ''); g.surveyPeopleBlur(); assert.equal(g.data.surveyPeopleText, '1');
