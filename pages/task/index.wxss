@@ -463,13 +463,6 @@ button.tk-confirm::after{border:none}
 .task-page .sv-link-text{flex:1;min-width:0;font-size:25rpx;color:#1f231e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .task-page .sv-copy{flex:none;width:auto;min-width:132rpx;height:72rpx;line-height:72rpx;margin:0;padding:0 28rpx;border-radius:20rpx;background:#1d3fae;color:#fff;font-size:27rpx;font-weight:800}
 .task-page .sv-copy::after{border:0}
-.task-page .sv-code{display:block;width:300rpx;height:300rpx;margin:0 auto;border-radius:24rpx;border:2rpx solid #e8e5dc;background:#fff}
-.task-page .sv-link + .gq-hint{margin-top:20rpx}
-.task-page .sv-step{margin-top:36rpx;padding-top:32rpx;border-top:2rpx solid #efede7}
-.task-page .sv-shot{height:280rpx;border-color:#b9c6ee;background:#f5f8ff}
-.task-page .sv-shot.has{height:420rpx;border-color:#1d3fae;background:#fff}
-.task-page .sv-shot .gq-add{color:#1d3fae}.task-page .sv-shot .gq-sub{color:#7d86a3}.task-page .sv-shot .gq-change{background:#1d3fae}
-.task-page .sv-plus{font-size:64rpx;font-weight:500;line-height:1;color:#1d3fae}
 
 /* 2026-12-14 (user) Survey for many people: who finished comes first, the screenshot opens under the name */
 .task-page .sv-people-head{display:flex;align-items:baseline;justify-content:space-between;gap:16rpx}
@@ -518,3 +511,38 @@ button.tk-confirm::after{border:none}
 .page-dark.task-page .sv-people-share,.page-dark.task-page .sv-people-none,.page-dark.task-page .sv-group-name,.page-dark.task-page .sv-open-time,.page-dark.task-page .sv-open-auto,.page-dark.task-page .sv-about-label,.page-dark.task-page .sv-about-meta,.page-dark.task-page .sv-quiet .sv-person-name{color:#a9a69c}
 .page-dark.task-page .sv-item,.page-dark.task-page .sv-group-name{border-color:#3a3b37}.page-dark.task-page .sv-bar,.page-dark.task-page .sv-open-img,.page-dark.task-page .sv-open-none{background:#3a3b37}
 .page-dark.task-page .sv-person-tag.sv-done{color:#7fc9a3}.page-dark.task-page .sv-open-acts .sv-bad{background:#242522;color:#f4a06e;border-color:#5a3a26}
+/* 2026-12-14 (user) the runner's survey page: one card, the two steps side by side */
+.task-page .sr-head{display:flex;align-items:flex-start;gap:24rpx}
+.task-page .sr-head-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.task-page .sr-topic{font-size:36rpx;line-height:1.3;font-weight:800;color:#1f231e;word-break:break-word}
+.task-page .sr-size{margin-top:4rpx;font-size:26rpx;line-height:1.45;color:#6f6c64}
+.task-page .sr-pay{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.task-page .sr-pay-num{font-size:40rpx;line-height:1.2;font-weight:800;color:#0b7a55;font-variant-numeric:tabular-nums}
+.task-page .sr-pay-label{font-size:24rpx;color:#6f6c64}
+.task-page .sr-note-in{display:block;margin-top:14rpx;font-size:26rpx;line-height:1.5;color:#44423c;word-break:break-word}
+.task-page .sr-person{display:flex;align-items:center;gap:18rpx;margin-top:20rpx}
+.task-page .sr-person .sv-face{width:60rpx;height:60rpx;font-size:26rpx}
+.task-page .sr-name{flex:1;min-width:0;font-size:28rpx;font-weight:650;color:#1f231e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-page .sr-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20rpx;margin-top:22rpx;padding-top:24rpx;border-top:2rpx solid #efede7}
+.task-page .sr-step{display:flex;flex-direction:column}
+.task-page .sr-step-name{font-size:27rpx;line-height:1.4;font-weight:750;color:#1f231e}
+.task-page .sr-tile{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8rpx;height:280rpx;margin-top:12rpx;padding:12rpx;border-radius:24rpx;background:#eef2fd;color:#1d3fae;text-align:center;overflow:hidden}
+.task-page .sr-add{border:3rpx dashed #9db0e8;background:#fff}
+.task-page .sr-tile.has{border:2rpx solid #d9d6cc;background:#fff}
+.task-page .sr-img{width:100%;height:100%}
+.task-page .sr-plus{font-size:64rpx;line-height:1;font-weight:500}
+.task-page .sr-tile-name{font-size:28rpx;font-weight:750}
+.task-page .sr-tile-link{width:100%;font-size:23rpx;color:#55618a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-page .sr-link-icon{width:56rpx;height:56rpx;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d3fae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2'/><path d='M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2'/></svg>") center/contain no-repeat}
+.task-page .sr-change{top:12rpx;right:12rpx;background:#1d3fae}
+.task-page .sr-tip{margin-top:10rpx;font-size:23rpx;line-height:1.4;color:#6f6c64}
+.task-page .sr-link{margin-top:18rpx}
+.task-page .sr-memo{box-sizing:border-box;width:100%;height:84rpx;margin-top:20rpx;padding:0 24rpx;border-radius:22rpx;background:#f6f5f1;font-size:27rpx;color:#1f231e}
+.task-page button.sr-send{display:flex;align-items:center;justify-content:center;width:100%;min-height:92rpx;margin:18rpx 0 0;padding:0 24rpx;border-radius:24rpx;font-size:30rpx;line-height:1.3;font-weight:750;background:#0b7a55;color:#fff}
+.task-page button.btn.sr-send[disabled]{opacity:1;background:#e9ebe6!important;color:#5f665e!important}.page-dark.task-page button.btn.sr-send[disabled]{background:#2f312c!important;color:#a9a69c!important}.page-dark.task-page .sr-link{background:#2f312c}.page-dark.task-page .sr-link .sv-link-text{color:#f0f2ee}
+.task-page button.sr-cancel{width:auto;min-height:0;margin:10rpx auto -12rpx;padding:0 32rpx;background:transparent;color:#b23c0b;font-size:26rpx;line-height:72rpx;font-weight:650}
+.task-page .sr-cancel::after{border:0}
+.page-dark.task-page .sr-topic,.page-dark.task-page .sr-name,.page-dark.task-page .sr-step-name,.page-dark.task-page .sr-memo{color:#f0f2ee}
+.page-dark.task-page .sr-size,.page-dark.task-page .sr-pay-label,.page-dark.task-page .sr-note-in,.page-dark.task-page .sr-tip{color:#a9a69c}
+.page-dark.task-page .sr-pay-num{color:#6fd0a8}.page-dark.task-page .sr-steps{border-color:#3a3b37}.page-dark.task-page .sr-memo{background:#2f312c}.page-dark.task-page .sr-cancel{color:#f4a06e}
+.page-dark.task-page .sr-add{background:#242522;border-color:#5a6bb0;color:#b3c2f7}

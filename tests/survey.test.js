@@ -79,6 +79,8 @@ const cv = require('../utils/customer-cancel').view; assert.equal(cv({ status: '
   const rq = read('pages/requests/index.wxml'), rj = read('pages/requests/index.js'); assert.ok(rq.includes('data-id="{{item.id}}" catchtap="finishSurvey"') && rj.includes('async finishSurvey(e)') && rj.includes('.finish(e.currentTarget.dataset.id,zh)'));
   assert.ok(tw.includes('bindtap="finishSurvey"') && t.includes('async finishSurvey()')); assert.ok(read('utils/xp-orders.js').includes("'/finish'")); }
 for (const h of tw.match(/bindtap="openAnswer"/g)) assert.ok(t.includes('openAnswer(e){')); assert.ok(tw.includes('data-id="{{item.id}}" bindtap="openAnswer"'));
+// 2026-12-14 (user): the runner's page is one short card with the two steps side by side
+{ const i = tw.indexOf('class="flow-card sr"'), c = tw.slice(i, tw.indexOf('\n</view>\n', i)); assert.ok(i > 0); for (const h of ['preview', 'copySurvey', 'handleQr', 'done', 'openCancelJob', 'chat', 'phone']) assert.ok(c.includes('bindtap="' + h + '"'), 'runner card has ' + h); assert.ok(c.includes('disabled="{{sending || !photo}}"')); }
 // 2026-12-14 (user): people who finished come first on the poster's page; tapping a name opens that person's screenshot, with confirm and report
 assert.deepEqual([pv.gotTitle, pv.sent.map(a => a.id).join(), pv.writing.length], ['2 of 10 answers in', 'b,a', 0]);
 { const q = v.poolView({ id: 'xp-7', pool }, [{ id: 't', parentId: 'xp-7', status: 'taken' }, { id: 'd', parentId: 'xp-7', status: 'delivered', photo: '/p.jpg', runnerName: 'mei' }], [], false); assert.deepEqual([q.sent[0].id, q.sent[0].photo, q.sent[0].initial, q.writing[0].id], ['d', '/p.jpg', 'M', 't']);
@@ -86,7 +88,7 @@ assert.deepEqual([pv.gotTitle, pv.sent.map(a => a.id).join(), pv.writing.length]
   assert.ok(tw.indexOf('class="flow-card sv-people"') < tw.indexOf('class="flow-card sv-about"') && tw.includes('src="{{item.photo}}"')); }
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
 // 2026-12-14 (user): the survey form asks for a phone number only when none is saved, and the task page has the call button
-assert.ok(form.includes('this.setData({phoneAsk:true})') && form.includes("if(!/^1\\d{10}$/.test(phone)){this.setData({phoneError:true})")); assert.equal((tw.match(/<button class="task-icon" bindtap="phone"/g) || []).length, 2);
+assert.ok(form.includes('this.setData({phoneAsk:true})') && form.includes("if(!/^1\\d{10}$/.test(phone)){this.setData({phoneError:true})")); assert.equal((tw.match(/<button class="task-icon" bindtap="phone"/g) || []).length, 3);
 // 2026-12-14 (user): an answer confirms itself 24 hours after the screenshot; other orders keep 2 hours
 { const H = 3600000, sent = 1e12, w = require('../utils/workflow'); assert.equal(v.autoAt({ service: 'survey', deliveredAt: sent }), sent + 24 * H); assert.equal(v.autoAt({ service: 'survey' }), 0); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, false, sent), /^tomorrow at \d\d:\d\d$/); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, true, sent), /^明天 \d\d:\d\d$/); assert.equal(v.autoAt({ service: 'laundry', deliveredAt: sent }), 0);
   assert.ok(read('utils/workflow.js').includes("r.service==='survey'?require('./survey').AUTO_HOURS:2")); assert.ok(tw.includes('surveyInfo && surveyAuto.clock') && tw.includes("'Paid when the student confirms, or after 24 hours'") && tw.includes('surveyInfo && surveyAutoText && !request.feedbackOpen')); }

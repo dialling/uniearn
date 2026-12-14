@@ -30,7 +30,7 @@
 </view>
 <!-- 2026-12-14 (user): the survey itself is one short card under the people, with its QR code -->
 <view wx:if="{{surveyPool && surveyInfo}}" class="flow-card sv-about"><view class="sv-about-copy"><text class="sv-about-label">{{zh?'你的问卷':'Your survey'}}</text><text class="sv-about-topic" user-select="{{true}}">{{surveyInfo.topic}}</text><text wx:if="{{surveyInfo.size}}" class="sv-about-meta">{{surveyInfo.size}}</text><text class="sv-about-meta">{{zh?'发布于 ':'Posted '}}{{taskPostedTime}}</text><text wx:if="{{request.note}}" class="sv-about-link" user-select="{{true}}">{{request.note}}</text></view><image wx:if="{{request.pictures.length}}" class="sv-about-code" src="{{request.pictures[0]}}" mode="aspectFill" data-photo="{{request.pictures[0]}}" bindtap="preview" aria-label="{{zh?'问卷二维码，点开看大图':'Survey QR code, tap to enlarge'}}"/></view>
-<view wx:if="{{request.status!=='waiting' && !request.feedbackOpen && !surveyPool}}" class="progress-row task-progress-row"><view class="progress-step active">{{request.status==='waiting'?(zh?'1 · 待接单':'1 · Waiting'):(zh?'1 · 完成任务':'1 · Do task')}}</view><view class="progress-step {{request.status==='delivered'||request.status==='confirmed'?'active':''}}">{{zh?'2 · 提交凭证':'2 · Submit proof'}}</view><view class="progress-step {{request.status==='confirmed'?'active':''}}">{{zh?'3 · 完成':'3 · Done'}}</view></view>
+<view wx:if="{{request.status!=='waiting' && !request.feedbackOpen && !surveyPool && !(surveyInfo && request.isRunner && request.status==='taken')}}" class="progress-row task-progress-row"><view class="progress-step active">{{request.status==='waiting'?(zh?'1 · 待接单':'1 · Waiting'):(zh?'1 · 完成任务':'1 · Do task')}}</view><view class="progress-step {{request.status==='delivered'||request.status==='confirmed'?'active':''}}">{{zh?'2 · 提交凭证':'2 · Submit proof'}}</view><view class="progress-step {{request.status==='confirmed'?'active':''}}">{{zh?'3 · 完成':'3 · Done'}}</view></view>
 <view wx:if="{{request.dueAt && (laundryWhen?request.contactWaiting:request.status!=='waiting')}}" class="flow-sub">{{laundryWhen?(zh?'上门取：':'Pickup ')+laundryWhen:ui.doneBy+request.due}}</view>
 <view wx:if="{{request.status==='waiting' && !request.feedbackOpen && !surveyPool}}" class="journey-ticket task-waiting-ticket">
  <view class="journey-ticket-band"><text class="journey-brand">Uniearn</text><text class="journey-band-divider">|</text><text class="journey-band-title">{{zh?'任务旅程':'Task journey'}}</text><image class="journey-anchor" src="/assets/journey-anchor.svg" mode="aspectFit"/></view>
@@ -46,7 +46,27 @@
 <template is="orderStatusNote" data="{{request,zh}}"/>
 </view>
 </view>
-<view wx:if="{{!surveyPool && (!request.contactWaiting || (request.pictures.length && !laundryPhotoEdit))}}" class="flow-card task-detail-card">
+<!-- 2026-12-14 (user): the runner of a survey gets one short card that fits the phone: open it on the left, send the finish page on the right -->
+<view wx:if="{{surveyInfo && request.isRunner && request.status==='taken'}}" class="flow-card sr">
+ <view class="sr-head"><view class="sr-head-copy"><text class="sr-topic" user-select="{{true}}">{{surveyInfo.topic}}</text><text class="sr-size">{{surveyInfo.size}}{{request.dueAt?(zh?'，'+request.due+' 前':', by '+request.due):''}}</text></view><view class="sr-pay"><text class="sr-pay-num">¥{{request.rewardText}}</text><text class="sr-pay-label">{{ui.youGet}}</text></view></view>
+ <text wx:if="{{surveyInfo.note}}" class="sr-note-in" user-select="{{true}}">{{surveyInfo.note}}</text>
+ <view class="sr-person"><view class="sv-face"><image wx:if="{{request.contactAvatar}}" class="sv-face-img" src="{{request.contactAvatar}}" mode="aspectFill"/><text wx:else>{{request.contactInitial}}</text></view><text class="sr-name">{{request.contactName}}</text><view class="task-message-action"><button class="task-icon" bindtap="chat" aria-label="{{ui.messages+(request.unread>0?(zh?'，未读 ':', unread ')+request.unread:'')}}"><image mode="aspectFit" src="/assets/icons3d/chat.svg"/></button><text wx:if="{{request.unread>0}}" class="task-unread-badge">{{request.unread>99?'99+':request.unread}}</text></view><button class="task-icon" bindtap="phone" aria-label="{{ui.call}}"><image mode="aspectFit" src="/assets/icons3d/phone.svg"/></button></view>
+ <view class="sr-steps">
+  <view class="sr-step"><text class="sr-step-name">{{zh?'1. 填问卷':'1. Answer it'}}</text>
+   <view wx:if="{{request.pictures.length}}" class="sr-tile has" hover-class="gq-press" role="button" aria-label="{{zh?'打开问卷二维码':'Open the survey QR code'}}" data-photo="{{request.pictures[0]}}" bindtap="preview"><image class="sr-img" src="{{request.pictures[0]}}" mode="aspectFit"/></view>
+   <view wx:elif="{{surveyInfo.link}}" class="sr-tile" hover-class="gq-press" role="button" bindtap="copySurvey"><view class="sr-link-icon"/><text class="sr-tile-name">{{zh?'复制链接':'Copy link'}}</text><text class="sr-tile-link">{{surveyInfo.link}}</text></view>
+   <view wx:else class="sr-tile" hover-class="gq-press" role="button" bindtap="chat"><text class="sr-tile-name">{{zh?'向同学要链接':'Ask for the link'}}</text></view>
+   <text class="sr-tip">{{request.pictures.length?(zh?'点开，再长按二维码':'Tap, then press and hold the code'):surveyInfo.link?(zh?'粘贴到浏览器打开':'Paste it in your browser'):(zh?'在聊天里问一下':'Send a message')}}</text></view>
+  <view class="sr-step"><text class="sr-step-name">{{zh?'2. 发完成页':'2. Finish page'}}</text>
+   <view class="sr-tile sr-add {{photo?'has':''}}" hover-class="gq-press" role="button" aria-label="{{photo?(zh?'更换截图':'Change the screenshot'):(zh?'上传完成页截图':'Upload the finish page screenshot')}}" bindtap="handleQr"><image wx:if="{{photo}}" class="sr-img" src="{{photo}}" mode="aspectFit"/><block wx:else><text class="sr-plus">+</text><text class="sr-tile-name">{{zh?'上传截图':'Add screenshot'}}</text></block><text wx:if="{{photo}}" class="gq-change sr-change">{{zh?'更换':'Change'}}</text></view>
+   <text class="sr-tip">{{zh?'提交后看到的那一页':'The page you see after you submit'}}</text></view>
+ </view>
+ <view wx:if="{{request.pictures.length && surveyInfo.link}}" class="sv-link sr-link"><text class="sv-link-text">{{surveyInfo.link}}</text><button class="sv-copy" hover-class="gq-press" bindtap="copySurvey">{{zh?'复制':'Copy'}}</button></view>
+ <input always-embed class="sr-memo" data-field="note" bindinput="field" maxlength="500" value="{{note}}" placeholder="{{zh?'给同学留言（选填）':'Note for the student (optional)'}}" placeholder-class="ue-ph"/>
+ <button class="btn task-primary sr-send" loading="{{sending}}" disabled="{{sending || !photo}}" bindtap="done">{{photo?(zh?'发送，得 ¥'+request.rewardText:'Send and earn ¥'+request.rewardText):(zh?'先上传截图':'Add the screenshot first')}}</button>
+ <button class="sr-cancel" hover-class="gq-press" bindtap="openCancelJob" disabled="{{sending || cancelJobBusy}}">{{zh?'取消接单':'Cancel job'}}</button>
+</view>
+<view wx:if="{{!(surveyInfo && request.isRunner && request.status==='taken') && !surveyPool && (!request.contactWaiting || (request.pictures.length && !laundryPhotoEdit))}}" class="flow-card task-detail-card">
 <!-- 2026-12-06 Trash run: a door plaque with building and room, the student's note and photos, then who to contact -->
 <block wx:if="{{trashPlate && !request.contactWaiting}}">
  <!-- 2026-12-07 (user): who to contact comes first, then the service, like the takeaway page -->
@@ -88,7 +108,7 @@
   </view>
 </view>
 <block wx:if="{{!request.contactWaiting && !trashPlate}}"><view class="task-info-block"><view class="task-info-label">{{surveyInfo?(zh?'问卷':'Survey'):gymSlip?(zh?'要订的场':'Booking'):(zh?'任务内容':'Task details')+' · '+(request.taskMode==='online'?(zh?'线上帮助':'Online help'):(zh?'线下帮助':'Offline help'))}}</view><view wx:if="{{gymSlip}}" class="tk-gym"><template is="gym-slip" data="{{gym:gymSlip}}"/></view><block wx:elif="{{surveyInfo}}"><view class="task-title">{{surveyInfo.topic}}</view><view class="sv-meta">{{surveyInfo.size}}</view></block><view wx:else class="task-title">{{request.title}}</view><view wx:if="{{surveyInfo?surveyInfo.note:request.note}}" class="tk-brief-note">{{surveyInfo?surveyInfo.note:request.note}}</view></view></block>
-<view wx:if="{{request.pictures.length && !(trashPlate && !request.contactWaiting) && !(surveyInfo && request.isRunner && request.status==='taken')}}" class="task-info-block"><view class="task-info-label">{{surveyInfo?(zh?'问卷二维码':'Survey QR code'):zh?'参考图片':'Reference photos'}}</view><image wx:for="{{request.pictures}}" wx:key="*this" class="thumb" src="{{item}}" mode="aspectFill" data-photo="{{item}}" bindtap="preview"/></view>
+<view wx:if="{{request.pictures.length && !(trashPlate && !request.contactWaiting)}}" class="task-info-block"><view class="task-info-label">{{surveyInfo?(zh?'问卷二维码':'Survey QR code'):zh?'参考图片':'Reference photos'}}</view><image wx:for="{{request.pictures}}" wx:key="*this" class="thumb" src="{{item}}" mode="aspectFill" data-photo="{{item}}" bindtap="preview"/></view>
 <!-- 2026-12-06 Gym coupon finish (user request): the job is done only with the booking QR code from the XJTLU app -->
 <view wx:if="{{request.isRunner && request.status==='taken' && gymSlip}}" class="task-completion gq">
 <view class="gq-title">{{zh?'发送订场二维码':'Send the booking QR code'}}</view>
@@ -97,18 +117,6 @@
 <textarea class="field gq-note" data-field="note" bindinput="field" maxlength="500" value="{{note}}" placeholder="{{zh?'给同学留言（选填），比如场地号':'Note for the student (optional), e.g. court number'}}" placeholder-class="ue-ph"/>
 <button class="btn task-primary gq-send" loading="{{sending}}" disabled="{{sending || !photo}}" bindtap="done">{{photo?(zh?'发送订场二维码':'Send QR code'):(zh?'先上传二维码':'Add the QR code first')}}</button>
 <!-- 2026-12-06: same quiet Cancel job as Trash run and takeaway; the reason sheet adds "Not enough coupons" -->
-<button class="tt-cancel" hover-class="tt-cancel-press" bindtap="openCancelJob" disabled="{{sending || cancelJobBusy}}">{{zh?'取消接单':'Cancel job'}}</button>
-</view>
-<!-- 2026-12-14 (user) Survey finish: open it (copy the link or scan the QR code), answer, then send the finish page -->
-<view wx:if="{{request.isRunner && request.status==='taken' && surveyInfo}}" class="task-completion gq sv">
-<view class="gq-title">{{zh?'1 · 打开问卷':'1 · Open the survey'}}</view>
-<block wx:if="{{surveyInfo.link}}"><view class="gq-hint">{{zh?'复制链接，在浏览器打开，或发到「文件传输助手」再点开。':'Copy the link and open it in your browser, or send it to File Transfer in WeChat and tap it there.'}}</view><view class="sv-link"><text class="sv-link-text">{{surveyInfo.link}}</text><button class="sv-copy" hover-class="gq-press" bindtap="copySurvey">{{zh?'复制':'Copy'}}</button></view></block>
-<block wx:if="{{request.pictures.length}}"><view class="gq-hint">{{zh?'点开二维码，长按识别。':'Tap the QR code, then press and hold to open it.'}}</view><image class="sv-code" src="{{request.pictures[0]}}" mode="aspectFit" data-photo="{{request.pictures[0]}}" bindtap="preview"/></block>
-<view class="gq-title sv-step">{{zh?'2 · 发送完成页截图':'2 · Send the finish page'}}</view>
-<view class="gq-hint">{{zh?'请自己认真填写，提交后把完成页截图。':'Answer it yourself. After you submit, take a screenshot of the finish page.'}}</view>
-<view class="gq-shot sv-shot {{photo?'has':''}}" hover-class="gq-press" role="button" aria-label="{{photo?(zh?'更换截图':'Change the screenshot'):(zh?'上传完成页截图':'Upload the finish page screenshot')}}" bindtap="handleQr"><image wx:if="{{photo}}" class="gq-img" src="{{photo}}" mode="aspectFit"/><block wx:else><text class="sv-plus">+</text><text class="gq-add">{{zh?'上传完成页截图':'Add a screenshot'}}</text><text class="gq-sub">{{zh?'从相册选择':'From your photos'}}</text></block><text wx:if="{{photo}}" class="gq-change">{{zh?'更换':'Change'}}</text></view>
-<textarea class="field gq-note" data-field="note" bindinput="field" maxlength="500" value="{{note}}" placeholder="{{zh?'给同学留言（选填）':'Note for the student (optional)'}}" placeholder-class="ue-ph"/>
-<button class="btn task-primary gq-send" loading="{{sending}}" disabled="{{sending || !photo}}" bindtap="done">{{photo?(zh?'发送截图':'Send screenshot'):(zh?'先上传截图':'Add the screenshot first')}}</button>
 <button class="tt-cancel" hover-class="tt-cancel-press" bindtap="openCancelJob" disabled="{{sending || cancelJobBusy}}">{{zh?'取消接单':'Cancel job'}}</button>
 </view>
 <view wx:if="{{request.isRunner && request.status==='taken' && !trashPlate && !gymSlip && !surveyInfo}}" class="task-completion">
