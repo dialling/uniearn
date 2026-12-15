@@ -1311,12 +1311,21 @@ async function upload(filePath, kind) {
     });
   });
 }
+// 2026-12-15 (user): My messages showed the sticker code "[[uniearn-sticker:yuni-04]]" as the last message, and the
+// default titles titleOf() saves ("外卖代取" etc.) stayed Chinese in English. Titles people typed are left as they are.
+const DEFAULT_TITLE_EN = { '外卖代取': 'Takeaway', '快递代取': 'Parcels', '夜市代买': 'Night market' };
+function threadText(text) {
+  const t = String(text || '').trim();
+  if (t === PLACEMENT_TAG) return say('[照片]', '[Photo]');
+  if (/^\[\[uniearn-sticker:[a-z0-9_-]{1,40}\]\]$/.test(t)) return say('[贴纸]', '[Sticker]');
+  return text || '';
+}
 async function messageThreads(){
   if (!require('./util').getToken()) return [];
   const res = await api.get('/api/messages/orders').catch(() => ({ list: [] }));
   return (res.list || []).map((t) => ({
-    orderId: String(t.order_id), id: 'xp-' + t.order_id, title: t.title || '',
-    status: t.status || '', lastText: String(t.last_text || '').trim() === PLACEMENT_TAG ? say('[照片]', '[Photo]') : (t.last_text || ''), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
+    orderId: String(t.order_id), id: 'xp-' + t.order_id, title: say(t.title || '', DEFAULT_TITLE_EN[String(t.title || '').trim()] || t.title || ''),
+    status: t.status || '', lastText: threadText(t.last_text), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
   }));
 }
 module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };

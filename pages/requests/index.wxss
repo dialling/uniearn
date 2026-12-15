@@ -91,9 +91,11 @@
 .page-dark .no-hint{color:#a9a69c}
 /* New-message strip: who + preview on the left, one-tap reply on the right */
 .requests-page .order-message-notice.no-msg{display:flex;align-items:center;gap:16rpx;margin-top:22rpx;padding:16rpx 16rpx 16rpx 24rpx;border:1rpx solid #cfe8dc;border-radius:24rpx;background:#f3faf6}
-.requests-page .no-msg .no-msg-main{flex:1;min-width:0;display:flex;align-items:center;gap:10rpx;margin:0;padding:0;background:transparent;border:0}
-.requests-page .no-msg .no-msg-peer{flex:none;display:flex;align-items:center;gap:8rpx;margin:0;font-size:26rpx;font-weight:700;color:#16181c}
-.requests-page .no-msg .no-msg-text{flex:1;min-width:0;margin:0;font-size:26rpx;color:#16181c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-12-15 (user): the label, count and preview shared one line ("Runner: 2 Open new me…"); now a small label above, the message below */
+.requests-page .no-msg .no-msg-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4rpx;margin:0;padding:0;background:transparent;border:0}
+.requests-page .no-msg .no-msg-peer{flex:none;display:flex;align-items:center;margin:0;font-size:23rpx;font-weight:600;color:#0b7a55}
+.requests-page .no-msg .no-msg-peer .order-message-count{margin:0 0 0 8rpx;padding:0;background:transparent;color:inherit;font:inherit;min-width:0;height:auto;border-radius:0}
+.requests-page .no-msg .no-msg-text{min-width:0;margin:0;font-size:27rpx;font-weight:600;color:#16181c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .no-msg-reply{flex:none;padding:12rpx 22rpx;border-radius:18rpx;background:#0b7a55;color:#fff;font-size:25rpx;font-weight:700;line-height:1.5;white-space:nowrap}
 .no-msg-reply.busy{opacity:.6}
 .page-dark.requests-page .order-message-notice.no-msg{background:#20302a;border-color:#2f5345}
