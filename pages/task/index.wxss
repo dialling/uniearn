@@ -537,6 +537,14 @@ button.tk-confirm::after{border:none}
 .task-page button.btn.sr-send[disabled]{opacity:1;background:#e9ebe6!important;color:#5f665e!important}.page-dark.task-page button.btn.sr-send[disabled]{background:#2f312c!important;color:#a9a69c!important}.page-dark.task-page .sr-link{background:#2f312c}.page-dark.task-page .sr-link .sv-link-text{color:#f0f2ee}
 .task-page button.sr-cancel{width:auto;min-height:0;margin:10rpx auto -12rpx;padding:0 32rpx;background:transparent;color:#b23c0b;font-size:26rpx;line-height:72rpx;font-weight:650}
 .task-page .sr-cancel::after{border:0}
+/* 2026-12-15 (user): after sending, the survey runner's card shows the screenshot small with one line about the pay */
+.task-page .sr-sent-row{display:flex;align-items:center;gap:22rpx;margin-top:22rpx;padding-top:22rpx;border-top:2rpx solid #efede7}
+.task-page .sr-thumb{flex:none;width:112rpx;height:150rpx;border-radius:16rpx;border:2rpx solid #d9d6cc;background:#fff}
+.task-page .sr-sent-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4rpx}
+.task-page .sr-sent-title{font-size:29rpx;line-height:1.35;font-weight:750;color:#1f231e}
+.task-page .sr-sent-sub{font-size:25rpx;line-height:1.45;color:#6f6c64}
+.task-page .sr-sent-note{margin-top:6rpx;font-size:25rpx;line-height:1.45;color:#44423c;word-break:break-word}
+.page-dark.task-page .sr-sent-row{border-color:#3a3b37}.page-dark.task-page .sr-thumb{border-color:#4a4b46;background:#242522}.page-dark.task-page .sr-sent-title{color:#f0f2ee}.page-dark.task-page .sr-sent-sub{color:#a9a69c}.page-dark.task-page .sr-sent-note{color:#d6d3ca}
 .page-dark.task-page .sr-topic,.page-dark.task-page .sr-name,.page-dark.task-page .sr-step-name,.page-dark.task-page .sr-memo{color:#f0f2ee}
 .page-dark.task-page .sr-size,.page-dark.task-page .sr-pay-label,.page-dark.task-page .sr-note-in,.page-dark.task-page .sr-tip{color:#a9a69c}
 .page-dark.task-page .sr-pay-num{color:#6fd0a8}.page-dark.task-page .sr-steps{border-color:#3a3b37}.page-dark.task-page .sr-memo{background:#2f312c}.page-dark.task-page .sr-cancel{color:#f4a06e}

@@ -39,13 +39,17 @@ function poolView(r, rows, zh) {
       initial: (Array.from(String(x.runnerName || '').trim())[0] || (zh ? '跑' : 'R')).toUpperCase(), avatar: x.runnerAvatar || '', photo: x.photo || (x.deliveryPhotos || [])[0] || '', note: x.completionNote || '',
       sent: !['taken', 'collected'].includes(x.status), sentText: Number(x.deliveredAt) > 0 ? require('./china-time').dateTime(x.deliveredAt) : '', auto: x.status === 'delivered' && !x.feedbackOpen ? autoText(x, zh) : '',
       label: x.feedbackOpen ? (zh ? '处理中' : 'In review') : x.status === 'delivered' ? (zh ? '去查看' : 'Check') : x.status === 'confirmed' ? (zh ? '已付 ¥' : 'Paid ¥') + p.share : x.status === 'disputed' ? (zh ? '处理中' : 'In review') : (zh ? '正在填写' : 'Answering') }));
-  const toCheck = answers.filter(a => a.tone === 'check').length, sent = answers.filter(a => a.sent), writing = answers.filter(a => !a.sent), got = Math.min(p.target, p.done + sent.filter(a => a.tone !== 'done').length);
-  const yuan = n => (n * p.shareCents / 100).toFixed(2), busy = Math.max(0, p.taken - p.done - toCheck), closed = r.status === 'confirmed', refund = (p.refundCents / 100).toFixed(2);
+  const toCheck = answers.filter(a => a.tone === 'check').length, review = answers.filter(a => a.tone === 'issue').length, sent = answers.filter(a => a.sent), writing = answers.filter(a => !a.sent), got = Math.min(p.target, p.done + sent.filter(a => a.tone !== 'done').length);
+  const yuan = n => (n * p.shareCents / 100).toFixed(2), busy = Math.max(0, p.taken - p.done - toCheck - review), closed = r.status === 'confirmed', refund = (p.refundCents / 100).toFixed(2);
   const back = p.ended && p.refundCents ? (zh ? '¥' + refund + ' 已退回给你。' : '¥' + refund + ' came back to you.') : '';
-  return { ...p, writingPct: Math.round(Math.max(0, p.taken - got) / p.target * 100), answers, checkMoney: yuan(toCheck), sent, writing, got, gotPct: Math.round(got / p.target * 100), gotTitle: zh ? '已收到 ' + got + ' / ' + p.target + ' 份回答' : got + ' of ' + p.target + ' answers in', toCheck, busy, untaken: p.ended ? Math.round(p.refundCents / (p.shareCents || 1)) : p.left, closed, refund: p.ended ? refund : '', paid: yuan(p.done), leftMoney: yuan(p.left), canFinish: r.status === 'waiting' && p.left > 0,
+  // 2026-12-15 (user): after finishing early only the places already taken count, so it reads 1 of 2, not 1 of 5
+  const of = p.ended && p.taken ? p.taken : p.target;
+  return { ...p, review, of, writingPct: Math.round(Math.max(0, p.taken - got) / of * 100), answers, checkMoney: yuan(toCheck), sent, writing, got, gotPct: Math.round(got / of * 100), gotTitle: zh ? '已收到 ' + got + ' / ' + of + ' 份回答' : got + ' of ' + of + ' answers in', toCheck, busy, untaken: p.ended ? Math.round(p.refundCents / (p.shareCents || 1)) : p.left, closed, refund: p.ended ? refund : '', paid: yuan(p.done), leftMoney: yuan(p.left), canFinish: r.status === 'waiting' && p.left > 0,
     pct: Math.round(p.done / p.target * 100), busyPct: Math.round((p.taken - p.done) / p.target * 100),
     title: zh ? p.done + ' / ' + p.target + ' 人已完成' : p.done + ' of ' + p.target + ' people finished',
     sub: toCheck ? (zh ? '有 ' + toCheck + ' 份回答等你确认，每份 24 小时后自动确认。' : toCheck + (toCheck === 1 ? ' answer is' : ' answers are') + ' waiting for you to check. Each one confirms itself after 24 hours.')
+      // 2026-12-15 (user): a reported answer is not "still answering": say the team is looking at it
+      : review && !busy && (p.ended || !p.left) ? (zh ? '有 ' + review + ' 份回答在处理中，团队一般 24 小时内回复。' : review + (review === 1 ? ' answer is' : ' answers are') + ' in review. The team usually replies within 24 hours.')
       : p.done >= p.target ? (zh ? '人数已满，问卷结束。' : 'Everyone has finished. This survey is closed.')
       : p.ended ? (closed ? (zh ? '你提前结束了问卷。' : 'You finished it early. ') : (zh ? '不再接受新的回答，等 ' + busy + ' 位同学填完。' : 'Closed to new answers. Waiting for ' + busy + (busy === 1 ? ' student' : ' students') + ' to finish. ')) + back
       : p.left ? (zh ? '还有 ' + p.left + ' 个名额，满 ' + p.target + ' 人完成后自动结束。' : p.left + (p.left === 1 ? ' place' : ' places') + ' left. It stays open until ' + p.target + ' people finish.')

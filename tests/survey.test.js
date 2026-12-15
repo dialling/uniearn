@@ -94,9 +94,15 @@ assert.deepEqual([pv.gotTitle, pv.sent.map(a => a.id).join(), pv.writing.length]
   assert.ok(!tw.includes('sv-about') && tw.includes('src="{{item.photo}}"')); }
 assert.ok(hall.includes('{{item.surveyPlaces}}'));
 // 2026-12-14 (user): the survey form asks for a phone number only when none is saved, and the task page has the call button
-assert.ok(form.includes('this.setData({phoneAsk:true})') && form.includes("if(!/^1\\d{10}$/.test(phone)){this.setData({phoneError:true})")); assert.equal((tw.match(/<button class="task-icon" bindtap="phone"/g) || []).length, 3);
+assert.ok(form.includes('this.setData({phoneAsk:true})') && form.includes("if(!/^1\\d{10}$/.test(phone)){this.setData({phoneError:true})")); assert.equal((tw.match(/<button class="task-icon" bindtap="phone"/g) || []).length, 4);
+// 2026-12-15 (user): after sending, the survey runner gets one short card; Confirm all shows for two or more; a reported answer reads 'in review'
+assert.ok(tw.includes('class="flow-card sr sr-sent"') && tw.includes('!srSent}}" class="progress-row') && tw.includes('&& !srSent}}" class="flow-card completion-card"') && tw.includes('surveyPool.toCheck>1'));
+{ const q = v.poolView({ id: 'xp-8', status: 'waiting', pool: { ...pool, target: 2, taken: 2, done: 1, left: 0 } }, [{ id: 'r', parentId: 'xp-8', status: 'delivered', feedbackOpen: true }], false); assert.equal(q.review, 1); assert.equal(q.busy, 0); assert.ok(/1 answer is in review/.test(q.sub), q.sub); }
+{ const po = require('../utils/public-order').view({ id: 'xp-9', category: 'task', service: 'survey', status: 'waiting', title: 'Survey · A · 1–5 questions', pool: { target: 3, left: 2, share: '3.00' } }, 'en'); assert.equal(po.type, 'Survey'); assert.ok(po.fields.some(x => x.label === 'Places left' && x.value === '2 of 3') && !po.fields.some(x => x.label === 'Quantity' || x.label === 'Help type')); }
 // 2026-12-14 (user): an answer confirms itself 24 hours after the screenshot; other orders keep 2 hours
 { const H = 3600000, sent = 1e12, w = require('../utils/workflow'); assert.equal(v.autoAt({ service: 'survey', deliveredAt: sent }), sent + 24 * H); assert.equal(v.autoAt({ service: 'survey' }), 0); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, false, sent), /^tomorrow at \d\d:\d\d$/); assert.match(v.autoText({ service: 'survey', deliveredAt: sent }, true, sent), /^明天 \d\d:\d\d$/); assert.equal(v.autoAt({ service: 'laundry', deliveredAt: sent }), 0);
   assert.ok(read('utils/workflow.js').includes("r.service==='survey'?require('./survey').AUTO_HOURS:2")); assert.ok(tw.includes('surveyInfo && surveyAuto.clock') && tw.includes("'Paid when the student confirms, or after 24 hours'") && tw.includes('surveyInfo && surveyAutoText && !request.feedbackOpen')); }
 flags.surveyPool = false;
 console.log('Survey: form, link, titles, hall card and finish page');
+// 2026-12-15 (user): after finishing early the count is out of the places taken
+{ const v2 = require('../utils/survey'); const q = v2.poolView({ id: 'xp-5', status: 'waiting', pool: { target: 5, taken: 2, done: 0, ended: true, left: 0, shareCents: 200, share: '2.00', refundCents: 600 } }, [{ id: 'a', parentId: 'xp-5', status: 'delivered' }, { id: 'b', parentId: 'xp-5', status: 'taken' }], false); assert.equal(q.gotTitle, '1 of 2 answers in'); assert.equal(q.gotPct, 50); }
