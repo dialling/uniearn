@@ -156,17 +156,49 @@ function loadPage(rel) {
       { id: 640, kind: 'withdraw', amount_cents: -300, created_at: now - 3 * DAY },
       { id: 636, kind: 'payout', amount_cents: 300, created_at: now - 4 * DAY },
     ],
-    withdrawals: [],
+    withdrawals: [
+      { id: 282, amount_cents: 2200, status: 'wait_confirm', state: 'WAIT_USER_CONFIRM', canConfirm: true, canCancel: true, package_info: 'PKG123', created_at: now - 500 },
+      { id: 278, amount_cents: 3300, status: 'approved', state: 'SUCCESS', canConfirm: false, canCancel: false, created_at: now - DAY },
+    ],
+    mchId: '1001317202',
+    appId: 'wxf85d5cbdae249978',
     pending: [],
   });
+  const origConfirmWd = walletApi.confirmWithdrawal;
+  const origCancelWd = walletApi.cancelWithdrawal;
+  const origShowModal = global.wx.showModal;
+  let confirmedId = null;
+  let cancelledId = null;
+  walletApi.confirmWithdrawal = async (w, row) => { confirmedId = row.id; return { withdrawal: { id: row.id, status: 'approved' } }; };
+  walletApi.cancelWithdrawal = async (id) => { cancelledId = id; return { ok: true, refunded: true }; };
+  global.wx.showModal = (opts) => opts.success && opts.success({ confirm: true });
   try {
     const walletPage = loadPage('pages/wallet/index');
     walletPage.onLoad();
     await walletPage.load();
     assert.equal(walletPage.data.weekIn, '9.00');
     assert.equal(walletPage.data.weekOut, '9.00', 'cancelled & refunded withdrawal must not inflate Out');
+    const waitRow = walletPage.data.withdrawals.find((w) => w.id === 282);
+    const doneRow = walletPage.data.withdrawals.find((w) => w.id === 278);
+    assert.equal(waitRow.status, 'wait_confirm');
+    assert.notEqual(waitRow.statusText, 'Paid out', 'WAIT_USER_CONFIRM must never display as Paid out');
+    assert.equal(waitRow.canConfirm, true);
+    assert.equal(waitRow.canCancel, true);
+    assert.equal(doneRow.status, 'approved');
+    await walletPage.confirmWithdraw({ currentTarget: { dataset: { id: 282 } } });
+    assert.equal(confirmedId, 282);
+    await walletPage.cancelWithdraw({ currentTarget: { dataset: { id: 282 } } });
+    assert.equal(cancelledId, 282);
+    // Unconfirmed prompt: choosing Return immediately cancels & returns balance
+    cancelledId = null;
+    global.wx.showModal = (opts) => opts.success && opts.success({ confirm: false });
+    await walletPage.promptUnconfirmed({ id: 282, package_info: 'PKG123' }, '22.00');
+    assert.equal(cancelledId, 282, 'Return button on unconfirmed modal must cancel & refund');
   } finally {
     walletApi.overview = origOverview;
+    walletApi.confirmWithdrawal = origConfirmWd;
+    walletApi.cancelWithdrawal = origCancelWd;
+    global.wx.showModal = origShowModal;
   }
 
   // 2026-12-06: a new task keeps its whole text up to the server's BAD_TITLE limit (4000), like editTask; other titles stay short
@@ -178,7 +210,59 @@ function loadPage(rel) {
     assert.equal(xp.bodyOf({ category: 'takeout', title: 'y'.repeat(60) }).title.length, 40);
   }
 
-  console.log('Task refund/online/editTask and wallet net-out tests passed');
+  console.log('Task refund/online/editTask and wallet net-out tests passed');  // 5. Oversized parcel maps cleanly between frontend 'oversized' and backend 'xlarge'
+  const catalog = require('../utils/catalog');
+  const oversizedBody = xpOrders.bodyOf({
+    category: 'parcel',
+    parcelSize: 'oversized',
+    parcelItems: [{ size: 'oversized', code: '11', pickupPoint: '翰林妈妈驿站' }],
+    station: '翰林妈妈驿站',
+    dorm: 'D01',
+    room: '301',
+    phone: '13800138000',
+  });
+  assert.equal(oversizedBody.size, 'xlarge');
+  assert.deepEqual(oversizedBody.size_items, { xlarge: 1 });
+
+  const fromXlarge = xpOrders.toRequest({
+    id: 2013,
+    type: 'express',
+    campus: 'sip',
+    status: 'pending',
+    payment_status: 'paid',
+    reward: 1000,
+    size: 'xlarge',
+    size_items: { xlarge: 1 },
+    pickup_location: '翰林妈妈驿站',
+    delivery_location: 'D01 301',
+    pickup_code: '11',
+    publisher_id: 160,
+  }, { defaultMine: true });
+  assert.equal(fromXlarge.parcelSize, 'oversized');
+  assert.equal(fromXlarge.big, 1);
+  assert.equal(fromXlarge.small, 0);
+  assert.equal(fromXlarge.parcelItems.length, 1);
+  assert.equal(fromXlarge.parcelItems[0].size, 'oversized');
+  assert.equal(catalog.sizeId(fromXlarge), 'oversized');
+  assert.equal(catalog.label(fromXlarge), 'Extra large × 1');
+
+  const fromXlargeOnlySize = xpOrders.toRequest({
+    id: 2014,
+    type: 'express',
+    campus: 'sip',
+    status: 'pending',
+    payment_status: 'paid',
+    reward: 1000,
+    size: 'xlarge',
+    pickup_location: '翰林妈妈驿站',
+    delivery_location: 'D01 301',
+    publisher_id: 160,
+  }, { defaultMine: true });
+  assert.equal(fromXlargeOnlySize.parcelSize, 'oversized');
+  assert.equal(fromXlargeOnlySize.big, 1);
+  assert.equal(fromXlargeOnlySize.parcelItems[0].size, 'oversized');
+
+  console.log('Task refund/online/editTask, wallet net-out, and oversized parcel tests passed');
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;

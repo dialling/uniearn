@@ -4,7 +4,7 @@ const yuniEvents=require('./yuni-events');
 const cloudErrors=require('./cloud-errors');
 function track(name,props){try{require('./analytics').record(name,props);}catch(_){}}
 function pairMap(rows,value){const result={};rows.forEach(r=>{result[r.id]=value(r);});return result;}
-let syncing = null, mutating = false, timer = null;
+let syncing = null, mutating = false, timer = null, hallReady = false;
 const jobs=[],activeActions=new Map();let queueRunning=false;
 let quietResume = true;
 let previous = null, lastError = '', foreground = true, generation = 0;
@@ -137,8 +137,8 @@ function sync(opts = {}) {
     if(debounced&&!quietResume&&Date.now()-(store.get().lastSyncAt||0)<2000)return Promise.resolve();
     syncing=enqueue(async()=>{
       const xp=require('./xp-orders');
-      await xp.sync();
-      try{await require('./xp-rewards').load();}catch(_){}
+      await Promise.all([xp.sync(), require('./xp-rewards').load().catch(()=>{})]);
+      hallReady=true;
       store.update(s=>{s.lastSyncAt=Date.now();});
       if(foreground)quietResume=false;
       subscribers.forEach(fn=>{try{fn();}catch(e){console.error('Order view refresh',e);}});
@@ -242,7 +242,7 @@ async function upload(path, kind) {
 function bind(page, method='refresh') {
   unbind(page);
   page._orderRender=()=>page[method](); subscribers.add(page._orderRender);
-  page[method](); sync({debounced:true}).catch(()=>{});
+  sync({debounced:true}).catch(()=>{}); page[method]();
 }
 function subscribe(fn) { subscribers.add(fn); return ()=>subscribers.delete(fn); }
 function unbind(page) { if(page._orderRender)subscribers.delete(page._orderRender);page._orderRender=null; }
@@ -258,8 +258,15 @@ function photoURL(path) {
   if (s.startsWith('/') && require('./merge-mode').enabled) return require('./config').baseUrl + s;
   return s;
 }
-function invalidate(){yuniEvents.reset();generation++;previous=null;quietResume=true;uploads.clear();}
-module.exports={invalidate,sync,support,act,readMessages,upload,bind,unbind,subscribe,start,stop,photoURL};
+function invalidate(){yuniEvents.reset();generation++;previous=null;quietResume=true;hallReady=false;uploads.clear();}
+module.exports={invalidate,sync,support,act,readMessages,upload,bind,unbind,subscribe,start,stop,photoURL,isSyncing:()=>!!syncing,isHallReady:()=>hallReady};
 module.exports.messageThreads=function(){return require('./xp-orders').messageThreads();};
 module.exports.loadOrderFeedback=function(id){return require('./merge-mode').enabled?require('./xp-orders').loadOrderFeedback(id):Promise.resolve(null);};
 module.exports.viewTrip=viewTrip;module.exports.guestSignIn=guestSignIn;
+module.exports.loadMoreCompleted=function(opts){
+  if(!require('./merge-mode').enabled)return Promise.resolve(false);
+  return require('./xp-orders').loadMoreCompleted(opts).then(added=>{
+    if(added)subscribers.forEach(fn=>{try{fn();}catch(e){console.error('Order view refresh',e);}});
+    return added;
+  });
+};

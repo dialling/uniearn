@@ -13,7 +13,7 @@
   const isTrue = v => v !== undefined && v !== null && v !== false && v !== 'false';
 
   // ------------------------------------------------------------ expressions
-  const scopeHandler = { has: () => true, get: (t, k) => k === Symbol.unscopables ? undefined : t[k] };
+  const scopeHandler = { has: (t, k) => k !== '__wxs', get: (t, k) => k === Symbol.unscopables ? undefined : t[k] };
   const rootScope = data => new Proxy(data || {}, scopeHandler);
   function evalv(spec, scope) {
     if (typeof spec === 'string' || spec == null) return spec;
@@ -235,6 +235,7 @@
         if (!(k in values)) continue;
         let v = values[k];
         if (d.type === Number && typeof v === 'string') v = v === '' ? 0 : Number(v);
+        else if (d.type === String && v === true) v = ''; // <x src=""/> means an empty string, not the word true
         else if (d.type === String && v != null && typeof v !== 'string') v = String(v);
         else if (d.type === Boolean && typeof v === 'string') v = v !== 'false';
         const old = inst.data[k];

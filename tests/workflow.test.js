@@ -22,4 +22,4 @@ const local=state();assert.ok(local.installationId);const identity=local.install
 assert.equal(f.view({...done,category:'task',type:'other'},'en').statusLabel,'Finished · please check');
 assert.equal(f.view({...done,category:'task',type:'other'},'zh').statusLabel,'已提交 · 请确认');
 assert.equal(f.view({...done,category:'parcel',type:'parcel'},'en').statusLabel,'Delivered · please check');
-assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../pages/requests/index.js'),'utf8').includes("{label:r.category==='task'?(zh?'已提交':'Finished'):(zh?'已送达':'Delivered'),done:!!r.deliveredAt}"),'task progress step says Finished');}
+assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname,'../pages/requests/index.js'),'utf8').includes("{label:r.category==='task'?(zh?'已提交':'Finished'):r.parcelReturn?(zh?'已送到':'Dropped off'):(zh?'已送达':'Delivered'),done:!!r.deliveredAt}"),'task progress step says Finished');}

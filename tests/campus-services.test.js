@@ -40,8 +40,8 @@ assert.ok(fs.existsSync(path.join(root,'assets/yuni-deliver.png')));
 assert.equal(flags.tcCompactDone,true);assert.equal(svc.compactDone('taicang'),true);assert.equal(svc.compactDone('sip'),false);
 assert.match(wxml,/wx:elif="\{\{compactDone && tab==='done'\}\}" class="dn-row[^>]*data-ids="\{\{item\.ids\}\}" bindtap="completedOrder"/);
 assert.ok(wxml.includes(`bindtap="earlier">{{zh?'再显示 50 个':'Show 50 more'}}`));assert.equal(typeof jobs.completedOrder,'function');
-{const p={data:{compactDone:true,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){}};jobs.earlier.call(p);assert.equal(p.data.historyLimit,100);jobs.earlier.call(p);assert.equal(p.data.historyLimit,150);
- const q={data:{compactDone:false,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){}};jobs.earlier.call(q);assert.equal(q.data.historyLimit,40);}
+{const p={data:{compactDone:true,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){if(this._pending){this.setData(this._pending);this._pending=null;}}};jobs.earlier.call(p);assert.equal(p.data.historyLimit,100);jobs.earlier.call(p);assert.equal(p.data.historyLimit,150);
+ const q={data:{compactDone:false,historyLimit:20},setData(v){Object.assign(this.data,v);},refresh(){if(this._pending){this.setData(this._pending);this._pending=null;}}};jobs.earlier.call(q);assert.equal(q.data.historyLimit,40);}
 // no Filter button on Taicang: the type chips stay, and the guide's filter step points at them
 assert.equal(flags.tcNoFilter,true);assert.equal(svc.noFilter('taicang'),true);assert.equal(svc.noFilter('sip'),false);
 assert.ok(wxml.includes(`<view wx:if="{{!hideFilter}}" id="filter" class="filter-trigger`));assert.ok(wxml.includes(`<view wx:if="{{filtersOpen && !hideFilter}}" class="filter-panel">`));

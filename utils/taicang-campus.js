@@ -85,12 +85,20 @@ function areaOfBuilding(code) {
   return AREAS.find(a => (a.buildings || []).some(x => String(x).toUpperCase() === b)) || null;
 }
 
+// English names of the SIP stations for parcel returns (stored in Chinese when the post was made in Chinese).
+const SIP_STATION_EN = { '翰林妈妈驿站': 'Hanlin Mama station', '翰林兔喜': 'Hanlin Tuxi', '文缘菜鸟驿站': 'Wenyuan Cainiao station', '文星A03快递站': 'Wenxing A03 parcel station' };
+
 function parcelStationLabel(value, lang = 'zh') {
   const raw = String(value || '').trim();
   if (!raw) return '';
   const hit = PARCEL_STATIONS.find(([zhName, enName]) => zhName === raw || enName === raw);
   if (!hit) return '';
   return lang === 'en' ? (hit[1] || hit[0]) : hit[0];
+}
+
+// Station label for a parcel return; pickups keep parcelStationLabel.
+function returnStationLabel(value, lang = 'zh') {
+  return (lang === 'en' && SIP_STATION_EN[String(value || '').trim()]) || parcelStationLabel(value, lang);
 }
 
 module.exports = {
@@ -108,4 +116,5 @@ module.exports = {
   buildings,
   areaOfBuilding,
   parcelStationLabel,
+  returnStationLabel,
 };

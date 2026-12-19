@@ -37,7 +37,7 @@ const tap=mode=>definition.methods.create.call(self,{currentTarget:{dataset:{mod
 tap('task');assert.equal(opened.url,'/pages/task-post/index','the task card opens the free-form task form');
 tap('trip');assert.equal(opened.url,'/pages/trip-start/index?category=takeout');
 tap('request');assert.equal(opened.url,'/pages/takeaway/index');
-assert.ok(require('../app.json').pages.includes('pages/task-post/index'),'task-post must be registered to be reachable');
+{const a=require('../app.json');assert.ok(a.pages.concat(...(a.subpackages||[]).map(s=>s.pages.map(p=>s.root+'/'+p))).includes('pages/task-post/index'),'task-post must be registered to be reachable');}
 
 // The free-form task page no longer shows canned examples below the description field.
 const form=read('pages/task-post/index.js');

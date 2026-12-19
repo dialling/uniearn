@@ -13,7 +13,7 @@
  <view class="journey-ticket-body">
   <view class="journey-hero"><image class="journey-mascot" src="{{journey.mascot}}" mode="aspectFit"/><view class="journey-status"><view class="journey-status-title">{{journey.title}}</view><view class="journey-status-note">{{journey.note}}</view></view></view>
   <view class="journey-progress" aria-label="{{zh?'订单进度':'Order progress'}}"><view wx:for="{{steps}}" wx:key="name" class="journey-step {{item.done?'done':''}} {{item.current?'current':''}}"><view class="journey-step-dot">{{item.done||item.current?'✓':''}}</view><view class="journey-step-name">{{item.name}}</view><view class="journey-step-time">{{item.current?item.time:''}}</view></view></view>
-  <view class="journey-route-section"><view class="journey-route"><view class="journey-route-point"><image class="journey-pin" src="/assets/journey-location.svg" mode="aspectFit"/><text aria-label="{{request.pickupDisplay||request.pickupPointDisplay||request.station}}">{{journey.pickupShort}}</text></view><text class="journey-route-arrow">→</text><view class="journey-route-point journey-destination"><image class="journey-pin" src="/assets/journey-location.svg" mode="aspectFit"/><text>{{request.destinationType==='place'?request.deliveryAddress:dl.label(request.dorm,zh)}}</text></view></view><view class="journey-times"><view><text>{{zh?'发布：':'Posted: '}}</text><text>{{journey.posted}}</text></view><view wx:if="{{request.closesAt}}"><text>{{zh?'截止：':'Deadline: '}}</text><text>{{request.closeTime}}</text></view></view></view>
+  <view class="journey-route-section"><view class="journey-route"><view class="journey-route-point"><image class="journey-pin" src="/assets/journey-location.svg" mode="aspectFit"/><text aria-label="{{request.pickupDisplay||request.pickupPointDisplay||request.station}}">{{journey.pickupShort}}</text></view><text class="journey-route-arrow">→</text><view class="journey-route-point journey-destination"><image class="journey-pin" src="/assets/journey-location.svg" mode="aspectFit"/><text>{{request.parcelReturn?request.destinationDisplay:request.destinationType==='place'?request.deliveryAddress:dl.label(request.dorm,zh)}}</text></view></view><view class="journey-times"><view><text>{{zh?'发布：':'Posted: '}}</text><text>{{journey.posted}}</text></view><view wx:if="{{request.closesAt}}"><text>{{zh?'截止：':'Deadline: '}}</text><text>{{request.closeTime}}</text></view></view></view>
    <view wx:if="{{request.isMine && request.status!=='waiting' && (request.status==='taken'||request.status==='collected'||cancelWindow.phase!=='hidden')}}" class="journey-ticket-footer"><view class="journey-cancel-copy"><view wx:if="{{cancelWindow.phase!=='hidden'}}" class="cancel-tip {{cancelWindow.phase==='grace'?'cancel-tip-live':''}}"><text class="journey-bullet">•</text><text>{{cancelWindow.tip}}</text></view></view></view>
  </view>
 </view>
@@ -101,7 +101,7 @@
 </view>
 <view wx:if="{{request.photo}}" class="flow-card">
 <image class="proof" src="{{request.photo}}" mode="aspectFill" bindtap="preview"/>
-<view class="hint">{{zh?'送达照片':'Delivery photo'}} · {{request.deliveredTime}} · {{request.deliveryLocationLabel}}</view>
+<view class="hint">{{request.parcelReturn?(zh?'寄件凭证照片':'Drop-off photo'):zh?'送达照片':'Delivery photo'}} · {{request.deliveredTime}} · {{request.deliveryLocationLabel}}</view>
 </view>
 <view wx:if="{{request.isMine && request.status==='delivered'}}" class="flow-card">
 <view class="soft hint">{{zh?'合计 ¥'+request.total+'。确认收货后，¥'+request.rewardText+' 将结算给跑手。':'Total ¥'+request.total+'. Confirming pays ¥'+request.rewardText+' to the runner.'}}</view>
@@ -117,10 +117,10 @@
 <view class="flow-card journey-details">
  <view class="journey-details-title rq-fold {{detailsOpen?'rq-fold-open':''}}" bindtap="toggleDetails"><text>{{zh?'订单详情':'Order details'}}</text><view class="rq-fold-chev {{detailsOpen?'open':''}}"></view></view><block wx:if="{{detailsOpen}}">
  <view class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">#</text><text>{{zh?'订单号':'Order no.'}}</text></view><view class="ue-orderno journey-detail-value ue-orderno-end" data-id="{{request.id}}" catchtap="copyOrderNo" aria-label="{{zh?'复制订单号':'Copy order number'}}"><text class="order-no">{{request.id}}</text><image class="ue-copy-icon" src="/assets/icons/copy.svg" mode="aspectFit"/></view></view>
- <view class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">▣</text><text>{{zh?'取件点':'Pickup'}}</text></view><text class="journey-detail-value">{{request.pickupDisplay||request.pickupPointDisplay||request.station}}</text></view>
- <view class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">⌖</text><text>{{zh?'送达地点':'Deliver to'}}</text></view><text class="journey-detail-value">{{request.destinationDisplay}}</text></view>
+ <view class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">▣</text><text>{{request.parcelReturn?(zh?'上门取件':'Collect from'):(zh?'取件点':'Pickup')}}</text></view><text class="journey-detail-value">{{request.pickupDisplay||request.pickupPointDisplay||request.station}}</text></view>
+ <view class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">⌖</text><text>{{request.parcelReturn?(zh?'退回驿站':'Return to'):(zh?'送达地点':'Deliver to')}}</text></view><text class="journey-detail-value">{{request.destinationDisplay}}</text></view>
  <view wx:if="{{request.category==='takeout'}}" class="journey-detail-row"><view class="journey-detail-label"><text class="journey-detail-icon">♧</text><text>{{zh?'外卖到达':'Food arrival'}}</text></view><text class="journey-detail-value">{{request.arrivalLabel}}</text></view>
- <view wx:if="{{request.category==='parcel' && request.isMine}}" wx:for="{{request.parcelItems}}" wx:key="index" class="journey-parcel-detail">{{zh?'包裹 ':'Parcel '}}{{index+1}} · {{item.pickupPoint||request.station}} · {{item.code}}</view>
+ <view wx:if="{{request.category==='parcel' && request.isMine}}" wx:for="{{request.parcelItems}}" wx:key="index" class="journey-parcel-detail">{{zh?'包裹 ':'Parcel '}}{{index+1}} · {{item.stationText||item.pickupPoint||request.station}} · {{item.code||(request.parcelReturn?(zh?'见图片':'See photo'):'')}}</view>
  <view wx:if="{{!(request.isMine && request.status==='waiting')}}" class="journey-detail-row journey-price-row"><view class="journey-detail-label"><text class="journey-detail-icon">◉</text><text>{{zh?'赏金':'Reward'}}</text></view><text class="journey-price">¥{{request.rewardText}}</text></view>
  <view wx:if="{{request.discount && !(request.isMine && request.status==='waiting')}}" class="journey-detail-row"><text>{{zh?'优惠券':'Coupon'}}</text><text>−¥{{request.discount}}</text></view>
  <view wx:if="{{(request.discount || request.fee!=='0.00') && !(request.isMine && request.status==='waiting')}}" class="journey-detail-row journey-net-total"><text>{{zh?'合计':'Total'}}</text><text>¥{{request.total}}</text></view>
@@ -141,7 +141,7 @@
 <yuni-assistant topic=""/>
 <view wx:if="{{celebrate&&request}}" class="yuni-mask" bindtap="closeCelebrate" catchtouchmove="noop">
 <view class="yuni-pop" catchtap="noop">
-<view class="yuni-badge">{{request.night?successUI.typeNight:request.category==='takeout'?successUI.typeTakeout:successUI.typeParcel}}</view>
+<view class="yuni-badge">{{request.night?successUI.typeNight:request.category==='takeout'?successUI.typeTakeout:request.parcelReturn?(zh?'快递退件':'Parcel return'):successUI.typeParcel}}</view>
 <view class="yuni-mark">
 <view class="yuni-tick"/>
 </view>
@@ -153,8 +153,8 @@
 </view>
 <view class="yuni-foot">
 <view class="yuni-foot-main">
-<view class="yuni-route">{{request.pickupDisplay||successUI.labels[request.station]||request.station}} → {{successUI.labels[request.dorm]||dl.label(request.dorm,zh)}}</view>
-<view class="yuni-meta">{{request.night?successUI.typeNight:request.category==='takeout'?successUI.typeTakeout:successUI.typeParcel}} · {{request.boxes}}{{request.category==='takeout'?successUI.bagUnit:successUI.parcelUnit}} · ¥{{request.total}}</view>
+<view class="yuni-route">{{request.pickupDisplay||successUI.labels[request.station]||request.station}} → {{request.parcelReturn?request.destinationDisplay:successUI.labels[request.dorm]||dl.label(request.dorm,zh)}}</view>
+<view class="yuni-meta">{{request.night?successUI.typeNight:request.category==='takeout'?successUI.typeTakeout:request.parcelReturn?(zh?'快递退件':'Parcel return'):successUI.typeParcel}} · {{request.boxes}}{{request.category==='takeout'?successUI.bagUnit:successUI.parcelUnit}} · ¥{{request.total}}</view>
 </view>
 <view class="yuni-pill">{{successUI.pending}}</view>
 </view>

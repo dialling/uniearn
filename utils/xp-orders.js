@@ -101,7 +101,7 @@ function titleOf(data) {
   // 2026-12-06: task details go up to the server's own limit (BAD_TITLE: 5–4000 characters, same as editTask and the
   // post form's maxlength); the old 40-character cut lost everything after "Laundry: bag at Building 2 Room 305, bri"
   if (data.title) return String(data.title).slice(0, data.category === 'task' ? 4000 : 40);
-  if (data.category === 'parcel') return '快递代取';
+  if (data.category === 'parcel') return data.parcelReturn ? '快递退件' : '快递代取';
   if (data.night) return '夜市代买';
   return '外卖代取';
 }
@@ -118,11 +118,12 @@ function bodyOf(data) {
     destination_type: data.destinationType === 'place' ? 'place' : 'dorm',
     recipient_phone: String(data.phone || ''),
     // 服务端白名单是中文名（文缘/文星/文萃/文荟/芭菲），客户端传的是 id（wenyuan…）
-    area: (() => { const raw = String(data.area || '').trim(); if (!raw) return '';
-      const list = require('./campus').AREAS || [];
+    area: (() => { const c = require('./campus'), raw = String(data.area || '').trim();
+      if (!raw) { const ar = c.areaOfBuilding(data.dorm); return ar ? ar.zh : ''; }
+      const list = c.AREAS || [];
       const hit = list.find(a => a.id === raw) || list.find(a => a.zh === raw);
       return hit ? hit.zh : raw; })(),
-    floor: require('./campus').floorOfRoom(data.room) || Number(data.floor) || 0,
+    floor: data.destinationType === 'place' ? 0 : (require('./campus').floorOfRoom(data.room) || Number(data.floor) || 0),
     shop: String(data.shop || ''),
     dorm_type: ['male', 'female'].includes(data.dormGender) ? data.dormGender : '',
     pickup_code: (data.codes || [])[0] || '',
@@ -145,11 +146,16 @@ function bodyOf(data) {
     body.user_coupon_id = couponNum;
   }
   if (data.category === 'parcel') {
-    // Same as main (b63d15f): the server calls the biggest size xlarge
     const toServerSize = (k) => (k === 'oversized' ? 'xlarge' : String(k || ''));
+    // A return keeps the same fields (pickup_location = station, delivery_location = dorm); only the direction flips.
+    if (data.parcelReturn) body.parcel_direction = 'return';
     if (data.parcelSize) body.size = toServerSize(data.parcelSize);
     if (Array.isArray(data.parcelItems)) {
-      body.size_items = data.parcelItems.reduce((acc, it) => { const k = toServerSize(it.size); if (k) acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+      body.size_items = data.parcelItems.reduce((acc, it) => {
+        const k = toServerSize(it.size);
+        if (k) acc[k] = (acc[k] || 0) + 1;
+        return acc;
+      }, {});
       body.pickup_code = data.parcelItems.map(it => it.code).filter(Boolean).join(',');
     }
   }
@@ -278,9 +284,9 @@ function toRequest(order, opts = {}) {
   // 2026-11-27: count parcels from size_items when the server sends them. The hall hides pickup codes from other
   // runners, so counting codes showed "1 box" for a 6-parcel order.
   const sizedTotal = sizeItems ? Object.values(sizeItems).reduce((n, v) => n + (Number(v) || 0), 0) : 0;
+  const orderKeys = ['small', 'medium', 'large', 'oversized'];
   const parcelItems = category === 'parcel' ? (() => {
     const out = [];
-    const orderKeys = ['small', 'medium', 'large', 'oversized'];
     if (sizeItems && sizedTotal > 0) {
       let idx = 0;
       for (const k of orderKeys) {
@@ -330,6 +336,7 @@ function toRequest(order, opts = {}) {
     id, xpId: order.id,
     category,
     night: order.type === 'night',
+    ...(category === 'parcel' && order.parcel_direction === 'return' ? { parcelReturn: true } : {}),
     title: order.title || '',
     // 2026-12-06: kind of task for its icon; guessed from the title until the server stores it (utils/trash-run.js)
     service: order.service || (category === 'task' && require('./trash-run').isTrash(order.title) ? 'trash' : category === 'task' && require('./gym-coupon').isGym(order.title) ? 'gym' : category === 'task' && require('./laundry').isLaundry(order.title) ? 'laundry' : category === 'task' && require('./buy-for-me').isBuy(order.title) ? 'buy' : category === 'task' && require('./feature-flags').tcSurveyForm && require('./survey').isSurvey(order.title) ? 'survey' : ''),
@@ -386,6 +393,7 @@ function toRequest(order, opts = {}) {
     codes,
     small,
     big,
+    ...(category === 'parcel' && orderKeys.includes(orderSize) ? { parcelSize: orderSize } : {}),
     ...(parcelItems && parcelItems.length ? { parcelItems } : {}),
     collected,
     arrived: !!order.arrived,
@@ -426,6 +434,13 @@ function toRequest(order, opts = {}) {
     ),
     runnerName: nick(order.runner_name || (order.acceptor && order.acceptor.nickname) || ''),
     runnerPhone: order.runner_phone || '',
+    runnerStats: {
+      jobsDone: Number(
+        order.runner_jobs
+        ?? (order.acceptor && order.acceptor.accept_level && order.acceptor.accept_level.count)
+        ?? (order.runnerStats && order.runnerStats.jobsDone)
+      ) || 0,
+    },
     history: Array.isArray(order.history) ? order.history : [],
     ...(order.offered_trip_id && order.status === 'pending' ? {
       offeredTripId: 'xp-trip-' + order.offered_trip_id,
@@ -477,43 +492,81 @@ function pay(orderId) {
     });
   });
 }
+let completedBefore = 0;
+let completedHasMore = false;
+let completedPagedInSession = false;
+let completedBackfillAt = 0;
+let completedLoading = null;
+
 async function hall() {
   // 大厅是公开接口（optionalAuth），游客也能看单；按当前所选校区严格隔离（sip / taicang）
   const cid = encodeURIComponent(tc.currentCampus());
-  // 已完成单分页拉全（接口单页上限 200，用 before 游标翻页）
-  async function allCompleted() {
-    const out = [];
-    let before = 0;
-    for (let i = 0; i < 10; i++) {
-      const q = '/api/orders?status=completed&limit=200' + (before ? '&before=' + before : '');
-      const r = await api.get(q).catch(() => ({}));
-      const list = (r && (r.list || r.orders)) || [];
-      out.push(...list);
-      if (!(r && r.has_more) || !list.length) break;
-      before = list[list.length - 1].id;
-    }
-    return { list: out };
-  }
   // 2026-12-07: online tasks (e.g. Gym coupon bookings) can be done from either campus, so the hall also lists the other
   // campus's open online tasks and rides between the campuses (utils/every-campus.js)
-  const otherCid = tc.normalizeCampusId(tc.currentCampus(), 'sip') === 'taicang' ? 'sip' : 'taicang';
+  const otherCid = tc.normalizeCampusId(tc.currentCampus(), 'sip') === 'taicang' ? 'sip' : 'taicang';  // 首屏只拉最新 1 页已完成单（200 条）+ 服务端精确 completed_total，避免每次轮询串行翻 6 页拖慢首屏
   const [openRes, doneRes, accRes, pickRes, otherRes] = await Promise.all([
     api.get('/api/orders?status=pending&campus=' + cid).catch(() => ({})),
-    allCompleted(),
+    api.get('/api/orders?status=completed&limit=200').catch(() => ({})),
     api.get('/api/orders?status=accepted&limit=50&campus=' + cid).catch(() => ({})),
     api.get('/api/orders?status=picked_up&limit=50&campus=' + cid).catch(() => ({})),
     api.get('/api/orders?status=pending&campus=' + otherCid).catch(() => ({})),
   ]);
   const pick = (r) => (r && (r.list || r.orders)) || [];
+  const freshDoneRaw = pick(doneRes);
+  const freshDone = freshDoneRaw.map(o => ({...toRequest(o), status:'confirmed', done:true}));
+  const freshDoneIds = new Set(freshDone.map(r => r.id));
+  // 仅保留本会话已翻页加载的更早历史单，避免旧磁盘缓存残留造成断层
+  const olderDone = completedPagedInSession
+    ? (store.get().publicJobs || []).filter(r => r && r.status === 'confirmed' && !freshDoneIds.has(r.id))
+    : [];
+  const mergedDone = freshDone.concat(olderDone);
+  if (!completedPagedInSession) {
+    completedBefore = freshDoneRaw.length ? Number(freshDoneRaw[freshDoneRaw.length - 1].id) || 0 : 0;
+    completedHasMore = !!(doneRes && doneRes.has_more);
+  }
+  const serverCompletedTotal = Number((doneRes && doneRes.total) || (openRes && openRes.completed_total) || 0);
   const rows = pick(openRes).map(o => toRequest(o))
-    .concat(pick(doneRes).map(o => ({...toRequest(o), status:'confirmed', done:true})))
+    .concat(mergedDone)
     // 进行中·公开进度：服务端只给已接单/已取货的公开单
     .concat(pick(accRes).map(o => toRequest(o)))
     .concat(pick(pickRes).map(o => toRequest(o)));
   const seen = new Set(rows.map(r => r.id));
   for (const r of pick(otherRes).map(o => toRequest(o))) if (require('./every-campus')(r) && !seen.has(r.id)) { seen.add(r.id); rows.push(r); }
-  store.update(s => { s.publicJobs = rows; });
+  store.update(s => {
+    s.publicJobs = rows;
+    if (serverCompletedTotal > 0) s.completedTotal = Math.max(serverCompletedTotal, mergedDone.length);
+  });
   return rows;
+}
+
+async function loadMoreCompleted({ all = false } = {}) {
+  if (!completedHasMore || !completedBefore) return false;
+  if (all && Date.now() - completedBackfillAt < 5 * 60000) return false;
+  if (completedLoading) return completedLoading;
+  completedLoading = (async () => {
+    const pages = all ? 10 : 1;
+    let added = false;
+    for (let i = 0; i < pages && completedHasMore && completedBefore; i++) {
+      const r = await api.get('/api/orders?status=completed&limit=200&before=' + completedBefore).catch(() => ({}));
+      const raw = (r && (r.list || r.orders)) || [];
+      if (!raw.length) { completedHasMore = false; break; }
+      const more = raw.map(o => ({...toRequest(o), status:'confirmed', done:true}));
+      completedPagedInSession = true;
+      completedBefore = Number(raw[raw.length - 1].id) || 0;
+      completedHasMore = !!(r && r.has_more);
+      const total = Number(r && r.total) || 0;
+      store.update(s => {
+        const prev = Array.isArray(s.publicJobs) ? s.publicJobs : [];
+        const seen = new Set(prev.map(x => x && x.id));
+        const extra = more.filter(x => !seen.has(x.id));
+        if (extra.length) { s.publicJobs = prev.concat(extra); added = true; }
+        if (total > 0) s.completedTotal = Math.max(total, (s.publicJobs || []).filter(x => x && x.status === 'confirmed').length);
+      });
+    }
+    if (all && !completedHasMore) completedBackfillAt = Date.now();
+    return added;
+  })().finally(() => { completedLoading = null; });
+  return completedLoading;
 }
 function syncTripsFromRequests(s, rows) {
   const existingTrips = Array.isArray(s.trips) ? s.trips : [];
@@ -800,6 +853,7 @@ function tripRow(t, now) {
     departAt: parseTs(t.depart_at), joinUntil, depart: 'Now',
     phase: expiredEmpty ? 'ended' : t.phase, cancelled: expiredEmpty,
     runnerName: nick(t.runner_name || ''), runnerAvatar: fullAvatar(t.runner_avatar || ''),
+    runnerJobs: Number(t.runner_jobs ?? t.runnerJobs) || 0,
     isRunner: !!t.is_runner, requestIds,
   };
 }
@@ -860,10 +914,12 @@ async function loadTrips(strict) {
 }
 async function sync() {
   const [h, m] = await Promise.all([hall(), mine(), loadSupport().catch(() => [])]);
-  // 行程要在 mine() 之后合并：mine() 会整体替换 requests，加入请求要叠加在它上面
-  await loadTrips();
-  await loadOrderFeedback(0).catch(() => null);
-  await syncLoyalty().catch(() => null);
+  // 行程、反馈与积分同步互相独立，并行完成大幅缩短首屏同步耗时
+  await Promise.all([
+    loadTrips(),
+    loadOrderFeedback(0).catch(() => null),
+    syncLoyalty().catch(() => null),
+  ]);
   return { hall: h, mine: m };
 }
 function numIdOf(v) { return Number(String(v || '').replace(/^xp-/, '')); }
@@ -1328,4 +1384,4 @@ async function messageThreads(){
     status: t.status || '', lastText: threadText(t.last_text), lastAt: parseTs(t.last_at) || 0, unread: Number(t.unread) || 0
   }));
 }
-module.exports = { act, create, pay, mine, hall, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };
+module.exports = { act, create, pay, mine, hall, loadMoreCompleted, sync, loadTrips, support: loadSupport, loadSupport, loadOrderFeedback, upload, messageThreads, toRequest, bodyOf };

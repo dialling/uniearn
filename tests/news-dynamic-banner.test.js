@@ -53,7 +53,9 @@ const vm = require('node:vm');
   assert.equal(seen[0].meta.banner.imageURL, 'https://pararouter.cn/uploads/news/banner_xhs_yuni_20261201.jpg');
   assert.equal(seen[0].meta.banner.title, '快来小红书关注 Yuni 吧！');
   assert.equal(seen[0].items[0]._id, 'oa');
+  assert.equal(seen[0].items[0].date, '', 'Permanent pinned OA item must not display fake 2100-01-01 date');
   assert.equal(seen[0].items[1]._id, '42');
+  assert.equal(seen[0].items[1].date, '2026-12-01', 'Normal news item keeps formatted date');
   assert.equal(seen[0].items[1].coverURL, 'https://pararouter.cn/uploads/news/cover_42.jpg');
 
   // Second poll: admin hid the banner (bannerConfigured=true, banner=null)
@@ -70,6 +72,8 @@ const vm = require('node:vm');
   assert(xml.includes('bindtap="previewBanner"'));
   assert(xml.includes('show-menu-by-longpress="{{true}}"'));
   assert(xml.includes('wx:if="{{!heroBanner && roadshow}}"'));
+  assert(xml.includes('wx:if="{{item.date}}"'));
+  assert(xml.includes('wx:if="{{selectedNews.date}}"'));
 
   // 3. Verify page handlers previewBanner and openArticle with _id/id
   let def;

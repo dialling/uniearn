@@ -13,5 +13,5 @@
 // 2026-12-13: extraOffer = "Add to your offer" on a waiting order, "Need it faster?" on the parcel form and the runner tip on a task. The server has no endpoint for them yet (docs/parcel-server.md): the buttons ended in an error, and the parcel form showed a total that was never charged. Set true once it does.
 // 2026-12-14 (user): tcSurveyForm = Survey, a Taicang service: another student fills in your questionnaire (utils/survey.js). Set false for the plain task form.
 // 2026-12-14 (user): surveyPool = one survey post for many people, with one budget split between them. Needs the server (docs/survey-server.md);
-// until then a survey post is one answer for one runner. The browser preview turns it on by itself.
-module.exports={tcSurveyForm:true,surveyPool:false,extraOffer:false,carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true};
+// until then a survey post is one answer for one runner. The browser preview turns it on by itself.// 快递退件（宿舍 → 驿站）：服务端已支持 parcel_direction 字段，现已开启。接口说明见 docs/parcel-return.md。
+module.exports={tcSurveyForm:true,surveyPool:false,extraOffer:false,carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true,parcelReturn:true};

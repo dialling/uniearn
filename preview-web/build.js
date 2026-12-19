@@ -80,7 +80,8 @@ function exprFn(expr, file, wrapObject) {
   let body = expr.trim();
   if (wrapObject && !/^\{[\s\S]*\}$/.test(body)) body = '{' + body + '}';
   if (wrapObject) body = '(' + body + ')';
-  const code = 'function(s){with(s){return (' + body + ');}}';
+  const wx = Object.entries(wxsOf[file] || {}).map(([m, f]) => JSON.stringify(m) + ':__wxs[' + JSON.stringify(f) + ']');
+  const code = 'function(s){with(s){' + (wx.length ? 'with({__proto__:null,' + wx.join(',') + '}){return (' + body + ');}' : 'return (' + body + ');') + '}}';
   try { new Function('return ' + code); } catch (e) { warnings.push(file + ': cannot compile {{' + expr + '}}'); return 'undefined'; }
   return code;
 }
@@ -93,7 +94,7 @@ function value(str, file, wrapObject) {
   return '{p:[' + parts.join(',') + ']}';
 }
 
-const wxmlFiles = {};
+const wxmlFiles = {}, wxsFiles = {}, wxsOf = {}; // wxs: file -> source, page -> {module: file}
 function compileWxml(file) {
   if (wxmlFiles[file]) return;
   wxmlFiles[file] = 'null';
@@ -106,7 +107,7 @@ function compileWxml(file) {
       if (node.text !== undefined) { chain = null; outList.push('{x:' + value(node.text, file) + '}'); continue; }
       if (node.n === 'import') { const f = resolve(node.a.src); compileWxml(f); imports.push(f); continue; }
       if (node.n === 'include') { const f = resolve(node.a.src); outList.push(...children(parseWxml(read(f)).filter(n => n.n !== 'template' || !('name' in n.a)))); continue; }
-      if (node.n === 'wxs') continue;
+      if (node.n === 'wxs') { if (node.a.src && node.a.module) { const f = resolve(node.a.src); wxsFiles[f] = read(f); (wxsOf[file] = wxsOf[file] || {})[node.a.module] = f; } continue; }
       if (node.n === 'template' && 'name' in node.a) { templates[node.a.name] = '[' + children(node.c).join(',') + ']'; continue; }
       const a = node.a;
       if ('wx:elif' in a || 'wx:else' in a) {
@@ -234,7 +235,10 @@ function addCode(file, list) {
   const key = rel(file);
   if (key.endsWith('.json')) { try { jsonFiles[key] = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); } catch (_) {} return; }
   if (!key.endsWith('.js')) return;
-  list.push(JSON.stringify(key) + ':function(require,module,exports,__g){with(__g){\n' + fs.readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/^#!.*/, '') + '\n}}');
+  let code = fs.readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/^#!.*/, '');
+  // the preview server already understands parcel returns; the real app waits for the backend
+  if (key === 'utils/feature-flags.js') code = code.replace('parcelReturn:false', 'parcelReturn:true');
+  list.push(JSON.stringify(key) + ':function(require,module,exports,__g){with(__g){\n' + code + '\n}}');
 }
 addCode(path.join(root, 'app.js'), modules);
 for (const dir of ['utils', 'pages', 'components', 'stickers']) walk(path.join(root, dir), f => addCode(f, modules));
@@ -250,7 +254,7 @@ for (const dir of ['assets', 'pages', 'components', 'utils', 'stickers']) walk(p
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(f, dest);
 });
-const bundle = 'window.PREVIEW={app:' + JSON.stringify(appJson) + ',globalUsing:' + JSON.stringify(globalUsing) +
+const bundle = 'var __wxs={' + Object.entries(wxsFiles).map(([f, code]) => JSON.stringify(f) + ':(function(){var module={exports:{}},exports=module.exports;' + code + '\nreturn module.exports;})()').join(',\n') + '};\nwindow.PREVIEW={app:' + JSON.stringify(appJson) + ',globalUsing:' + JSON.stringify(globalUsing) +
   ',pages:' + JSON.stringify(pageInfo) + ',components:' + JSON.stringify(components) +
   ',json:' + JSON.stringify(jsonFiles) +
   ',wxml:{' + Object.entries(wxmlFiles).map(([k, v]) => JSON.stringify(k) + ':' + v).join(',\n') + '}' +

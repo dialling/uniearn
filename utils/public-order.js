@@ -2,13 +2,14 @@ const china=require('./china-time'),location=require('./hall-location'),rc=requi
 // Construct a display model from public hall fields. Never spread a full order into it.
 function view(r,language='zh'){
  if(!r)return null;
- const zh=language!=='en',food=r.category==='takeout',task=r.category==='task',loc=location.detail(r,language);
+ const zh=language!=='en',food=r.category==='takeout',task=r.category==='task',ret=r.category==='parcel'&&!!r.parcelReturn,loc=location.detail(r,language);
  /* 2026-12-07: a Laundry job reads as laundry in the runnerʼs preview: programs, pickup time and what the runner keeps */const wash=task&&r.service==='laundry'?require('./laundry').parse(r.title,zh,r.reward):null;
  /* 2026-12-15 (user): a Survey reads as a survey; one for many people shows the places left, not "1 task" */const survey=task&&r.service==='survey',pool=survey&&r.pool;
- const type=wash?(zh?'洗衣服':'Laundry'):survey?(zh?'填问卷':'Survey'):task?(zh?'其他任务':'Task'):food?(r.night?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):(zh?'快递代取':'Parcels');
+ const type=wash?(zh?'洗衣服':'Laundry'):survey?(zh?'填问卷':'Survey'):task?(zh?'其他任务':'Task'):food?(r.night?(zh?'夜市代买':'Night market'):(zh?'外卖代取':'Takeaway')):ret?(zh?'快递退件':'Parcel return'):(zh?'快递代取':'Parcels');
  const status={waiting:['待接单','Waiting for a runner'],taken:['已接单','Taken'],collected:['配送中','On the way'],delivered:['已送达 · 待确认','Delivered · awaiting confirmation'],confirmed:['已完成','Completed'],cancelled:['已取消','Cancelled'],refunded:['已退款','Refunded'],disputed:['审核中','Under review']}[r.status]||[zh?'状态已更新':'Status updated', 'Status updated'];
- const destination=loc.showDorm?[loc.area,loc.building].filter(Boolean).join(' '):(zh?'其他地址 · 接单后可见':'Other address · visible after acceptance');
- const pickup=food&&!r.night?lockers.label(r.pickupPoint,language):task?'':(require('./taicang-campus').parcelStationLabel(r.station,language)||rc.name(r.station,language));
+ const dormDest=loc.showDorm?[loc.area,loc.building].filter(Boolean).join(' '):(zh?'其他地址 · 接单后可见':'Other address · visible after acceptance');
+ const stationName=food&&!r.night?lockers.label(r.pickupPoint,language):task?'':(require('./taicang-campus').parcelStationLabel(r.station,language)||rc.name(r.station,language));
+ const pickup=ret?dormDest:stationName,destination=ret?(stationName||(zh?'驿站':'Station')):dormDest;
  const count=task?1:d.boxes(r),unit=task?(zh?'个任务':'task'):food?(zh?'袋':count===1?'bag':'bags'):(zh?'件':count===1?'parcel':'parcels');
  const fields=[],add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim())fields.push({label,value:String(value)});};
  add(zh?'任务类型':'Type',type);if(pool){add(zh?'剩余名额':'Places left',zh?pool.left+' / '+pool.target:pool.left+' of '+pool.target);}else add(zh?'数量':'Quantity',count?count+' '+unit:(zh?'未填写':'Not set'));
@@ -28,6 +29,6 @@ function view(r,language='zh'){
  if(!task)steps.push(step('已取件','Picked up',r.collectedAt));
  steps.push(step(task?'任务已完成 · 已提交凭证':'已送达 · 已提交凭证',task?'Task completed · proof submitted':'Delivered · proof submitted',r.deliveredAt),step('已确认','Confirmed',r.confirmedAt));
  const routeFrom=task?'':((food&&r.night&&r.shop)?String(r.shop):(pickup||type));const routeTo=task?'':destination;
- return {id:String(r.id||''),category:r.category,status:r.status,statusLabel:status[zh?0:1],type,fields,flags,steps,note:'',pickupPointDisplay:food&&!r.night?pickup:'',rewardText:Number.isFinite(Number(r.reward))?Number(r.reward).toFixed(2):'—',label:task?(location.roomHidden(r)?location.stripRoom(r.title||type):String(r.title||type)):post.label(r.station,language)+' → '+destination,routeFrom,routeTo};
+ return {id:String(r.id||''),category:r.category,status:r.status,statusLabel:status[zh?0:1],type,fields,flags,steps,note:'',pickupPointDisplay:food&&!r.night?pickup:'',rewardText:Number.isFinite(Number(r.reward))?Number(r.reward).toFixed(2):'—',label:task?(location.roomHidden(r)?location.stripRoom(r.title||type):String(r.title||type)):ret?(dormDest+' → '+post.label(r.station,language)):(post.label(r.station,language)+' → '+destination),routeFrom,routeTo};
 }
 module.exports={view};

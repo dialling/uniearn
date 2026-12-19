@@ -7,6 +7,10 @@ function shape(user) {
   const status = u.runner_status === 'approved' ? 'verified' : u.runner_status === 'pending' ? 'pending' : u.runner_status === 'rejected' ? 'rejected' : 'unverified';
   const storedCampus = (store.get() && store.get().profile && store.get().profile.campusId) || 'sip';
   const campusId = tc.normalizeCampusId(u.campus || storedCampus, 'sip');
+  const jobsRaw = (u.levels && u.levels.accept && u.levels.accept.count)
+    ?? (u.accept_level && u.accept_level.count)
+    ?? u.jobs_done
+    ?? u.jobsDone;
   return {
     id: String(u.id || ''), accountId: String(u.id || ''),
     profile: {
@@ -17,6 +21,7 @@ function shape(user) {
       dorm: u.dorm || '',
       room: u.dorm_room || '',
       pickup: u.pickup || '',
+      ...(jobsRaw !== undefined && jobsRaw !== null ? { jobsDone: Number(jobsRaw) || 0 } : {}),
       campusId,
       universityId: 'xjtlu'
     },
@@ -41,6 +46,7 @@ async function login(extra = {}) {
       dorm: account.profile.dorm || s.profile.dorm || '',
       room: account.profile.room || s.profile.room || '',
       campusId: (res.user && res.user.campus) ? tc.normalizeCampusId(res.user.campus, 'sip') : (s.profile.campusId || 'sip'),
+      ...(account.profile.jobsDone !== undefined ? { jobsDone: account.profile.jobsDone } : {}),
       accountId: account.accountId,
       onboarded: true,
       loggedOut: false,
@@ -72,6 +78,7 @@ async function status() {
         dorm: account.profile.dorm || s.profile.dorm || '',
         room: account.profile.room || s.profile.room || '',
         campusId: (res && res.user && res.user.campus) ? tc.normalizeCampusId(res.user.campus, 'sip') : (s.profile.campusId || 'sip'),
+        ...(account.profile.jobsDone !== undefined ? { jobsDone: account.profile.jobsDone } : {}),
         studentVerified: account.verification.status === 'verified',
         // isRunner 需要两个标记：只写 studentVerified 会让主页一直显示「成为跑手」
         runnerRulesAccepted: !!account.runnerRulesAccepted

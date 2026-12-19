@@ -5,28 +5,12 @@
     "pages/requests/index",
     "pages/create/index",
     "pages/profile/index",
-    "pages/profile-name/index",
     "pages/request/index",
     "pages/trip/index",
-    "pages/join/index",
-    "pages/job/index",
     "pages/takeaway/index",
-    "pages/trip-start/index",
     "pages/messages/index",
-    "pages/chat/index",
-    "pages/task/index",
-    "pages/task-post/index",
     "pages/public-job/index",
-    "pages/routes/index",
-    "pages/guide/index",
-    "pages/address/index",
-    "pages/address-add/index",
-    "pages/address-edit/index",
-    "pages/coupon-pick/index",
-    "pages/notify-guide/index",
-    "pages/route-edit/index",
-    "pages/student-check/index",
-    "pages/sms-scan/index"
+    "pages/guide/index"
   ],
   "window": {
     "navigationBarTitleText": "Uniearn",
@@ -177,6 +161,118 @@
       "pages": [
         "index"
       ]
+    },
+    {
+      "root": "pages/student-check",
+      "name": "student-check",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/sms-scan",
+      "name": "sms-scan",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/notify-guide",
+      "name": "notify-guide",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/task-post",
+      "name": "task-post",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/task",
+      "name": "task",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/trip-start",
+      "name": "trip-start",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/chat",
+      "name": "chat",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/join",
+      "name": "join",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/route-edit",
+      "name": "route-edit",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/profile-name",
+      "name": "profile-name",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/coupon-pick",
+      "name": "coupon-pick",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/job",
+      "name": "job",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/routes",
+      "name": "routes",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/address",
+      "name": "address",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/address-add",
+      "name": "address-add",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/address-edit",
+      "name": "address-edit",
+      "pages": [
+        "index"
+      ]
     }
   ],
   "preloadRule": {
@@ -195,7 +291,9 @@
     "pages/create/index": {
       "network": "all",
       "packages": [
-        "yuni"
+        "yuni",
+        "address",
+        "route-edit"
       ]
     },
     "pages/profile/index": {
@@ -207,6 +305,20 @@
         "rewards",
         "invite",
         "coupons"
+      ]
+    },
+    "pages/jobs/index": {
+      "network": "all",
+      "packages": [
+        "task-post",
+        "trip-start"
+      ]
+    },
+    "pages/requests/index": {
+      "network": "all",
+      "packages": [
+        "task",
+        "chat"
       ]
     }
   },

@@ -13,7 +13,7 @@ function bundle(cards) {
       output.push({index, card});
       continue;
     }
-    const key = JSON.stringify([order.campusId, order.category, point, order.dorm, order.destinationKey || '']);
+    const key = JSON.stringify([order.campusId, order.category, !!order.parcelReturn, point, order.dorm, order.destinationKey || '']);
     if (!routes.has(key)) routes.set(key, []);
     routes.get(key).push({index, card});
   }
