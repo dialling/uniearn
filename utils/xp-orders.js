@@ -158,6 +158,14 @@ function bodyOf(data) {
       }, {});
       body.pickup_code = data.parcelItems.map(it => it.code).filter(Boolean).join(',');
     }
+    // 2026-12-19: needed-by time, fragile, ground-floor lobby and "Need it faster?" now reach the server (docs/parcel-server.md)
+    const by = /^\d{4}-\d{2}-\d{2}$/.test(String(data.deliveryDate || '')) && /^\d{1,2}:\d{2}$/.test(String(data.deadline || ''))
+      ? Date.parse(data.deliveryDate + 'T' + String(data.deadline).padStart(5, '0') + ':00+08:00') : 0;
+    if (Number.isSafeInteger(by) && by > Date.now()) body.deliver_by = by;
+    if (data.fragile) body.fragile = true;
+    if (data.lobbyPickupAllowed) body.lobby_ok = true;
+    const tipCents = Math.round(Number(data.tip || 0) * 100);
+    if (require('./feature-flags').extraOffer && tipCents > 0 && !body.user_coupon_id) body.tip_cents = tipCents;
   }
   if (data.category === 'takeout') {
     const unit = Math.round(Number(data.price) * 100);
@@ -406,6 +414,18 @@ function toRequest(order, opts = {}) {
     small,
     big,
     ...(category === 'parcel' && orderKeys.includes(orderSize) ? { parcelSize: orderSize } : {}),
+    ...(category === 'parcel' ? {
+      // 2026-12-19: the server now keeps the needed-by time, fragile and the ground-floor lobby choice (docs/parcel-server.md)
+      ...(Number(order.deliver_by) > 0 ? { deadline: require('./china-time').time(Number(order.deliver_by)), deliverByAt: Number(order.deliver_by) } : {}),
+      ...(order.fragile ? { fragile: true } : {}),
+      ...(order.lobby_ok ? { lobbyPickupAllowed: true } : {}),
+    } : {}),
+    // offers added while waiting (raise_cents) and tips after acceptance (tip_cents), in yuan
+    raised: (Number(order.raise_cents) || 0) / 100,
+    ...(category === 'task' && Number(order.tip_cents) > 0 ? { taskTip: Number(order.tip_cents) / 100 } : {}),
+    ...(order.free ? { free: true } : {}),
+    ...(Number(order.auto_confirm_at_ms) > 0 ? { autoConfirmAt: Number(order.auto_confirm_at_ms) } : {}),
+    ...(Number(order.buy_refund_cents) > 0 ? { buyRefund: Number(order.buy_refund_cents) / 100, buyRefundStatus: order.buy_refund_status || '' } : {}),
     ...(parcelItems && parcelItems.length ? { parcelItems } : {}),
     collected,
     arrived: !!order.arrived,
@@ -413,7 +433,7 @@ function toRequest(order, opts = {}) {
     // 2026-12-10: Buy for me sends two finishing photos, [receipt, at the door] (docs/buy-for-me-server.md)
     deliveryPhotos: fullMediaList(Array.isArray(order.delivery_photos) ? order.delivery_photos : []),
     // 2026-12-08: the runner's finishing note (the server keeps it as completion_note); Buy for me puts the receipt total in it
-    completionNote: String(order.completion_note || order.completionNote || ''),
+    completionNote: String(order.completion_note || order.delivery_note || order.completionNote || ''),
     riderPhoto: riderPhotos[0] || '',
     riderPhotos,
     orderPictures,
@@ -1341,7 +1361,30 @@ async function runAct(action, payload = {}) {
     store.update(s => { s.profile = { ...s.profile, loggedOut: true }; });
     return { ok: true, local: true };
   }
-  if (action === 'raise') throw Error(say('暂时不能加价', 'You canʼt raise the offer yet'));
+  if (action === 'raise' || action === 'taskTip') {
+    // 2026-12-19: "Add to your offer" while waiting and "Tip your runner" on a taken task are paid with WeChat Pay
+    // through /api/pay/raise (docs/parcel-server.md); the money joins the order and goes to the runner at settlement.
+    const id = numIdOf(payload.id);
+    const cents = Math.round(Number(payload.amount) * 100);
+    if (!id || !Number.isSafeInteger(cents) || cents < 1) throw Error(say('请输入有效金额', 'Enter a valid amount'));
+    const key = (action === 'taskTip' ? 'tip-' : 'offer-') + id + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const res = await api.post('/api/pay/raise', { order_id: id, amount_cents: cents, [action === 'taskTip' ? 'tip_request_key' : 'offer_request_key']: key });
+    if (!res || res.ok !== true) throw Error((res && res.message) || say('支付发起失败', 'Could not start the payment'));
+    if (res.pay) {
+      await new Promise((resolve, reject) => {
+        wx.requestPayment({ ...res.pay, success: () => resolve(), fail: e => reject(Error(/cancel/i.test(String(e && e.errMsg || '')) ? say('支付已取消', 'Payment cancelled') : (e && e.errMsg) || say('支付失败', 'Payment failed'))) });
+      });
+    }
+    let state = res;
+    for (let i = 0; i < 5 && res.raise_id && !(state && state.status === 'paid'); i++) {
+      state = await api.get('/api/pay/raise/' + res.raise_id + '/status').catch(() => null);
+      if (state && state.status === 'paid') break;
+      await new Promise(r => setTimeout(r, 600));
+    }
+    if (state && state.status === 'paid' && state.credited === false) throw Error(say('订单状态已变化，这笔钱会原路退回', 'The order changed; this payment will be refunded'));
+    await mine().catch(() => []);
+    return { ok: true };
+  }
   if (action === 'collectCoupon' || action === 'invite') throw Error('优惠券/邀请需要服务端接口（当前未提供）');
   throw Error(say('这个功能暂时不能用', 'This isnʼt available yet'));
 }

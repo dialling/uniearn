@@ -55,11 +55,11 @@ assert.ok(j.includes("free=!!(a.car&&a.carMode==='together'),validPrice=free||")
 assert.ok(j.includes("postLabel:free&&validTitle&&deadlineReady&&a.agreed?(zh?'免费发布':'Post for free')"));
 assert.ok(j.includes("price:a.car&&a.carMode==='together'?0:") && j.includes("if(a.car&&a.carMode==='together')orderData.free=true;"));
 assert.ok(j.includes("if(a.carMode==='together'&&!require('../../utils/feature-flags').carpoolFree)return ui.toast("), 'held behind the switch');
-assert.equal(require('../utils/feature-flags').carpoolFree, false, 'stays off until the server is ready');
+assert.equal(require('../utils/feature-flags').carpoolFree, true, 'the server accepts free Go together posts now');
 { // 2026-12-13 (user): Go together is coming soon, like Group buy; the switch opens it
   const flags = require('../utils/feature-flags');
-  assert.deepEqual(c.modes('take', false).map(m => m.soon), [false, true]);
-  flags.carpoolFree = true; assert.deepEqual(c.modes('take', false).map(m => m.soon), [false, false]); flags.carpoolFree = false;
+  flags.carpoolFree = false; assert.deepEqual(c.modes('take', false).map(m => m.soon), [false, true]);
+  flags.carpoolFree = true; assert.deepEqual(c.modes('take', false).map(m => m.soon), [false, false]);
   assert.ok(j.includes("if(c.soon(m)){ui.toast(") && w.includes("{{item.soon?'sh-soon':''}}") && w.includes('<view wx:if="{{item.soon}}" class="sh-soon-text">'));
 }
 assert.ok(w.includes("<view wx:if=\"{{car && carMode==='together'}}\" class=\"flow-card tp-card cp-free\">") && w.includes('<view wx:else class="flow-card task-fee-card tp-card">'), 'free card replaces the price card');

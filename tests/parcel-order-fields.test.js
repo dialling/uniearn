@@ -20,7 +20,7 @@ api.get = async () => ({});
   const c = require('../utils/carpool'), at = Date.now() - 60000, title = c.title({ from: 'A', to: 'B', at, seats: 1 }, false);
   assert.equal(c.past({ title, dueAt: at }), true); assert.equal(c.past({ title, dueAt: Date.now() + 60000 }), false); assert.equal(c.past({ title: 'Other task', dueAt: at }), false);
   // money buttons the server cannot do stay hidden behind one switch
-  assert.equal(require('../utils/feature-flags').extraOffer, false);
+  assert.equal(require('../utils/feature-flags').extraOffer, true, 'the server takes offers and tips now (raise.js)');
   const read = x => fs.readFileSync(path.join(__dirname, '..', x), 'utf8');
   for (const p of ['pages/task/index.wxml', 'pages/request/index.wxml']) assert.ok(read(p).includes('<view wx:if="{{extraOffer}}" class="offer-options">'), p);
   assert.ok(read('pages/create/index.wxml').includes('<view wx:if="{{extraOffer}}" class="step-card pc-price">'));

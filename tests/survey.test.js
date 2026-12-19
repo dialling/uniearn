@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 global.wx = { getStorageSync: () => null, setStorageSync() {}, removeStorageSync() {}, showToast() {} };
 const v = require('../utils/survey'), flags = require('../utils/feature-flags');
+// 2026-12-19: the server supports surveys for many people and the switch is on; the single-answer form is still checked with it off
+assert.equal(flags.surveyPool, true, 'server ready (docs/survey-server.md)'); flags.surveyPool = false;
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 assert.equal(flags.tcSurveyForm, true); assert.equal(v.enabled('survey'), true); assert.equal(v.enabled('gym'), false);
 
@@ -52,7 +54,7 @@ store.update(s => { s.surveyLast = { topic: 'Food on campus', link: 'https://wjx
 const again = open(); assert.equal(again.data.surveyAgain, true); assert.equal(again.data.validTitle, true); again.surveyClear(); assert.equal(again.data.validTitle, false);
 
 // 2026-12-14 (user): one post for many people, one budget shared equally, each student once (needs the server, so it is off until then)
-assert.equal(flags.surveyPool, false, 'one answer per post until the server has places');
+assert.equal(flags.surveyPool, false, 'checked here with the switch off');
 assert.equal(f.data.surveyPool, false); assert.ok(!('targetCount' in f.data));
 assert.deepEqual([v.split(10, 10).each, v.split(10, 10).total], ['1.00', 10], '¥10 for 10 people is ¥1 each');
 assert.deepEqual([v.split(10, 3).each, v.split(10, 3).total, v.split(10, 3).uneven], ['3.33', 9.99, true], 'nobody pays for what cannot be shared');

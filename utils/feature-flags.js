@@ -14,4 +14,6 @@
 // 2026-12-14 (user): tcSurveyForm = Survey, a Taicang service: another student fills in your questionnaire (utils/survey.js). Set false for the plain task form.
 // 2026-12-14 (user): surveyPool = one survey post for many people, with one budget split between them. Needs the server (docs/survey-server.md);
 // until then a survey post is one answer for one runner. The browser preview turns it on by itself.// 快递退件（宿舍 → 驿站）：服务端已支持 parcel_direction 字段，现已开启。接口说明见 docs/parcel-return.md。
-module.exports={tcSurveyForm:true,surveyPool:false,extraOffer:false,carpoolBothCampuses:true,buyDoorPhoto:false,carpoolFree:false,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true,parcelReturn:true};
+// 2026-12-19: the server now supports all of them (pararouter.cn, src/services.js, survey-pool.js, partial-refunds.js, raise.js tips):
+// surveyPool, extraOffer, buyDoorPhoto and carpoolFree are on; carpoolBothCampuses stays on. Split per feature at release time.
+module.exports={tcSurveyForm:true,surveyPool:true,extraOffer:true,carpoolBothCampuses:true,buyDoorPhoto:true,carpoolFree:true,lobbyDelivery:false,parcelLobbyDelivery:true,tcServiceGrid:true,tcBanner:true,tcCompactDone:true,tcNoFilter:true,tcTrashForm:true,tcGymForm:true,tcLaundryForm:true,parcelReturn:true};

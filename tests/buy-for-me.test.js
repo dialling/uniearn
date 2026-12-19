@@ -202,7 +202,7 @@ console.log('shops ok');
 {
   const fs = require('fs');
   const flags = require('../utils/feature-flags');
-  assert.equal(flags.buyDoorPhoto, false, 'door photo waits for the server (docs/buy-for-me-server.md)');
+  assert.equal(flags.buyDoorPhoto, true, 'the server keeps two photos now (docs/buy-for-me-server.md)');
   const w = fs.readFileSync('pages/task/index.wxml', 'utf8'), j = fs.readFileSync('pages/task/index.js', 'utf8'), x = fs.readFileSync('utils/xp-orders.js', 'utf8');
   assert.ok(w.includes('<view wx:if="{{buyDoor}}" class="by-proof">') && w.includes('bindtap="handleDoorPhoto"') && w.includes('<view wx:if="{{!buyDoor}}" class="tt-proof">'));
   assert.ok(fs.existsSync('assets/receipt.svg') && fs.existsSync('assets/door-drop.svg'));
