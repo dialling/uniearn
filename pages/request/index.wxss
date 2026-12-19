@@ -183,3 +183,13 @@ page{background:#f2f1ec}.journey-page{background:#f2f1ec;padding:30rpx 28rpx 75r
 
 /* 2026-12-13: no offer buttons above the total (feature-flags extraOffer) */
 .rq-offer .rq-bill.no-offer{margin-top:0;padding-top:0;border-top:0}
+.nm-req-head{display:flex;justify-content:space-between;align-items:center;gap:12rpx}
+.nm-req-addr{margin-top:4rpx;margin-bottom:10rpx}
+.nm-req-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14rpx;padding:12rpx 0;border-bottom:1rpx dashed #ece7dc}
+.nm-req-left{flex:1;min-width:0}
+.nm-req-name{font-size:26rpx;font-weight:700;color:#1f221e}
+.nm-req-right{flex:none;display:flex;align-items:center;gap:14rpx}
+.nm-req-price{font-size:25rpx;font-weight:700;color:#1f221e}
+.nm-req-bill{margin-top:12rpx;display:flex;flex-direction:column;gap:8rpx}
+.nm-req-brow{display:flex;justify-content:space-between;font-size:24rpx;color:#5c5951}
+.nm-req-total{font-size:27rpx;font-weight:800;color:#1d201c;padding-top:8rpx;border-top:1rpx solid #ece7dc}

@@ -232,3 +232,28 @@ button.btn.delivery-photo-btn{display:flex;align-items:center;justify-content:ce
 /* 2026-11-27 the requester photo above the pick-up buttons, with room before them */
 image.order-picture{display:block;margin:6rpx 0 20rpx}
 .order-picture-list image.order-picture{margin:0}
+.nm-checklist{margin:16rpx 0;padding:20rpx;border-radius:18rpx;background:#faf8f3;border:1rpx solid #ebe5d8}
+.nm-cl-head{display:flex;align-items:center;justify-content:space-between;gap:12rpx}
+.nm-cl-title{font-size:27rpx;font-weight:800;color:#1d201c}
+.nm-cl-count{font-size:21rpx;padding:4rpx 12rpx;border-radius:999rpx;background:#e8f4ed;color:#0b7a55;font-weight:700}
+.nm-cl-addr{font-size:22rpx;color:#78746b;margin-top:4rpx}
+.nm-cl-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14rpx;padding:12rpx 0;border-bottom:1rpx dashed #e7e2d7}
+.nm-cl-left{flex:1;min-width:0}
+.nm-cl-name{font-size:26rpx;font-weight:700;color:#222420}
+.nm-cl-spec{font-size:21rpx;color:#78746b;margin-top:3rpx}
+.nm-cl-right{flex:none;display:flex;align-items:center;gap:14rpx}
+.nm-cl-qty{font-size:23rpx;color:#78746b}
+.nm-cl-sub{font-size:25rpx;font-weight:700;color:#222420}
+.nm-cl-money{margin-top:12rpx;padding-top:10rpx;display:flex;flex-direction:column;gap:6rpx}
+.nm-cl-mrow{display:flex;justify-content:space-between;font-size:23rpx;color:#5d5a52}
+.nm-cl-adv{font-weight:800;color:#c2410c}
+.nm-cl-earn{font-weight:800;color:#0b7a55}
+.nm-cl-total{font-weight:800;color:#1d201c;font-size:25rpx;margin-top:4rpx;padding-top:8rpx;border-top:1rpx solid #e7e2d7}
+.nm-receipt-box{margin-top:16rpx;padding-top:14rpx;border-top:1rpx solid #e7e2d7}
+.nm-receipt-head{display:flex;justify-content:space-between;align-items:center;font-size:22rpx;color:#68645c;margin-bottom:10rpx}
+.nm-receipt-grid{display:flex;gap:12rpx;margin-bottom:12rpx;flex-wrap:wrap}
+.nm-receipt-tile{position:relative;width:128rpx;height:128rpx}
+.nm-receipt-img{width:128rpx;height:128rpx;border-radius:14rpx;background:#eee}
+.nm-receipt-x{position:absolute;top:-10rpx;right:-10rpx;width:36rpx;height:36rpx;line-height:34rpx;text-align:center;border-radius:999rpx;background:rgba(0,0,0,.68);color:#fff;font-size:24rpx}
+.nm-receipt-btn{height:68rpx;line-height:68rpx;margin:0;border-radius:999rpx;background:#fff;border:2rpx solid #0b7a55;color:#0b7a55;font-size:24rpx;font-weight:700}
+.nm-receipt-btn::after{border:0}

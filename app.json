@@ -273,6 +273,15 @@
       "pages": [
         "index"
       ]
+    },
+    {
+      "root": "pages/night-market",
+      "name": "night-market",
+      "pages": [
+        "index",
+        "menu",
+        "checkout"
+      ]
     }
   ],
   "preloadRule": {
@@ -285,7 +294,8 @@
     "pages/takeaway/index": {
       "network": "all",
       "packages": [
-        "yuni"
+        "yuni",
+        "night-market"
       ]
     },
     "pages/create/index": {
