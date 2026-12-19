@@ -88,6 +88,10 @@
       {
         "value": "legacy",
         "type": "folder"
+      },
+      {
+        "value": "artifacts",
+        "type": "folder"
       }
     ],
     "include": []
