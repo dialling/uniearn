@@ -245,7 +245,7 @@ Page({
   openReport(e) {
     const { id, nick } = e.currentTarget.dataset;
     if (!id) return;
-    wx.navigateTo({ url: '/pages/admin/cs-chat/cs-chat?report_id=' + id + '&nick=' + encodeURIComponent(nick || '') });
+    require('../../utils/nav').navigateTo({ url: '/pages/admin/cs-chat/cs-chat?report_id=' + id + '&nick=' + encodeURIComponent(nick || '') });
   },
 
   /* ---------- 客服留言 ---------- */
@@ -272,7 +272,7 @@ Page({
   openCsChat(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
-    wx.navigateTo({ url: '/pages/admin/cs-chat/cs-chat?user_id=' + id + '&nick=' + encodeURIComponent(e.currentTarget.dataset.nick || '') });
+    require('../../utils/nav').navigateTo({ url: '/pages/admin/cs-chat/cs-chat?user_id=' + id + '&nick=' + encodeURIComponent(e.currentTarget.dataset.nick || '') });
   },
 
   /* ---------- 客服群发 ---------- */
@@ -334,9 +334,9 @@ Page({
 
   openStat(e) {
     const url = e.currentTarget.dataset.url;
-    if (url) wx.navigateTo({ url });
+    if (url) require('../../utils/nav').navigateTo({ url });
   },
 
-  goOrders() { wx.navigateTo({ url: '/pages/admin/orders/orders' }); },
-  goUsers() { wx.navigateTo({ url: '/pages/admin/users/users' }); },
+  goOrders() { require('../../utils/nav').navigateTo({ url: '/pages/admin/orders/orders' }); },
+  goUsers() { require('../../utils/nav').navigateTo({ url: '/pages/admin/users/users' }); },
 });

@@ -2,9 +2,9 @@ const fallback=require('../../utils/news-activity');
 const revision=c=>{const m=/^admin-(\d+)$/.exec(c&&c.revision||'');return m?Number(m[1]):0;};
 function latest(current,incoming){if(!incoming)return current||fallback;if(!current||revision(incoming)>=revision(current))return incoming;return current;}
 function display(config,zh,now=Date.now()){
- const c=config||fallback,tr=x=>x&&x[zh?'zh':'en']||x&&x.en||x&&x.zh||'',schedule=c.schedule||{};
- const open=['open','scheduled'].includes(c.status)&&c.scoringEnabled&&now>=Date.parse(schedule.startsAt)&&now<Date.parse(schedule.endsAt);
- const ended=c.status==='ended'||schedule.endsAt&&now>=Date.parse(schedule.endsAt),active=c.pointsProgram?.status==='active';
+ const c=config||fallback,tr=x=>x&&x[zh?'zh':'en']||x&&x.en||x&&x.zh||'',schedule=c.schedule||{},parseIso=v=>Date.parse(String(v||'').replace(' ','T'));
+ const open=['open','scheduled'].includes(c.status)&&c.scoringEnabled&&now>=parseIso(schedule.startsAt)&&now<parseIso(schedule.endsAt);
+ const ended=c.status==='ended'||schedule.endsAt&&now>=parseIso(schedule.endsAt),active=c.pointsProgram?.status==='active';
  return {
   activityTitle:tr(c.title),activityIntro:tr(c.intro),activityPaused:!active,
   activityStatusLabel:zh?(active?'日常积分已开启':'日常积分已暂停'):(active?'Daily points active':'Daily points paused'),

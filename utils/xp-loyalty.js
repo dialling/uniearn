@@ -57,6 +57,7 @@ function dailyCheckin(accountId, now) {
 
 function progression(accountId) { return accountId ? view(data(accountId)) : null; }
 
+const parseIso = (v) => (v ? Date.parse(String(v).replace(' ', 'T')) : NaN);
 function inviteRewards(rewards) {
   if (!rewards || !rewards.inviteCode) return null;
   const titles = {title:'Invite reward · 50% delivery coupon',titleZh:'邀请奖励 · 5折配送券',short:'Invite 50% off'};
@@ -64,7 +65,7 @@ function inviteRewards(rewards) {
     ...titles, id: 'xpCoupon' + coupon.id, kind: 'deliveryPercent', xp: true,
     percent: (10000 - coupon.pay_rate_bps) / 100, max: coupon.max_discount_cents / 100,
     status: coupon.status, usable: coupon.eligible && coupon.status === 'available',
-    orderTypes: coupon.allowed_types || [], issuedAt: Date.parse(coupon.starts_at), expiresAt: Date.parse(coupon.expires_at),
+    orderTypes: coupon.allowed_types || [], issuedAt: parseIso(coupon.starts_at), expiresAt: parseIso(coupon.expires_at),
     descriptionZh:'配送费打五折，最高抵 ¥3.9', description:'50% off the delivery fee, up to ¥3.90',
   }));
   const inviteIds = new Set(claimed.map(coupon => coupon.id));
@@ -77,7 +78,7 @@ function inviteRewards(rewards) {
       kind:percent ? 'deliveryPercent' : 'delivery', percent,
       max:(percent ? coupon.max_discount_cents : coupon.discount_cents) / 100,
       usable:coupon.eligible && coupon.status === 'available', status:coupon.status,
-      orderTypes:coupon.allowed_types || [], issuedAt:Date.parse(coupon.starts_at), expiresAt:Date.parse(coupon.expires_at),
+      orderTypes:coupon.allowed_types || [], issuedAt:parseIso(coupon.starts_at), expiresAt:parseIso(coupon.expires_at),
     });
   }
   const campaigns = (rewards.campaigns || []).map(c => {

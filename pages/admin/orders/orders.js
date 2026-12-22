@@ -125,7 +125,7 @@ Page({
         } else if (picked && picked.startsWith('查看订单/送达图片')) {
           wx.previewImage({ current: o.allPhotos[0], urls: o.allPhotos });
         } else if (picked === '客服联系发布人') {
-          wx.navigateTo({ url: '/pages/admin/cs-chat/cs-chat?user_id=' + o.publisher.id + '&nick=' + encodeURIComponent(o.publisher.nickname || '') });
+          require('../../../utils/nav').navigateTo({ url: '/pages/admin/cs-chat/cs-chat?user_id=' + o.publisher.id + '&nick=' + encodeURIComponent(o.publisher.nickname || '') });
         } else if (picked === '取消订单') {
           wx.showModal({
             title: '确认取消订单',

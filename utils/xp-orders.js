@@ -485,6 +485,9 @@ function toRequest(order, opts = {}) {
 }
 async function create(data) {
   const payload = bodyOf(data);
+  if (!payload.create_request_key) {
+    payload.create_request_key = String(data.createRequestKey || data.operationId || ('ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10))).slice(0, 96);
+  }
   console.log('[order] create trip_id=', payload.trip_id || 0, 'type=', payload.type);
   const res = await api.post('/api/orders', payload);
   if (!res || res.ok !== true) throw Error((res && res.message) || say('发布失败', 'Could not post the order'));
@@ -873,7 +876,7 @@ async function syncLoyalty() {
   store.update((s) => {
     if (data.progression) { s.progression = data.progression; s.progressionAccountId = accountId; }
     if (data.yuni) s.yuniPlay = data.yuni;
-    if (data.rewards) s.rewards = data.rewards;
+    if (data.rewards) s.rewards = require('./xp-rewards').mergeLoyaltyRewards(s.rewards, data.rewards);
   });
   return data;
 }

@@ -72,8 +72,8 @@ Page({
   onUnload() { orders.unbind(this);if(this.stopNews)this.stopNews(); },
   refresh() {
     const state = store.get(), r = state.rewards || {}, campaigns = r.campaigns || [];
-    const now = Date.now();
-    const event = campaigns.find(c => c.event && (!c.start || now >= Date.parse(c.start)) && (!c.end || now < Date.parse(c.end))) ||
+    const now = Date.now(), parseIso = (v) => Date.parse(String(v || '').replace(' ', 'T'));
+    const event = campaigns.find(c => c.event && (!c.start || now >= parseIso(c.start)) && (!c.end || now < parseIso(c.end))) ||
       (now >= Date.parse('2026-10-01T00:00:00+08:00') && now < Date.parse('2026-10-08T00:00:00+08:00') ? (this.data.zh ? goldenWeekZh : goldenWeek) : null);
     const zh=this.data.zh,coupons=(r.coupons||[]).map(c=>({...c,title:zh&&c.titleZh||c.title,description:zh&&c.descriptionZh||c.description,sub:zh&&c.subZh||c.sub,displayEnd:couponDate(c.endLabel,zh)||c.endLabel||'',validity:validity(c,zh),cash:c.kind==='total'})).sort((a,b)=>Number(!!b.event)-Number(!!a.event));
     const {news:legacyNews,...rewardData}=r;
@@ -89,8 +89,11 @@ Page({
   },
   async collect(e) {
     if (!this.data.registered) return this.register();
+    if (this._collecting) return;
+    this._collecting = true;
     try { await orders.act('collectCoupon', {campaignId: e.currentTarget.dataset.id}); }
     catch (err) { ui.toast(err); }
+    finally { this._collecting = false; }
   },
   register() { wx.reLaunch({url: '/pages/profile/index'}); },
   use(e) { require('../../utils/nav').navigateTo({url: '/pages/takeaway/index?coupon=' + encodeURIComponent(e.currentTarget.dataset.id)}); },
