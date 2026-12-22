@@ -22,6 +22,7 @@ function shapeCoupon(c) {
     balance: 0,
     expiresAt: parseIso(c.expires_at),
     usable: isUsable,
+    usedBy: (c.status === 'used' || c.status === 'reserved') ? String(c.order_id || c.status) : '',
     status: c.status || (isUsable ? 'available' : 'expired'),
     description: c.description || '',
     short: rawTitle,

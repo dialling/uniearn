@@ -84,7 +84,7 @@ Page({
       latestOffer: activeOffers[0] || { id: 'invite-bonus', title: zh ? '邀请新同学，领五折券' : 'Invite a classmate, get 50% off' },roadshow,
       returning: campaigns.find(c => c.returning), campaignCards:campaigns.filter(c=>(!event||c.id!==event.id)&&(c.eligible||c.collected)).map(c=>({...c,title:zh&&c.titleZh||c.title,description:zh&&c.descriptionZh||c.description})),  registered: !!state.profile.onboarded&&!state.profile.loggedOut,
       showExamples: !state.profile.onboarded && !(r.coupons || []).length,
-      ready: (r.coupons || []).length,
+      ready: (r.coupons || []).filter(c => c.usable !== false && !c.usedBy && c.status !== 'used' && c.status !== 'reserved' && (!c.expiresAt || c.expiresAt > now)).length,
       toCollect: !state.profile.onboarded && event ? 1 : campaigns.filter(c => c.eligible && !c.collected).length},()=>{measure(this);if(this.couponFocus){this.couponFocus=false;wx.pageScrollTo({selector:'#my-coupons',duration:require('../../utils/motion').duration(250)});}});
   },
   async collect(e) {

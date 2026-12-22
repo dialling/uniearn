@@ -124,24 +124,37 @@ api.get = async (url) => {
   assert.equal(raisedAmt, 100);
 
   // 7. syncLoyalty must NOT wipe store.rewards.coupons when /api/loyalty/sync returns accountCoupons
+  // and used/reserved coupons must carry usedBy so rewards.quote() excludes them from checkout picker
   const merged = xpRewards.mergeLoyaltyRewards(
     { coupons: [{ id: '55', title: '活动券', usable: true }], campaigns: [{ id: '9', title: '开学立减', eligible: true, collected: false }] },
-    { inviteCode: 'INV77', hasInvitedBy: false, accountCoupons: [{ id: 55, name: '活动券', discount_type: 'fixed', discount_cents: 200, status: 'available', expires_at: '2027-01-01 00:00:00' }], campaigns: [{ id: 9, name: '开学立减', discount_type: 'fixed', discount_cents: 200, claimed: 0, starts_at: '2026-12-01 00:00:00', expires_at: '2027-01-01 00:00:00' }] }
+    {
+      inviteCode: 'INV77', hasInvitedBy: false,
+      accountCoupons: [
+        { id: 55, name: '活动券', discount_type: 'fixed', discount_cents: 200, status: 'available', expires_at: '2027-01-01 00:00:00' },
+        { id: 56, name: '已用券', discount_type: 'fixed', discount_cents: 200, status: 'used', order_id: 901, expires_at: '2027-01-01 00:00:00' },
+      ],
+      campaigns: [{ id: 9, name: '开学立减', discount_type: 'fixed', discount_cents: 200, claimed: 0, starts_at: '2026-12-01 00:00:00', expires_at: '2027-01-01 00:00:00' }],
+    }
   );
   assert.equal(merged.inviteCode, 'INV77');
-  assert.equal(merged.coupons.length, 1);
+  assert.equal(merged.coupons.length, 2);
   assert.equal(merged.coupons[0].id, '55', 'numeric coupon ID kept for user_coupon_id checkout');
+  assert.equal(merged.coupons[1].usedBy, '901', 'used coupon marked with usedBy');
+  store.update((s) => { s.rewards = merged; });
+  const q = require('../utils/rewards').quote(null, 5, 0);
+  assert.equal(q.couponCount, 1, 'used coupon excluded from checkout quote');
+  assert.equal(q.couponId, '55');
   assert.equal(merged.campaigns[0].id, '9');
   assert.equal(merged.campaigns[0].eligible, true);
   // Also works when loyalty/sync returns no accountCoupons (keeps existing coupons intact)
   const kept = xpRewards.mergeLoyaltyRewards({ coupons: [{ id: '55', usable: true }] }, { inviteCode: 'INV77' });
   assert.equal(kept.coupons.length, 1);
 
-  // 8. create() always attaches create_request_key for idempotent order creation
+  // 8. create() does not auto-inject create_request_key (avoids key format/replay risks on posting)
   api.post = async (url, body) => { calls.push({ method: 'POST', url, body }); return { ok: true, order: { id: 99, type: 'other', status: 'pending', payment_status: 'paid', reward: 300 } }; };
-  await xp.create({ category: 'task', title: 'Idempotency test task', price: 3, phone: '13800138000' });
+  await xp.create({ category: 'task', title: 'Plain create test task', price: 3, phone: '13800138000' });
   const c1 = calls.find((c) => c.url === '/api/orders');
-  assert.ok(c1 && typeof c1.body.create_request_key === 'string' && /^[\w-]{8,96}$/.test(c1.body.create_request_key));
+  assert.ok(c1 && c1.body.create_request_key === undefined);
 
   // 9. iOS-safe space-separated date parsing in news-offers
   const offers = require('../utils/news-offers').display(
