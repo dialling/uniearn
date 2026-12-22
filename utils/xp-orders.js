@@ -428,7 +428,10 @@ function toRequest(order, opts = {}) {
     ...(Number(order.buy_refund_cents) > 0 ? { buyRefund: Number(order.buy_refund_cents) / 100, buyRefundStatus: order.buy_refund_status || '' } : {}),
     ...(parcelItems && parcelItems.length ? { parcelItems } : {}),
     collected,
-    arrived: !!order.arrived,
+    arrived: order.arrived !== undefined
+      ? !!order.arrived
+      : (category === 'takeout' && !order.night && (!(order.food_arrival_at || order.arrival_at) || parseTs(order.food_arrival_at || order.arrival_at) <= Date.now())),
+    ...(Number(order.seal_reported_at) > 0 ? { sealReportedAt: Number(order.seal_reported_at) } : {}),
     photo: fullAvatar(order.delivery_photo || order.photo || ''),
     // 2026-12-10: Buy for me sends two finishing photos, [receipt, at the door] (docs/buy-for-me-server.md)
     deliveryPhotos: fullMediaList(Array.isArray(order.delivery_photos) ? order.delivery_photos : []),
@@ -669,17 +672,22 @@ async function mine() {
   });
   const rows = [...merged.values()];
   store.update(s => {
+    if (res && res.rider_photos_supported) {
+      s.orderCapabilities = { ...(s.orderCapabilities || {}), riderPhotos: true, riderPhotosAppend: !!res.rider_photos_append_supported };
+    }
     const existingTrips = Array.isArray(s.trips) ? s.trips : [];
     const byReq = new Map();
     for (const t of existingTrips) {
       for (const rid of (t.requestIds || [])) byReq.set(rid, t.id);
     }
     rows.forEach(r => { if (byReq.has(r.id)) r.runnerId = byReq.get(r.id); });
-    // placement photos added after posting live on this phone until the server keeps them itself
-    const kept = s.riderPhotoCache || {};
-    rows.forEach(r => { if (r.isMine && !(r.riderPhotos || []).length && (kept[r.id] || []).length) { r.riderPhotos = fullMediaList(kept[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
-    const placed = s.placementPhotos || {};
-    rows.forEach(r => { if (r.isRunner && !(r.riderPhotos || []).length && (placed[r.id] || []).length) { r.riderPhotos = fullMediaList(placed[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
+    // 服务端未开启原生 rider_photos 接口时，才回退使用本机缓存与聊天补图兜底
+    if (!(s.orderCapabilities && s.orderCapabilities.riderPhotos)) {
+      const kept = s.riderPhotoCache || {};
+      rows.forEach(r => { if (r.isMine && !(r.riderPhotos || []).length && (kept[r.id] || []).length) { r.riderPhotos = fullMediaList(kept[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
+      const placed = s.placementPhotos || {};
+      rows.forEach(r => { if (r.isRunner && !(r.riderPhotos || []).length && (placed[r.id] || []).length) { r.riderPhotos = fullMediaList(placed[r.id]); r.riderPhoto = r.riderPhotos[0] || ''; } });
+    }
     s.requests = rows;
     syncTripsFromRequests(s, rows);
   });
@@ -1238,6 +1246,21 @@ async function runAct(action, payload = {}) {
   if (action === 'riderPhoto') {
     const rawPhotos = [...new Set([].concat(payload.photos || payload.photo || []).filter(x => typeof x === 'string' && x))].slice(0, 3);
     const displayPhotos = fullMediaList(rawPhotos).slice(0, 3);
+    const caps = (store.get() || {}).orderCapabilities || {};
+    if (caps.riderPhotos && id) {
+      const serverPhotos = rawPhotos.map(u => String(u).replace(/^https?:\/\/[^/]+(?=\/uploads\/orders\/)/i, ''));
+      const res = await api.post('/api/orders/' + id + '/rider-photos', {
+        photos: serverPhotos,
+        append: payload.replace === true ? false : !Array.isArray(payload.photos),
+      });
+      const saved = fullMediaList((res && Array.isArray(res.photos)) ? res.photos : displayPhotos).slice(0, 3);
+      store.update(s => {
+        if (s.riderPhotoCache && s.riderPhotoCache[reqId]) { const c = { ...s.riderPhotoCache }; delete c[reqId]; s.riderPhotoCache = c; }
+        if (s.pendingRiderPhotos && s.pendingRiderPhotos[reqId]) { const p = { ...s.pendingRiderPhotos }; delete p[reqId]; s.pendingRiderPhotos = p; }
+        (s.requests || []).forEach(r => { if (r.id === reqId) { r.riderPhotos = saved.slice(); r.riderPhoto = saved[0] || ''; } });
+      });
+      return res || { ok: true, photos: saved };
+    }
     store.update(s => {
       const before = fullMediaList((s.riderPhotoCache || {})[reqId]);
       s.riderPhotoCache = { ...(s.riderPhotoCache || {}), [reqId]: displayPhotos };
@@ -1357,9 +1380,50 @@ async function runAct(action, payload = {}) {
     });
     return { ok: true };
   }
+  if (action === 'foodArrived') {
+    const res = await api.post('/api/orders/' + id + '/food-arrived', {});
+    updateRequestLocally(reqId, { arrived: true, arrivalAt: Date.now() });
+    await mine().catch(() => []);
+    return res;
+  }
+  if (action === 'sealBroken') {
+    const res = await api.post('/api/orders/' + id + '/seal-broken', {});
+    updateRequestLocally(reqId, { sealReportedAt: Date.now() });
+    await mine().catch(() => []);
+    return res;
+  }
+  if (action === 'missingParcel') {
+    const expected = Array.isArray(payload.expectedCodes) ? payload.expectedCodes
+      : (Array.isArray(payload.expected_codes) ? payload.expected_codes : []);
+    const res = await api.post('/api/orders/' + id + '/missing-parcel', {
+      index: Number(payload.index),
+      expected_codes: expected,
+      request_key: payload.operationId || ('mp-' + id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
+    });
+    await mine().catch(() => []);
+    await loadTrips().catch(() => []);
+    return res;
+  }
+  if (action === 'closeMyOrders') {
+    const res = await api.post('/api/orders/close-mine', {});
+    await mine().catch(() => []);
+    await loadTrips().catch(() => []);
+    return res;
+  }
   if (action === 'deleteAccount') {
+    if (payload.confirm !== 'DELETE') throw Error(say('请确认注销当前账号', 'Confirm the deletion inside the app.'));
+    if (payload.closeOrders === true) {
+      await api.post('/api/orders/close-mine', {});
+    }
+    let uid = Number(myAccountId()) || 0;
+    if (!uid) {
+      const me = await api.get('/api/auth/me').catch(() => null);
+      uid = Number(me && me.user && me.user.id) || 0;
+    }
+    const res = await api.post('/api/auth/close-account', { confirm: 'DELETE', account_id: uid });
+    require('./util').clearAuth();
     store.update(s => { s.profile = { ...s.profile, loggedOut: true }; });
-    return { ok: true, local: true };
+    return res;
   }
   if (action === 'raise' || action === 'taskTip') {
     // 2026-12-19: "Add to your offer" while waiting and "Tip your runner" on a taken task are paid with WeChat Pay
@@ -1385,7 +1449,20 @@ async function runAct(action, payload = {}) {
     await mine().catch(() => []);
     return { ok: true };
   }
-  if (action === 'collectCoupon' || action === 'invite') throw Error('优惠券/邀请需要服务端接口（当前未提供）');
+  if (action === 'invite') {
+    const code = String(payload.code || '').trim();
+    if (!code) throw Error(say('请输入邀请码', 'Enter an invite code'));
+    const res = await api.post('/api/loyalty/invite', { code });
+    await Promise.all([syncLoyalty().catch(() => null), require('./xp-rewards').load().catch(() => [])]);
+    return res;
+  }
+  if (action === 'collectCoupon') {
+    const cid = String(payload.campaignId || payload.id || '').trim();
+    if (!cid) throw Error(say('缺少优惠券活动编号', 'Missing coupon campaign ID'));
+    const res = await api.post('/api/coupons/campaigns/' + encodeURIComponent(cid) + '/claim', {});
+    await require('./xp-rewards').load().catch(() => []);
+    return res;
+  }
   throw Error(say('这个功能暂时不能用', 'This isnʼt available yet'));
 }
 function uploadFileSize(filePath) {

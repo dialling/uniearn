@@ -24,14 +24,32 @@ async function load() {
       max,
       stored: false,
       balance: 0,
-      expiresAt: c.expires_at ? Date.parse(c.expires_at) : null,
+      expiresAt: c.expires_at ? Date.parse(String(c.expires_at).replace(' ', 'T')) || null : null,
       usable: isUsable,
       status: c.status || (isUsable ? 'available' : 'expired'),
       description: c.description || '',
       short: rawTitle
     };
     });
-    store.update(s => { s.rewards = { ...(s.rewards || {}), coupons, couponHistory: coupons }; });
+    const rawCampaigns = Array.isArray(all && all.campaigns) ? all.campaigns : null;
+    const campaigns = rawCampaigns ? rawCampaigns.map(c => {
+      const isPct = c.discount_type === 'percentage';
+      const pct = isPct ? Math.round(100 - (Number(c.pay_rate_bps) || 10000) / 100) : 0;
+      const val = isPct ? (pct + '% off') : ('¥' + ((Number(c.discount_cents) || 0) / 100).toFixed(2));
+      const valZh = isPct ? (((100 - pct) / 10).toFixed(1).replace(/\.0$/, '') + '折') : ('立减 ¥' + ((Number(c.discount_cents) || 0) / 100).toFixed(2));
+      return {
+        id: String(c.id),
+        title: c.name || val,
+        titleZh: c.name || valZh,
+        description: c.description || val,
+        descriptionZh: c.description || valZh,
+        start: c.starts_at || '',
+        end: c.expires_at || '',
+        eligible: !c.claimed,
+        collected: !!c.claimed,
+      };
+    }) : undefined;
+    store.update(s => { s.rewards = { ...(s.rewards || {}), coupons, couponHistory: coupons, ...(campaigns ? { campaigns } : {}) }; });
     return coupons;
   } catch (e) { return []; }
 }

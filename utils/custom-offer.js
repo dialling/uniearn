@@ -9,7 +9,7 @@ module.exports = page => {
       if (!result.confirm) return;
       const text = String(result.content || '').trim();
       const amount = Number(text);
-      const remaining = Math.max(0, 100.88 - Number(page.data.request.raised || 0));
+      const remaining = Math.max(0, 100 - Number(page.data.request.raised || 0));
       if (!/^\d+(\.\d{1,2})?$/.test(text) || amount <= 0 || amount > remaining) {
         wx.showToast({
           title: zh ? '请输入 ¥0.01–' + remaining.toFixed(2) : 'Enter ¥0.01–' + remaining.toFixed(2),
