@@ -18,10 +18,11 @@ const CAMPUS_TILES = {
   taicang: ['takeout', 'parcel', 'trash', 'gym', 'laundry', 'market', 'carpool', 'survey'],
   sip: ['takeout', 'parcel', 'night', 'gym', 'market']
 };
+const WIDE = { sip: ['takeout', 'parcel'] }; // the two everyday services get the wide buttons on top (five tiles: 2 + 3)
 const url = s => s.url || '/pages/task-post/index?service=' + s.id;
 const sipOn = campusId => campusId === 'sip' && !!require('./feature-flags').sipServiceGrid; // one switch for the grid, banner and compact Done
 const enabled = campusId => sipOn(campusId) || (!!require('./feature-flags').tcServiceGrid && campusId === 'taicang');
-function tiles(zh, campusId) { return CAMPUS_TILES[campusId === 'sip' ? 'sip' : 'taicang'].map(id => SERVICES.find(s => s.id === id)).map(s => ({ id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, url: url(s) })); }
+function tiles(zh, campusId) { return CAMPUS_TILES[campusId === 'sip' ? 'sip' : 'taicang'].map(id => SERVICES.find(s => s.id === id)).map(s => ({ id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, url: url(s), wide: (WIDE[campusId] || []).includes(s.id) })); }
 function service(id, zh) {
   const s = SERVICES.find(x => x.id === id && x.startZh);
   return s ? { id: s.id, icon: '/assets/icons3d/' + s.icon + '.svg', label: zh ? s.zh : s.en, start: zh ? s.startZh : s.startEn, hint: zh ? s.hintZh : s.hintEn } : null;

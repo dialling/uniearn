@@ -10,6 +10,8 @@ assert.equal(svc.enabled('taicang'),true);assert.equal(flags.sipServiceGrid,true
 assert.deepEqual(svc.tiles(false,'sip').map(s=>s.id),['takeout','parcel','night','gym','market']);assert.ok(!svc.tiles(false,'taicang').some(s=>s.id==='night'));
 for(const s of svc.tiles(false,'sip')){assert.ok(fs.existsSync(path.join(root,s.icon)),s.icon);assert.ok(pages.has(s.url.split('?')[0].slice(1)),s.url);}
 assert.equal(svc.tiles(false,'sip').find(s=>s.id==='night').url,'/pages/night-market/index');
+// five tiles: takeaway and parcels wide on top, three below; Taicang's eight are all the same size
+assert.deepEqual(svc.tiles(false,'sip').filter(s=>s.wide).map(s=>s.id),['takeout','parcel']);assert.ok(!svc.tiles(false,'taicang').some(s=>s.wide));
 // one switch takes SIP back to the old Jobs page and leaves Taicang alone
 flags.sipServiceGrid=false;for(const k of ['enabled','bannerOn','compactDone']){assert.equal(svc[k]('sip'),false,k);assert.equal(svc[k]('taicang'),true,k);}flags.sipServiceGrid=true;
 for(const zh of [true,false]){const t=svc.tiles(zh);assert.equal(t.length,8);
