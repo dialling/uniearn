@@ -9,6 +9,7 @@
 .post-tabs{display:flex;position:relative;padding:8rpx;border-radius:999rpx;background:rgba(255,255,255,.88);border:1rpx solid #e7e3d9;box-shadow:0 4rpx 14rpx rgba(28,31,26,.04)}
 .glass-thumb{position:absolute;top:8rpx;left:8rpx;bottom:8rpx;width:calc((100% - 16rpx)/3);border-radius:999rpx;background:#0b7a55;box-shadow:0 6rpx 16rpx rgba(11,122,85,.24);transition:var(--ue-transition,transform .28s cubic-bezier(.22,1,.36,1));z-index:0}
 .post-tab{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:8rpx;height:72rpx;line-height:72rpx;margin:0;padding:0 12rpx;background:transparent;border:0;font-size:25rpx;font-weight:700;color:#525651;transition:var(--ue-transition,color .2s ease,transform .14s ease)}
+.nm-tabs-wrap .post-tab{min-width:0;padding:0;white-space:nowrap}.nm-tabs-wrap .post-tab>text{flex:none}
 .post-tab::after{border:0}
 .post-tab.active{color:#fff}
 .post-tab-icon{width:34rpx;height:34rpx;flex:none}

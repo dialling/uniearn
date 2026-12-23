@@ -73,7 +73,7 @@ page.handleTab({ currentTarget: { dataset: { value: 'done' } } });
 const elapsed = Date.now() - t0;
 assert.equal(calls.length, 1, 'Switching to Done must perform exactly one atomic setData');
 assert.equal(calls[0].tab, 'done');
-assert.equal(calls[0].cardsLen, 20);
+assert.equal(calls[0].cardsLen, 50); // 2026-12-23: SIP shows compact Done rows, 50 at a time
 assert.equal(calls[0].hasRunningCard, false, 'Done tab must never render running cards in an intermediate frame');
 assert.equal(calls[0].hasTakenHeading, false, 'Done tab must never show In-progress heading');
 assert.equal(calls[0].hasDateHeading, true);

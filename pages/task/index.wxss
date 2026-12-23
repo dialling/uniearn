@@ -1,5 +1,5 @@
 @import "../../utils/order-success.wxss";
-@import "../../utils/journey-ticket.wxss";
+@import "./journey-ticket.wxss";
 @import "../../utils/photo-upload.wxss";
 @import "../../utils/deadline-fields.wxss";
 @import "../../utils/contact-identity.wxss";
